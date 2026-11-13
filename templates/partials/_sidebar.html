@@ -34,10 +34,9 @@
                 <i class="bi bi-receipt"></i>
                 <span>Commandes</span>
             </a>
-            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+            <a href="{% url 'production:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'production' %}active{% endif %}">
                 <i class="bi bi-gear-wide-connected"></i>
                 <span>Production</span>
-                <span class="sidebar-badge">bientôt</span>
             </a>
             <a href="{% url 'payments:payment_list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'payments' %}active{% endif %}">
                 <i class="bi bi-cash-stack"></i>

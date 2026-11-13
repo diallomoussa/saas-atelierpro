@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Production — AtelierPro{% endblock %}
+{% block page_title %}Production{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="ap-text-muted small">{{ orders|length }} commande(s) en production</span>
+    <a href="{% url 'production:stage_list' %}" class="btn btn-sm btn-ap-outline">
+        <i class="bi bi-sliders me-1"></i> Configurer les étapes
+    </a>
+</div>
+
+{% if orders %}
+<div class="ap-card p-0">
+<div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+<thead class="table-light">
+<tr><th>Référence</th><th>Client</th><th>Statut</th><th>Avancement</th><th>Livraison</th><th class="text-end">Actions</th></tr>
+</thead>
+<tbody>
+{% for o in orders %}
+<tr>
+    <td><a href="{% url 'orders:detail' o.pk %}" class="fw-semibold">{{ o.reference }}</a></td>
+    <td>{{ o.client.get_full_name }}</td>
+    <td><span class="ap-badge ap-badge-info">{{ o.get_status_display }}</span></td>
+    <td style="min-width:180px;">
+        <div class="d-flex align-items-center gap-2">
+            <div class="progress flex-grow-1" style="height:8px;">
+                <div class="progress-bar bg-success" style="width:{{ o.progress_summary.percent }}%;"></div>
+            </div>
+            <span class="small ap-text-muted">{{ o.progress_summary.done }}/{{ o.progress_summary.total }}</span>
+        </div>
+    </td>
+    <td class="small">{{ o.delivery_date|date:"d/m/Y"|default:"—" }}{% if o.is_overdue %} <span class="badge bg-danger">En retard</span>{% endif %}</td>
+    <td class="text-end"><a href="{% url 'orders:detail' o.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+</tr>
+{% endfor %}
+</tbody></table></div></div>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="ap-card"><div class="ap-placeholder"><i class="bi bi-gear-wide-connected"></i><h3>Aucune commande en production</h3><p>Confirmez une commande pour la voir ici.</p></div></div>
+{% endif %}
+{% endblock %}
