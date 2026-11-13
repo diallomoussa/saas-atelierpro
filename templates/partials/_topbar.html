@@ -5,7 +5,7 @@
         <i class="bi bi-list"></i>
     </button>
 
-    <h1 class="topbar-title">{% block page_title %}AtelierPro{% endblock %}</h1>
+    <h1 class="topbar-title">{{ page_title|default:"AtelierPro" }}</h1>
 
     <div class="topbar-spacer"></div>
 

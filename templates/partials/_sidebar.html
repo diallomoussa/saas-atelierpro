@@ -22,10 +22,9 @@
             </a>
 
             <div class="sidebar-section">Métier</div>
-            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+            <a href="{% url 'clients:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'clients' %}active{% endif %}">
                 <i class="bi bi-people"></i>
                 <span>Clients</span>
-                <span class="sidebar-badge">bientôt</span>
             </a>
             <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
                 <i class="bi bi-rulers"></i>

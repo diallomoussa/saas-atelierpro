@@ -10,6 +10,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("apps.accounts.urls")),
     path("dashboard/", include("apps.dashboard.urls")),
+    path("clients/", include("apps.clients.urls")),
     path("", dashboard_views.root_view, name="home"),
 ]
 

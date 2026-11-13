@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ client.get_full_name }} — AtelierPro{% endblock %}
+{% block page_title %}{{ client.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <a href="{% url 'clients:list' %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+    </a>
+    <div>
+        <a href="{% url 'clients:update' client.pk %}" class="btn btn-sm btn-ap-outline">
+            <i class="bi bi-pencil me-1"></i> Modifier
+        </a>
+        <a href="{% url 'clients:delete' client.pk %}" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash me-1"></i> Supprimer
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="ap-card h-100">
+            <h3 class="ap-card-title"><i class="bi bi-person-vcard"></i> Coordonnées</h3>
+            <dl class="row mb-0 small">
+                <dt class="col-4 ap-text-muted">Téléphone</dt>
+                <dd class="col-8">{{ client.telephone|default:"—" }}</dd>
+                <dt class="col-4 ap-text-muted">WhatsApp</dt>
+                <dd class="col-8">{{ client.whatsapp|default:"—" }}</dd>
+                <dt class="col-4 ap-text-muted">Email</dt>
+                <dd class="col-8">{{ client.email|default:"—" }}</dd>
+                <dt class="col-4 ap-text-muted">Ville</dt>
+                <dd class="col-8">{{ client.ville|default:"—" }}</dd>
+                <dt class="col-4 ap-text-muted">Adresse</dt>
+                <dd class="col-8">{{ client.adresse|linebreaksbr|default:"—" }}</dd>
+                <dt class="col-4 ap-text-muted">Genre</dt>
+                <dd class="col-8">{{ client.get_genre_display|default:"—" }}</dd>
+                <dt class="col-4 ap-text-muted">Client depuis</dt>
+                <dd class="col-8">{{ client.created_at|date:"d/m/Y" }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="ap-card h-100">
+            <h3 class="ap-card-title"><i class="bi bi-sticky"></i> Notes</h3>
+            {% if client.notes %}
+                <p class="mb-0 small">{{ client.notes|linebreaksbr }}</p>
+            {% else %}
+                <p class="ap-text-muted small mb-0">Aucune note.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-receipt"></i> Commandes</h3>
+            <div class="ap-placeholder py-3">
+                <i class="bi bi-hourglass-split"></i>
+                <h3>Disponible prochainement</h3>
+                <p>L'historique des commandes sera visible après l'Étape 9.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-rulers"></i> Mesures</h3>
+            <div class="ap-placeholder py-3">
+                <i class="bi bi-hourglass-split"></i>
+                <h3>Disponible prochainement</h3>
+                <p>Les fiches de mesures seront disponibles après l'Étape 8.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

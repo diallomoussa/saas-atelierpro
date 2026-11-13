@@ -110,7 +110,7 @@ a:hover {
    Sidebar
    ------------------------------------------------------------------ */
 .app-sidebar {
-    background: var(--ap-primary);
+    background-color: var(--ap-primary) !important; /* Force le fond bleu face à Bootstrap */
     color: var(--ap-text-inverse);
     width: var(--ap-sidebar-width);
     min-height: 100vh;

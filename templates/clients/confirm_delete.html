@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer un client — AtelierPro{% endblock %}
+{% block page_title %}Supprimer le client{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
+            <h3 class="ap-card-title text-danger"><i class="bi bi-exclamation-triangle"></i> Confirmer la suppression</h3>
+            <p>
+                Vous êtes sur le point de supprimer le client
+                <strong>{{ object.get_full_name }}</strong>.
+            </p>
+            <p class="ap-text-muted small">
+                La suppression est <strong>logique</strong> : le client disparaît des listes,
+                mais son historique (commandes, paiements, mesures à venir) reste conservé.
+            </p>
+            <form method="post" class="d-flex justify-content-end gap-2 mt-4">
+                {% csrf_token %}
+                <a href="{% url 'clients:list' %}" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn btn-danger">Supprimer définitivement de la liste</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
