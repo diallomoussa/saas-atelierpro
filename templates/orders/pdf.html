@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Bon de commande {{ order.reference }}</title>
+<style>
+@page { size: A4; margin: 15mm; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10.5pt; color: #1f2937; }
+.header { display: flex; justify-content: space-between; border-bottom: 2px solid #1f3a5f; padding-bottom: 10pt; margin-bottom: 15pt; }
+.header h1 { margin: 0; font-size: 16pt; color: #1f3a5f; }
+.header .meta { text-align: right; font-size: 9pt; color: #6b7280; }
+h2 { font-size: 13pt; color: #1f3a5f; margin: 15pt 0 8pt; }
+.info-block { display: flex; justify-content: space-between; margin-bottom: 15pt; }
+.info-block .box { width: 48%; background: #f9fafb; padding: 10pt; border-radius: 4pt; font-size: 10pt; }
+table { width: 100%; border-collapse: collapse; margin-top: 10pt; font-size: 10pt; }
+th, td { border: 1px solid #d1d5db; padding: 6pt 8pt; text-align: left; }
+th { background: #e8eef7; color: #1f3a5f; }
+td.num, th.num { text-align: right; }
+.total-row { background: #fef3c7; font-weight: bold; font-size: 11pt; }
+.footer { margin-top: 30pt; padding-top: 10pt; border-top: 1px solid #d1d5db; font-size: 8.5pt; color: #6b7280; text-align: center; }
+</style>
+</head>
+<body>
+<div class="header">
+    <h1>{{ tenant.name }}</h1>
+    <div class="meta">
+        {% if tenant.tenant_settings.phone %}<div>Tél : {{ tenant.tenant_settings.phone }}</div>{% endif %}
+        {% if tenant.tenant_settings.address %}<div>{{ tenant.tenant_settings.address|linebreaksbr }}</div>{% endif %}
+    </div>
+</div>
+
+<h2>Bon de commande {{ order.reference }}</h2>
+
+<div class="info-block">
+    <div class="box">
+        <strong>Client :</strong><br>
+        {{ order.client.get_full_name }}<br>
+        {% if order.client.telephone %}Tél : {{ order.client.telephone }}<br>{% endif %}
+        {% if order.client.ville %}{{ order.client.ville }}{% endif %}
+    </div>
+    <div class="box">
+        <strong>Commande :</strong><br>
+        Date : {{ order.order_date|date:"d/m/Y" }}<br>
+        Livraison prévue : {{ order.delivery_date|date:"d/m/Y"|default:"—" }}<br>
+        Priorité : {{ order.get_priority_display }}
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Description</th>
+            <th class="num">Qté</th>
+            <th class="num">Prix unitaire</th>
+            <th class="num">Total</th>
+            <th>Mesures</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in order.items.all %}
+        {% if not item.is_deleted %}
+        <tr>
+            <td>{{ item.description }}</td>
+            <td class="num">{{ item.quantity }}</td>
+            <td class="num">{{ item.unit_price|floatformat:0 }} FCFA</td>
+            <td class="num">{{ item.line_total|floatformat:0 }} FCFA</td>
+            <td>{% if item.measurement %}{{ item.measurement.garment_type.name }} v{{ item.measurement.version }}{% else %}—{% endif %}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        <tr class="total-row">
+            <td colspan="3" class="num">TOTAL</td>
+            <td class="num">{{ order.total_amount|floatformat:0 }} FCFA</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+{% if order.notes %}
+<div class="info-block" style="margin-top: 15pt;">
+    <div class="box" style="width: 100%;">
+        <strong>Notes :</strong><br>{{ order.notes|linebreaksbr }}
+    </div>
+</div>
+{% endif %}
+
+<div class="footer">
+    Bon de commande généré le {% now "d/m/Y à H:i" %} — AtelierPro
+</div>
+</body>
+</html>

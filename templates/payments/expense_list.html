@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Dépenses — AtelierPro{% endblock %}
+{% block page_title %}Dépenses{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="ap-text-muted small">{{ expenses|length }} dépense(s)</span>
+    <a href="{% url 'payments:expense_create' %}" class="btn btn-ap-primary"><i class="bi bi-plus-lg me-1"></i> Nouvelle dépense</a>
+</div>
+{% if expenses %}
+<div class="ap-card p-0"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+<thead class="table-light"><tr><th>Date</th><th>Catégorie</th><th>Description</th><th class="text-end">Montant</th><th class="text-end">Actions</th></tr></thead>
+<tbody>
+{% for e in expenses %}
+<tr>
+    <td>{{ e.expense_date|date:"d/m/Y" }}</td>
+    <td><span class="ap-badge ap-badge-neutral">{{ e.get_category_display }}</span></td>
+    <td>{{ e.description }}</td>
+    <td class="text-end fw-semibold text-danger">-{{ e.amount|floatformat:0 }} FCFA</td>
+    <td class="text-end"><a href="{% url 'payments:expense_delete' e.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a></td>
+</tr>
+{% endfor %}
+</tbody></table></div></div>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="ap-card"><div class="ap-placeholder"><i class="bi bi-receipt"></i><h3>Aucune dépense</h3><p>Enregistrez vos dépenses pour suivre la rentabilité.</p></div></div>
+{% endif %}
+{% endblock %}

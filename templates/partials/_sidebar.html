@@ -30,20 +30,18 @@
                 <i class="bi bi-rulers"></i>
                 <span>Mesures</span>
             </a>
-            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+             <a href="{% url 'orders:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'orders' %}active{% endif %}">
                 <i class="bi bi-receipt"></i>
                 <span>Commandes</span>
-                <span class="sidebar-badge">bientôt</span>
             </a>
             <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
                 <i class="bi bi-gear-wide-connected"></i>
                 <span>Production</span>
                 <span class="sidebar-badge">bientôt</span>
             </a>
-            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+            <a href="{% url 'payments:payment_list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'payments' %}active{% endif %}">
                 <i class="bi bi-cash-stack"></i>
                 <span>Paiements</span>
-                <span class="sidebar-badge">bientôt</span>
             </a>
             <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
                 <i class="bi bi-box-seam"></i>

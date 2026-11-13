@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Reçu {{ payment.pk }}</title>
+<style>
+@page { size: A5; margin: 10mm; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; color: #1f2937; }
+.header { text-align: center; border-bottom: 2px solid #1f3a5f; padding-bottom: 8pt; margin-bottom: 12pt; }
+.header h1 { margin: 0; color: #1f3a5f; font-size: 14pt; }
+.info { display: flex; justify-content: space-between; margin-bottom: 12pt; font-size: 9.5pt; }
+.box { background: #f9fafb; padding: 8pt; border-radius: 4pt; width: 48%; }
+.amount-box { text-align: center; background: #fef3c7; border: 1px solid #d97706; padding: 10pt; margin: 12pt 0; border-radius: 4pt; }
+.amount-box .label { font-size: 9pt; color: #92400e; }
+.amount-box .value { font-size: 18pt; font-weight: bold; color: #92400e; }
+.footer { text-align: center; font-size: 8pt; color: #6b7280; margin-top: 20pt; padding-top: 8pt; border-top: 1px solid #d1d5db; }
+</style>
+</head>
+<body>
+<div class="header">
+    <h1>{{ tenant.name }}</h1>
+    <div style="font-size:8.5pt;color:#6b7280;">Reçu de paiement</div>
+</div>
+
+<div class="info">
+    <div class="box">
+        <strong>Reçu n°</strong> {{ payment.pk }}<br>
+        <strong>Date :</strong> {{ payment.payment_date|date:"d/m/Y" }}<br>
+        <strong>Mode :</strong> {{ payment.get_method_display }}
+    </div>
+    <div class="box">
+        <strong>Client :</strong> {{ order.client.get_full_name }}<br>
+        <strong>Commande :</strong> {{ order.reference }}<br>
+        {% if payment.reference %}<strong>Réf. :</strong> {{ payment.reference }}{% endif %}
+    </div>
+</div>
+
+<div class="amount-box">
+    <div class="label">Montant payé</div>
+    <div class="value">{{ payment.amount|floatformat:0 }} FCFA</div>
+</div>
+
+<div style="font-size:9pt;text-align:center;">
+    Total commande : {{ order.total_amount|floatformat:0 }} FCFA · Solde restant : {{ order.balance_due|floatformat:0 }} FCFA
+</div>
+
+<div class="footer">
+    Merci de votre confiance — AtelierPro · {% now "d/m/Y à H:i" %}
+</div>
+</body>
+</html>

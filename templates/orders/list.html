@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Commandes — AtelierPro{% endblock %}
+{% block page_title %}Commandes{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <form method="get" class="d-flex gap-2 flex-wrap">
+        <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Rechercher référence/client…" style="width:220px;">
+        <select name="status" class="form-select form-select-sm" style="width:180px;">
+            <option value="">Tous les statuts</option>
+            {% for value, label in statuses %}
+            <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-ap-outline"><i class="bi bi-funnel"></i></button>
+    </form>
+    <a href="{% url 'orders:create' %}" class="btn btn-ap-primary">
+        <i class="bi bi-plus-lg me-1"></i> Nouvelle commande
+    </a>
+</div>
+
+{% if orders %}
+<div class="ap-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Référence</th>
+                    <th>Client</th>
+                    <th>Statut</th>
+                    <th>Priorité</th>
+                    <th>Livraison</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td><a href="{% url 'orders:detail' o.pk %}" class="fw-semibold">{{ o.reference }}</a></td>
+                    <td>{{ o.client.get_full_name }}</td>
+                    <td><span class="ap-badge ap-badge-{% if o.status == 'delivered' %}success{% elif o.status == 'cancelled' %}danger{% elif o.status == 'in_production' %}warning{% else %}info{% endif %}">{{ o.get_status_display }}</span></td>
+                    <td>{{ o.get_priority_display }}</td>
+                    <td>{{ o.delivery_date|date:"d/m/Y"|default:"—" }}{% if o.is_overdue %} <span class="badge bg-danger ms-1">En retard</span>{% endif %}</td>
+                    <td class="text-end fw-semibold">{{ o.total_amount|floatformat:0 }} FCFA</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'orders:detail' o.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                        <a href="{% url 'orders:update' o.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="ap-card"><div class="ap-placeholder"><i class="bi bi-receipt"></i><h3>Aucune commande</h3><p>Créez votre première commande pour démarrer.</p><a href="{% url 'orders:create' %}" class="btn btn-ap-primary mt-3"><i class="bi bi-plus-lg me-1"></i> Nouvelle commande</a></div></div>
+{% endif %}
+{% endblock %}

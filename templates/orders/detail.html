@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}{{ order.reference }} — AtelierPro{% endblock %}
+{% block page_title %}Commande {{ order.reference }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <a href="{% url 'orders:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Retour</a>
+    <div>
+        <a href="{% url 'orders:pdf' order.pk %}" target="_blank" class="btn btn-sm btn-ap-outline"><i class="bi bi-file-earmark-pdf me-1"></i> Bon de commande</a>
+        <a href="{% url 'orders:update' order.pk %}" class="btn btn-sm btn-ap-primary"><i class="bi bi-pencil me-1"></i> Modifier</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-person"></i> Client</h3>
+            <p class="mb-1 fw-semibold"><a href="{% url 'clients:detail' order.client.pk %}">{{ order.client.get_full_name }}</a></p>
+            <p class="small ap-text-muted mb-0">{{ order.client.telephone|default:"—" }}</p>
+        </div>
+        <div class="ap-card mt-3">
+            <h3 class="ap-card-title"><i class="bi bi-info-circle"></i> Informations</h3>
+            <dl class="row mb-0 small">
+                <dt class="col-5 ap-text-muted">Statut</dt><dd class="col-7"><span class="ap-badge ap-badge-info">{{ order.get_status_display }}</span></dd>
+                <dt class="col-5 ap-text-muted">Priorité</dt><dd class="col-7">{{ order.get_priority_display }}</dd>
+                <dt class="col-5 ap-text-muted">Commandé le</dt><dd class="col-7">{{ order.order_date|date:"d/m/Y" }}</dd>
+                <dt class="col-5 ap-text-muted">Livraison</dt><dd class="col-7">{{ order.delivery_date|date:"d/m/Y"|default:"—" }}{% if order.is_overdue %} <span class="badge bg-danger">En retard</span>{% endif %}</dd>
+            </dl>
+            {% if order.notes %}<hr><p class="small mb-0">{{ order.notes|linebreaksbr }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+        <div class="ap-card h-100">
+            <h3 class="ap-card-title"><i class="bi bi-list-check"></i> Articles</h3>
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Description</th><th class="text-center">Qté</th><th class="text-end">PU</th><th class="text-end">Total</th><th>Mesures</th></tr></thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.description }}</td>
+                        <td class="text-center">{{ item.quantity }}</td>
+                        <td class="text-end">{{ item.unit_price|floatformat:0 }}</td>
+                        <td class="text-end fw-semibold">{{ item.line_total|floatformat:0 }}</td>
+                        <td class="small">{% if item.measurement %}{{ item.measurement.garment_type.name }} v{{ item.measurement.version }}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="3" class="text-end fw-semibold">Total</td><td class="text-end fw-bold fs-5">{{ order.total_amount|floatformat:0 }} FCFA</td><td></td></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+        <div class="col-12 mt-3">
+        <div class="ap-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="ap-card-title mb-0"><i class="bi bi-cash-coin"></i> Paiements</h3>
+                {% if order.balance_due > 0 %}
+                <a href="{% url 'payments:payment_create' order.pk %}" class="btn btn-sm btn-ap-primary">
+                    <i class="bi bi-plus-lg me-1"></i> Enregistrer un paiement
+                </a>
+                {% endif %}
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-4"><div class="ap-stat"><div class="stat-label">Total</div><div class="stat-value">{{ order.total_amount|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+                <div class="col-4"><div class="ap-stat"><div class="stat-label">Payé</div><div class="stat-value text-success">{{ order.advance_amount|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+                <div class="col-4"><div class="ap-stat"><div class="stat-label">Solde</div><div class="stat-value {% if order.balance_due > 0 %}text-danger{% else %}text-success{% endif %}">{{ order.balance_due|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+            </div>
+            {% with payments=order.payments.all %}
+            {% if payments %}
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light"><tr><th>Date</th><th>Montant</th><th>Mode</th><th class="text-end">Reçu</th></tr></thead>
+                <tbody>
+                {% for p in payments %}
+                <tr>
+                    <td>{{ p.payment_date|date:"d/m/Y" }}</td>
+                    <td class="fw-semibold">{{ p.amount|floatformat:0 }} FCFA</td>
+                    <td>{{ p.get_method_display }}</td>
+                    <td class="text-end"><a href="{% url 'payments:receipt' p.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-pdf"></i></a></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="ap-text-muted small mb-0">Aucun paiement enregistré.</p>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+</div>
+{% endblock %}

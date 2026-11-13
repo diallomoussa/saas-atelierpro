@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Journal de caisse — AtelierPro{% endblock %}
+{% block page_title %}Journal de caisse{% endblock %}
+{% block content %}
+<form method="get" class="d-flex gap-2 mb-3">
+    <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="form-control form-control-sm" style="width:auto;">
+    <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="form-control form-control-sm" style="width:auto;">
+    <button type="submit" class="btn btn-sm btn-ap-outline"><i class="bi bi-filter"></i> Filtrer</button>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-4"><div class="ap-stat"><div class="stat-label"><i class="bi bi-arrow-down-circle"></i> Entrées</div><div class="stat-value text-success">{{ total_income|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+    <div class="col-12 col-md-4"><div class="ap-stat"><div class="stat-label"><i class="bi bi-arrow-up-circle"></i> Sorties</div><div class="stat-value text-danger">{{ total_expenses|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+    <div class="col-12 col-md-4"><div class="ap-stat"><div class="stat-label"><i class="bi bi-wallet2"></i> Solde</div><div class="stat-value {% if balance >= 0 %}text-success{% else %}text-danger{% endif %}">{{ balance|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+</div>
+
+<div class="ap-card p-0"><div class="table-responsive">
+<table class="table table-sm table-hover align-middle mb-0">
+<thead class="table-light"><tr><th>Date</th><th>Libellé</th><th class="text-end">Entrée</th><th class="text-end">Sortie</th><th class="text-end">Solde</th></tr></thead>
+<tbody>
+{% for e in entries %}
+<tr>
+    <td>{{ e.date|date:"d/m/Y" }}</td>
+    <td>{{ e.label }}</td>
+    <td class="text-end text-success">{% if e.type == 'in' %}+{{ e.amount|floatformat:0 }}{% endif %}</td>
+    <td class="text-end text-danger">{% if e.type == 'out' %}-{{ e.amount|floatformat:0 }}{% endif %}</td>
+    <td class="text-end fw-semibold">{{ e.balance|floatformat:0 }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="5" class="text-center ap-text-muted py-4">Aucune transaction sur la période.</td></tr>
+{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
