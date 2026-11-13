@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Console SaaS — AtelierPro{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <style>
+        :root { --saas-bg: #0f172a; --saas-sidebar: #111827; --saas-accent: #dc2626; }
+        body { background: #f5f7fa; }
+        .saas-shell { min-height: 100vh; }
+        .saas-sidebar {
+            background: var(--saas-sidebar);
+            color: #e5e7eb;
+            width: 250px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: fixed; top: 0; bottom: 0; left: 0; z-index: 1030; overflow-y: auto;
+        }
+        @media (max-width: 991px) { .saas-sidebar { transform: translateX(-100%); transition: transform .2s ease; } .saas-sidebar.show { transform: translateX(0); } }
+        .saas-brand { display: flex; align-items: center; gap: .75rem; padding: 1.2rem; border-bottom: 1px solid rgba(255,255,255,.1); text-decoration: none; color: #fff; }
+        .saas-brand:hover { color: #fff; text-decoration: none; background: rgba(255,255,255,.05); }
+        .saas-brand .badge-editor { font-size: .6rem; padding: .1rem .35rem; background: var(--saas-accent); border-radius: 4px; text-transform: uppercase; font-weight: 700; }
+        .saas-section { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: #6b7280; padding: 1rem .75rem .35rem; font-weight: 600; }
+        .saas-nav { padding: .75rem; flex: 1; }
+        .saas-link { display: flex; align-items: center; gap: .6rem; padding: .55rem .75rem; border-radius: 6px; color: #d1d5db; font-size: .9rem; text-decoration: none; margin-bottom: .15rem; }
+        .saas-link:hover, .saas-link.active { background: rgba(255,255,255,.1); color: #fff; text-decoration: none; }
+        .saas-link i { width: 1.2rem; text-align: center; }
+        .saas-main { margin-left: 250px; min-height: 100vh; display: flex; flex-direction: column; }
+        @media (max-width: 991px) { .saas-main { margin-left: 0; } }
+        .saas-topbar { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 0 1.25rem; height: 60px; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 1020; }
+        .saas-topbar .toggle { background: none; border: 0; font-size: 1.4rem; color: #1f2937; display: none; }
+        @media (max-width: 991px) { .saas-topbar .toggle { display: inline-block; } }
+        .saas-content { padding: 1.5rem; flex: 1; }
+        .saas-footer { border-top: 1px solid #e5e7eb; padding: .75rem 1.5rem; font-size: .8rem; color: #6b7280; text-align: center; background: #fff; }
+        .saas-kpi { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.1rem 1.25rem; }
+        .saas-kpi .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; font-weight: 600; }
+        .saas-kpi .value { font-size: 1.6rem; font-weight: 700; color: #111827; }
+        .saas-kpi .hint { font-size: .78rem; color: #9ca3af; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="saas-shell">
+    {% include "partials/_saas_admin_sidebar.html" %}
+    <div class="saas-main">
+        {% include "partials/_saas_admin_topbar.html" %}
+        <main class="saas-content">
+            {% include "partials/_messages.html" %}
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="saas-footer">
+            <i class="bi bi-shield-lock me-1"></i> Console éditeur — Données strictement confidentielles
+        </footer>
+    </div>
+</div>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+<script>
+    document.getElementById('saasToggle')?.addEventListener('click', () => {
+        document.querySelector('.saas-sidebar').classList.toggle('show');
+    });
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

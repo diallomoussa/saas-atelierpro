@@ -74,7 +74,7 @@ def test_dashboard_saas_admin_redirected(client, saas_admin):
     client.force_login(saas_admin)
     response = client.get(reverse("dashboard:home"))
     assert response.status_code == 302
-    assert response.url == "/admin/"
+    assert response.url == "/saas-admin/dashboard/"
 
 
 @pytest.mark.django_db

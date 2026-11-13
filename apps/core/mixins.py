@@ -13,12 +13,9 @@ from django.views import View
 class TenantRequiredMixin(AccessMixin):
     """Exige un utilisateur authentifié ET un tenant résolu.
 
-    Ordre des vérifications :
-      1. Non authentifié → handle_no_permission() (302 vers login).
-      2. Authentifié sans tenant :
-         a. Si admin SaaS → redirect /admin/ + message (confort UX).
-         b. Sinon → 403 (compte utilisateur mal configuré).
-      3. Sinon → poursuite de la requête.
+    - Non authentifié → redirection vers login.
+    - Admin SaaS (tenant=None) → redirection vers la console SaaS.
+    - Autre utilisateur sans tenant → 403.
     """
 
     def dispatch(self, request, *args, **kwargs):
@@ -30,18 +27,15 @@ class TenantRequiredMixin(AccessMixin):
                 messages.info(
                     request,
                     "Vous êtes connecté en tant qu'administrateur SaaS. "
-                    "Cet espace est réservé aux ateliers. Utilisez le "
-                    "back-office pour administrer la plateforme.",
+                    "Utilisez la console éditeur pour administrer la plateforme.",
                 )
-                return redirect("/admin/")
+                return redirect("/saas-admin/dashboard/")
             raise PermissionDenied("Aucun atelier associé à cette requête.")
 
         return super().dispatch(request, *args, **kwargs)
 
 
 class RoleRequiredMixin(AccessMixin):
-    """Exige un rôle parmi `allowed_roles` (après auth et tenant)."""
-
     allowed_roles: tuple[str, ...] = ()
 
     def dispatch(self, request, *args, **kwargs):
@@ -53,9 +47,9 @@ class RoleRequiredMixin(AccessMixin):
                 messages.info(
                     request,
                     "Vous êtes connecté en tant qu'administrateur SaaS. "
-                    "Utilisez le back-office pour administrer la plateforme.",
+                    "Utilisez la console éditeur pour administrer la plateforme.",
                 )
-                return redirect("/admin/")
+                return redirect("/saas-admin/dashboard/")
             raise PermissionDenied("Aucun atelier associé à cette requête.")
 
         user_role = getattr(request.user, "role", None)
@@ -65,16 +59,12 @@ class RoleRequiredMixin(AccessMixin):
 
 
 class TenantFormMixin(TenantRequiredMixin):
-    """Assigne automatiquement `tenant` à l'instance créée/modifiée."""
-
     def form_valid(self, form):
         form.instance.tenant = self.request.tenant
         return super().form_valid(form)
 
 
 class TenantSoftDeleteView(TenantRequiredMixin, View):
-    """Vue autonome de suppression logique (soft delete)."""
-
     model = None
     template_name = "confirm_delete.html"
 

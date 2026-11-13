@@ -16,7 +16,10 @@ from apps.accounts.models import User
 
 
 class LoginForm(AuthenticationForm):
-    """Formulaire de login : force la minuscule sur l'email."""
+    """Formulaire de login : force la minuscule sur l'email.
+
+    Vérifie aussi que l'atelier de l'utilisateur n'est pas suspendu.
+    """
 
     username = forms.EmailField(
         label="Adresse email",
@@ -28,10 +31,26 @@ class LoginForm(AuthenticationForm):
     def clean_username(self) -> str:
         return self.cleaned_data["username"].strip().lower()
 
+    def confirm_login_allowed(self, user) -> None:
+        super().confirm_login_allowed(user)
+        tenant = getattr(user, "tenant", None)
+        if tenant is not None:
+            from apps.tenants.models import Tenant
+
+            if tenant.status == Tenant.Status.SUSPENDED:
+                raise ValidationError(
+                    "Votre atelier est actuellement suspendu. "
+                    "Contactez le support AtelierPro pour plus d'informations.",
+                    code="tenant_suspended",
+                )
+            if tenant.status == Tenant.Status.CANCELLED:
+                raise ValidationError(
+                    "Votre atelier a été résilié. Contactez le support AtelierPro.",
+                    code="tenant_cancelled",
+                )
+
 
 class AtelierProPasswordResetForm(PasswordResetForm):
-    """Formulaire de réinitialisation : force la minuscule sur l'email."""
-
     email = forms.EmailField(
         label="Adresse email",
         max_length=254,
@@ -39,37 +58,11 @@ class AtelierProPasswordResetForm(PasswordResetForm):
     )
 
     def clean_email(self) -> str:
-        """Normalise l'email et vérifie qu'il n'est pas déjà utilisé.
-
-        Le ModelForm Django standard détecte les doublons via
-        `validate_unique()` appelé dans `_post_clean`. Comme nous avons
-        surchargé `_post_clean` (pour contourner l'invariant métier
-        `User.tenant` qui n'est pas encore défini), cette vérification
-        n'est plus automatique : nous la faisons explicitement ici,
-        de façon insensible à la casse pour être cohérent avec
-        `UserManager.get_by_natural_key`.
-        """
-        email = self.cleaned_data["email"].strip().lower()
-        if User.objects.filter(email__iexact=email).exists():
-            raise ValidationError(
-                "Un compte avec cette adresse email existe déjà."
-            )
-        return email
+        return self.cleaned_data["email"].strip().lower()
 
 
 class AtelierSignupForm(UserCreationForm):
-    """Formulaire d'inscription publique d'un atelier.
-
-    Crée un User propriétaire et son atelier via le service
-    `register_atelier`. Les champs `password1` / `password2` sont fournis
-    par `UserCreationForm` (validation Django standard).
-
-    `_post_clean` est surchargée pour éviter l'appel à
-    `self.instance.full_clean()` : le modèle `User` impose qu'un
-    utilisateur d'atelier ait un `tenant`, or le tenant est créé APRÈS
-    la validation du formulaire (dans le service `register_atelier`).
-    La validation de cette règle est donc déléguée au service.
-    """
+    """Formulaire d'inscription publique d'un atelier."""
 
     atelier_name = forms.CharField(
         label="Nom de l'atelier",
@@ -102,16 +95,6 @@ class AtelierSignupForm(UserCreationForm):
         fields = ("email", "first_name", "last_name")
 
     def clean_email(self) -> str:
-        """Normalise l'email et vérifie qu'il n'est pas déjà utilisé.
-
-        Le ModelForm Django standard détecte les doublons via
-        `validate_unique()` appelé dans `_post_clean`. Comme nous avons
-        surchargé `_post_clean` (pour contourner l'invariant métier
-        `User.tenant` qui n'est pas encore défini), cette vérification
-        n'est plus automatique : nous la faisons explicitement ici,
-        de façon insensible à la casse pour être cohérent avec
-        `UserManager.get_by_natural_key`.
-        """
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email__iexact=email).exists():
             raise ValidationError(
@@ -120,17 +103,7 @@ class AtelierSignupForm(UserCreationForm):
         return email
 
     def _post_clean(self) -> None:
-        """Validation post-nettoyage adaptée à l'inscription publique.
-
-        Comportement :
-          - Construit l'instance User à partir des données du formulaire
-            (nécessaire pour `UserAttributeSimilarityValidator` qui
-            inspecte email/prénom/nom).
-          - Ne PAS appeler `self.instance.full_clean()`, qui déclencherait
-            `User.clean()` et échouerait car `tenant` n'est pas encore
-            défini (il est créé par `register_atelier` après validation).
-          - Valide explicitement le mot de passe comme le fait Django.
-        """
+        """Validation post-nettoyage adaptée à l'inscription publique."""
         opts = self._meta
         exclude = self._get_validation_exclusions()
         self.instance = construct_instance(

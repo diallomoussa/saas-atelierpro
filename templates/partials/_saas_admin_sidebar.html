@@ -1,0 +1,40 @@
+{% load static %}
+<aside class="saas-sidebar">
+    <a href="{% url 'saas_admin:dashboard' %}" class="saas-brand">
+        <img src="{% static 'img/logo.svg' %}" alt="AtelierPro" style="width:32px;height:32px;">
+        <div style="line-height:1.1;">
+            <div style="font-weight:700;font-size:.9rem;">AtelierPro</div>
+            <span class="badge-editor">Console éditeur</span>
+        </div>
+    </a>
+    <nav class="saas-nav">
+        <div class="saas-section">Vue d'ensemble</div>
+        <a href="{% url 'saas_admin:dashboard' %}" class="saas-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i> Tableau de bord
+        </a>
+
+        <div class="saas-section">Clients</div>
+        <a href="{% url 'saas_admin:tenant_list' %}" class="saas-link {% if 'tenant' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="bi bi-shop"></i> Ateliers
+        </a>
+        <a href="{% url 'saas_admin:subscription_list' %}" class="saas-link {% if request.resolver_match.url_name == 'subscription_list' %}active{% endif %}">
+            <i class="bi bi-credit-card"></i> Abonnements
+        </a>
+
+        <div class="saas-section">Commercial</div>
+        <a href="{% url 'saas_admin:plan_list' %}" class="saas-link {% if 'plan' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="bi bi-box"></i> Formules
+        </a>
+
+        <div class="saas-section">Système</div>
+        <a href="{% url 'saas_admin:audit_log' %}" class="saas-link {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}">
+            <i class="bi bi-shield-check"></i> Journal d'audit
+        </a>
+        <a href="/admin/" class="saas-link">
+            <i class="bi bi-gear"></i> Django Admin
+        </a>
+        <a href="{% url 'home' %}" class="saas-link">
+            <i class="bi bi-arrow-left"></i> Retour au site
+        </a>
+    </nav>
+</aside>
