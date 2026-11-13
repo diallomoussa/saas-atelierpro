@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Rapports — AtelierPro{% endblock %}
+{% block page_title %}Rapports{% endblock %}
+
+{% block content %}
+<div class="ap-card mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+        <div>
+            <label class="form-label small mb-1">Du</label>
+            <input type="date" name="start" value="{{ data.start_date|date:'Y-m-d' }}" class="form-control form-control-sm">
+        </div>
+        <div>
+            <label class="form-label small mb-1">Au</label>
+            <input type="date" name="end" value="{{ data.end_date|date:'Y-m-d' }}" class="form-control form-control-sm">
+        </div>
+        <button type="submit" class="btn btn-sm btn-ap-outline"><i class="bi bi-funnel"></i> Filtrer</button>
+        <div class="ms-auto d-flex gap-2">
+            <a href="{% url 'dashboard:report_pdf' %}?start={{ data.start_date|date:'Y-m-d' }}&end={{ data.end_date|date:'Y-m-d' }}" target="_blank" class="btn btn-sm btn-ap-outline"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</a>
+            <a href="{% url 'dashboard:report_excel' %}?start={{ data.start_date|date:'Y-m-d' }}&end={{ data.end_date|date:'Y-m-d' }}" class="btn btn-sm btn-ap-primary"><i class="bi bi-file-earmark-excel me-1"></i> Excel</a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="ap-stat"><div class="stat-label">Chiffre d'affaires</div><div class="stat-value text-success">{{ data.revenue|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+    <div class="col-6 col-lg-3"><div class="ap-stat"><div class="stat-label">Dépenses</div><div class="stat-value text-danger">{{ data.expenses|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+    <div class="col-6 col-lg-3"><div class="ap-stat"><div class="stat-label">Bénéfice</div><div class="stat-value {% if data.profit >= 0 %}text-success{% else %}text-danger{% endif %}">{{ data.profit|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+    <div class="col-6 col-lg-3"><div class="ap-stat"><div class="stat-label">Commandes</div><div class="stat-value">{{ data.orders_count }}</div><div class="stat-hint">{{ data.orders_total_amount|floatformat:0 }} FCFA</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="ap-card"><h3 class="ap-card-title"><i class="bi bi-pie-chart"></i> Commandes par statut</h3>
+            {% if data.orders_by_status %}
+            <table class="table table-sm mb-0"><tbody>
+                {% for row in data.orders_by_status %}<tr><td>{{ row.label }}</td><td class="text-end fw-semibold">{{ row.total }}</td></tr>{% endfor %}
+            </tbody></table>
+            {% else %}<p class="ap-text-muted small mb-0">Aucune commande.</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="ap-card"><h3 class="ap-card-title"><i class="bi bi-arrow-up-circle"></i> Dépenses par catégorie</h3>
+            {% if data.expenses_by_category %}
+            <table class="table table-sm mb-0"><tbody>
+                {% for row in data.expenses_by_category %}<tr><td>{{ row.label }}</td><td class="text-end text-danger fw-semibold">-{{ row.total|floatformat:0 }}</td></tr>{% endfor %}
+            </tbody></table>
+            {% else %}<p class="ap-text-muted small mb-0">Aucune dépense.</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="ap-card"><h3 class="ap-card-title"><i class="bi bi-trophy"></i> Top employés (tâches terminées)</h3>
+            {% if data.top_employees %}
+            <table class="table table-sm mb-0"><tbody>
+                {% for row in data.top_employees %}<tr><td>{{ row.name }}</td><td class="text-end fw-semibold">{{ row.tasks }}</td></tr>{% endfor %}
+            </tbody></table>
+            {% else %}<p class="ap-text-muted small mb-0">Aucune tâche terminée sur la période.</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="ap-card"><h3 class="ap-card-title"><i class="bi bi-clock-history"></i> Paiements récents</h3>
+            {% if data.payments %}
+            <ul class="list-unstyled mb-0 small">
+                {% for p in data.payments|slice:":10" %}
+                <li class="d-flex justify-content-between border-bottom py-1">
+                    <span>{{ p.payment_date|date:"d/m/Y" }} — {{ p.order.reference }}</span>
+                    <strong class="text-success">+{{ p.amount|floatformat:0 }}</strong>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="ap-text-muted small mb-0">Aucun paiement.</p>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

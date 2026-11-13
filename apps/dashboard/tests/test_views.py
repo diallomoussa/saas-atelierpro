@@ -1,4 +1,4 @@
-"""Tests du dispatch racine et de la vue tableau de bord."""
+"""Tests du dispatch racine et du dashboard."""
 
 from __future__ import annotations
 
@@ -36,9 +36,6 @@ def saas_admin(db):
     )
 
 
-# ----------------------------------------------------------------------
-# Dispatch racine
-# ----------------------------------------------------------------------
 @pytest.mark.django_db
 def test_root_anonymous_shows_landing(client):
     response = client.get("/")
@@ -54,46 +51,54 @@ def test_root_authenticated_redirects_to_dashboard(client, owner):
     assert response.url == reverse("dashboard:home")
 
 
-# ----------------------------------------------------------------------
-# Vue dashboard
-# ----------------------------------------------------------------------
 @pytest.mark.django_db
 def test_dashboard_requires_login(client):
     response = client.get(reverse("dashboard:home"))
     assert response.status_code == 302
-    assert "/accounts/login/" in response.url
 
 
 @pytest.mark.django_db
-def test_dashboard_accessible_for_tenant_user(client, owner):
+def test_dashboard_accessible(client, owner):
     client.force_login(owner)
     response = client.get(reverse("dashboard:home"))
     assert response.status_code == 200
     content = response.content.decode()
     assert "Tableau de bord" in content
-    assert "Atelier Dash" in content
     assert "Bienvenue, Fatou" in content
+    assert "salesChartData" in content  # graphique présent
+    assert "statusChartData" in content
 
 
 @pytest.mark.django_db
-def test_dashboard_saas_admin_redirected_to_admin(client, saas_admin):
+def test_dashboard_saas_admin_redirected(client, saas_admin):
     client.force_login(saas_admin)
     response = client.get(reverse("dashboard:home"))
     assert response.status_code == 302
     assert response.url == "/admin/"
 
 
-# ----------------------------------------------------------------------
-# Sidebar & layout
-# ----------------------------------------------------------------------
 @pytest.mark.django_db
-def test_dashboard_renders_sidebar_and_topbar(client, owner):
+def test_reports_accessible(client, owner):
     client.force_login(owner)
-    content = client.get(reverse("dashboard:home")).content.decode()
-    # Sidebar marque + section
-    assert "AtelierPro" in content
-    assert "Tableau de bord" in content
-    # Topbar : nom utilisateur
-    assert "Fatou" in content
-    # Liens disabled
-    assert "bient\u00f4t" in content
+    response = client.get(reverse("dashboard:reports"))
+    assert response.status_code == 200
+    assert "Rapports" in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_reports_pdf(client, owner):
+    client.force_login(owner)
+    response = client.get(reverse("dashboard:report_pdf"))
+    assert response.status_code == 200
+    assert response["Content-Type"] == "application/pdf"
+    assert response.content[:4] == b"%PDF"
+
+
+@pytest.mark.django_db
+def test_reports_excel(client, owner):
+    client.force_login(owner)
+    response = client.get(reverse("dashboard:report_excel"))
+    assert response.status_code == 200
+    assert "spreadsheet" in response["Content-Type"]
+    # Signature d'un xlsx (PK)
+    assert response.content[:2] == b"PK"

@@ -52,10 +52,9 @@
             </a>
 
             <div class="sidebar-section">Analyse</div>
-            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+             <a href="{% url 'dashboard:reports' %}" class="sidebar-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
                 <i class="bi bi-graph-up"></i>
                 <span>Rapports</span>
-                <span class="sidebar-badge">bientôt</span>
             </a>
 
             <div class="sidebar-section">Configuration</div>

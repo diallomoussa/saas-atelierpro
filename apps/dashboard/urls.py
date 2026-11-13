@@ -10,4 +10,7 @@ app_name = "dashboard"
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
+    path("reports/", views.ReportsView.as_view(), name="reports"),
+    path("reports/pdf/", views.ReportPDFView.as_view(), name="report_pdf"),
+    path("reports/excel/", views.ReportExcelView.as_view(), name="report_excel"),
 ]

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% load humanize %}
 
 {% block title %}Tableau de bord — AtelierPro{% endblock %}
@@ -8,20 +9,14 @@
 <div class="row g-3 mb-4">
     <div class="col-12">
         <div class="ap-card">
-            <h2 class="ap-card-title">
-                <i class="bi bi-emoji-smile"></i>
-                Bienvenue, {{ user.first_name|default:user.email }}
-            </h2>
+            <h2 class="ap-card-title"><i class="bi bi-emoji-smile"></i> Bienvenue, {{ user.first_name|default:user.email }}</h2>
             <p class="ap-card-subtitle mb-0">
                 {% if current_tenant %}
                     Atelier <strong>{{ current_tenant.name }}</strong>
                     {% with sub=current_tenant.current_subscription %}
                         {% if sub %}
-                            — Formule <strong>{{ sub.plan.name }}</strong>
-                            ({{ sub.get_status_display }})
-                            {% if sub.is_trial and sub.trial_ends_at %}
-                                · essai jusqu'au {{ sub.trial_ends_at|date:"d/m/Y" }}
-                            {% endif %}
+                            — Formule <strong>{{ sub.plan.name }}</strong> ({{ sub.get_status_display }})
+                            {% if sub.is_trial and sub.trial_ends_at %}· essai jusqu'au {{ sub.trial_ends_at|date:"d/m/Y" }}{% endif %}
                         {% endif %}
                     {% endwith %}
                 {% endif %}
@@ -30,59 +25,155 @@
     </div>
 </div>
 
+{% if kpis.overdue or low_stock %}
+<div class="row g-2 mb-4">
+    {% if kpis.overdue %}
+    <div class="col-12 col-md-6">
+        <a href="{% url 'orders:list' %}?status=confirmed" class="ap-alert ap-alert-warning text-decoration-none d-block">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span><strong>{{ kpis.overdue }}</strong> commande(s) en retard de livraison.</span>
+        </a>
+    </div>
+    {% endif %}
+    {% if low_stock %}
+    <div class="col-12 col-md-6">
+        <a href="{% url 'inventory:item_list' %}?low=1" class="ap-alert ap-alert-warning text-decoration-none d-block">
+            <i class="bi bi-box-seam"></i>
+            <span><strong>{{ low_stock|length }}</strong> article(s) sous le seuil de stock.</span>
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
+    <div class="col-6 col-lg-2">
         <div class="ap-stat">
             <div class="stat-label"><i class="bi bi-receipt"></i> Commandes</div>
-            <div class="stat-value placeholder">—</div>
-            <div class="stat-hint">Disponible à l'Étape 9</div>
+            <div class="stat-value">{{ kpis.total_orders }}</div>
+            <div class="stat-hint">{{ kpis.in_progress }} en cours</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
+    <div class="col-6 col-lg-2">
         <div class="ap-stat">
             <div class="stat-label"><i class="bi bi-people"></i> Clients</div>
-            <div class="stat-value placeholder">—</div>
-            <div class="stat-hint">Disponible à l'Étape 7</div>
+            <div class="stat-value">{{ kpis.clients_total }}</div>
+            <div class="stat-hint">actifs</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
+    <div class="col-6 col-lg-2">
         <div class="ap-stat">
             <div class="stat-label"><i class="bi bi-cash-coin"></i> CA du mois</div>
-            <div class="stat-value placeholder">—</div>
-            <div class="stat-hint">Disponible à l'Étape 10</div>
+            <div class="stat-value text-success">{{ kpis.revenue_month|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
+    <div class="col-6 col-lg-2">
+        <div class="ap-stat">
+            <div class="stat-label"><i class="bi bi-arrow-up-circle"></i> Dépenses</div>
+            <div class="stat-value text-danger">{{ kpis.expenses_month|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="ap-stat">
+            <div class="stat-label"><i class="bi bi-wallet2"></i> Bénéfice</div>
+            <div class="stat-value {% if kpis.profit_month >= 0 %}text-success{% else %}text-danger{% endif %}">{{ kpis.profit_month|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
         <div class="ap-stat">
             <div class="stat-label"><i class="bi bi-exclamation-triangle"></i> En retard</div>
-            <div class="stat-value placeholder">—</div>
-            <div class="stat-hint">Disponible à l'Étape 13</div>
+            <div class="stat-value {% if kpis.overdue %}text-danger{% endif %}">{{ kpis.overdue }}</div>
+            <div class="stat-hint">commandes</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-graph-up"></i> Chiffre d'affaires — 6 derniers mois</h3>
+            <div style="position:relative;height:260px;"><canvas id="salesChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-pie-chart"></i> Commandes par statut</h3>
+            <div style="position:relative;height:260px;"><canvas id="statusChart"></canvas></div>
         </div>
     </div>
 </div>
 
 <div class="row g-3">
-    <div class="col-12 col-lg-8">
+    <div class="col-12 col-lg-6">
         <div class="ap-card">
-            <h3 class="ap-card-title"><i class="bi bi-activity"></i> Activité récente</h3>
-            <div class="ap-placeholder">
-                <i class="bi bi-clock-history"></i>
-                <h3>Aucune activité pour le moment</h3>
-                <p>Les commandes, paiements et mouvements de stock récents apparaîtront ici.</p>
-            </div>
+            <h3 class="ap-card-title"><i class="bi bi-clock-history"></i> Dernières commandes</h3>
+            {% if activity.recent_orders %}
+            <ul class="list-unstyled mb-0 small">
+                {% for o in activity.recent_orders %}
+                <li class="d-flex justify-content-between border-bottom py-2">
+                    <a href="{% url 'orders:detail' o.pk %}"><strong>{{ o.reference }}</strong> — {{ o.client.get_full_name }}</a>
+                    <span class="ap-badge ap-badge-neutral">{{ o.get_status_display }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="ap-text-muted small mb-0">Aucune commande.</p>{% endif %}
         </div>
     </div>
-    <div class="col-12 col-lg-4">
+    <div class="col-12 col-lg-6">
         <div class="ap-card">
-            <h3 class="ap-card-title"><i class="bi bi-lightbulb"></i> Prochaines étapes</h3>
-            <ul class="list-unstyled small mb-0">
-                <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Compte atelier créé</li>
-                <li class="mb-2"><i class="bi bi-hourglass-split text-warning me-1"></i> Module Clients — Étape 7</li>
-                <li class="mb-2"><i class="bi bi-hourglass-split text-warning me-1"></i> Module Mesures — Étape 8</li>
-                <li class="mb-2"><i class="bi bi-hourglass-split text-warning me-1"></i> Module Commandes — Étape 9</li>
-                <li class="mb-2"><i class="bi bi-hourglass-split text-warning me-1"></i> Tableau de bord réel — Étape 13</li>
+            <h3 class="ap-card-title"><i class="bi bi-cash-stack"></i> Derniers paiements</h3>
+            {% if activity.recent_payments %}
+            <ul class="list-unstyled mb-0 small">
+                {% for p in activity.recent_payments %}
+                <li class="d-flex justify-content-between border-bottom py-2">
+                    <a href="{% url 'orders:detail' p.order.pk %}">{{ p.order.reference }} — {{ p.order.client.get_full_name }}</a>
+                    <strong class="text-success">+{{ p.amount|floatformat:0 }}</strong>
+                </li>
+                {% endfor %}
             </ul>
+            {% else %}<p class="ap-text-muted small mb-0">Aucun paiement.</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-truck"></i> Prochaines livraisons</h3>
+            {% if upcoming %}
+            <ul class="list-unstyled mb-0 small">
+                {% for o in upcoming %}
+                <li class="d-flex justify-content-between border-bottom py-2">
+                    <a href="{% url 'orders:detail' o.pk %}">{{ o.reference }} — {{ o.client.get_full_name }}</a>
+                    <span class="ap-text-muted">{{ o.delivery_date|date:"d/m/Y" }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="ap-text-muted small mb-0">Aucune livraison à venir.</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-exclamation-diamond"></i> Stock critique</h3>
+            {% if low_stock %}
+            <ul class="list-unstyled mb-0 small">
+                {% for item in low_stock %}
+                <li class="d-flex justify-content-between border-bottom py-2">
+                    <a href="{% url 'inventory:item_detail' item.pk %}">{{ item.name }}</a>
+                    <span class="ap-badge ap-badge-warning">{{ item.quantity|floatformat:2 }} {{ item.get_unit_display|slice:":1" }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="ap-text-muted small mb-0">Aucune alerte.</p>{% endif %}
         </div>
     </div>
 </div>
+
+{{ sales_chart|json_script:"salesChartData" }}
+{{ status_chart|json_script:"statusChartData" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
 {% endblock %}

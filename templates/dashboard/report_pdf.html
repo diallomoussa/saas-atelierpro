@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Rapport</title>
+<style>
+@page { size: A4; margin: 15mm; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; color: #1f2937; }
+.header { border-bottom: 2px solid #1f3a5f; padding-bottom: 8pt; margin-bottom: 15pt; }
+.header h1 { margin: 0; color: #1f3a5f; font-size: 16pt; }
+.header .meta { color: #6b7280; font-size: 9pt; }
+h2 { font-size: 12pt; color: #1f3a5f; margin: 15pt 0 8pt; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 10pt; }
+th, td { border: 1px solid #d1d5db; padding: 5pt 8pt; text-align: left; }
+th { background: #e8eef7; color: #1f3a5f; }
+.kpi-row td { font-weight: bold; }
+.footer { text-align: center; font-size: 8pt; color: #6b7280; margin-top: 25pt; border-top: 1px solid #d1d5db; padding-top: 6pt; }
+</style>
+</head>
+<body>
+<div class="header">
+    <h1>{{ tenant.name }} — Rapport d'activité</h1>
+    <div class="meta">Période du {{ data.start_date|date:"d/m/Y" }} au {{ data.end_date|date:"d/m/Y" }} · Généré le {% now "d/m/Y H:i" %}</div>
+</div>
+
+<h2>Synthèse</h2>
+<table>
+    <tr class="kpi-row"><td>Chiffre d'affaires</td><td>{{ data.revenue|floatformat:0 }} FCFA</td></tr>
+    <tr class="kpi-row"><td>Dépenses</td><td>{{ data.expenses|floatformat:0 }} FCFA</td></tr>
+    <tr class="kpi-row"><td>Bénéfice</td><td>{{ data.profit|floatformat:0 }} FCFA</td></tr>
+    <tr><td>Nombre de commandes</td><td>{{ data.orders_count }}</td></tr>
+    <tr><td>Montant total des commandes</td><td>{{ data.orders_total_amount|floatformat:0 }} FCFA</td></tr>
+</table>
+
+<h2>Commandes par statut</h2>
+{% if data.orders_by_status %}
+<table>
+    <thead><tr><th>Statut</th><th>Nombre</th></tr></thead>
+    <tbody>
+        {% for row in data.orders_by_status %}
+        <tr><td>{{ row.label }}</td><td>{{ row.total }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}<p>Aucune commande sur la période.</p>{% endif %}
+
+<h2>Dépenses par catégorie</h2>
+{% if data.expenses_by_category %}
+<table>
+    <thead><tr><th>Catégorie</th><th>Montant</th></tr></thead>
+    <tbody>
+        {% for row in data.expenses_by_category %}
+        <tr><td>{{ row.label }}</td><td>{{ row.total|floatformat:0 }} FCFA</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}<p>Aucune dépense sur la période.</p>{% endif %}
+
+<h2>Top employés (tâches terminées)</h2>
+{% if data.top_employees %}
+<table>
+    <thead><tr><th>Employé</th><th>Tâches</th></tr></thead>
+    <tbody>
+        {% for row in data.top_employees %}
+        <tr><td>{{ row.name }}</td><td>{{ row.tasks }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}<p>Aucune tâche terminée.</p>{% endif %}
+
+<div class="footer">AtelierPro — Rapport généré automatiquement.</div>
+</body>
+</html>
