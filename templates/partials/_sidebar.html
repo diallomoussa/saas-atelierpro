@@ -1,0 +1,85 @@
+{% load static %}
+<aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
+    <a href="{% url 'dashboard:home' %}" class="sidebar-brand">
+        <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+        <span class="brand-text">
+            <span class="brand-name">AtelierPro</span>
+            <span class="brand-sub">Gestion d'atelier</span>
+        </span>
+    </a>
+
+    <div class="offcanvas-header d-lg-none text-white border-bottom border-secondary">
+        <h5 class="offcanvas-title" id="appSidebarLabel">Menu</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Fermer"></button>
+    </div>
+
+    <div class="offcanvas-body p-0 d-flex flex-column">
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">Principal</div>
+            <a href="{% url 'dashboard:home' %}" class="sidebar-link {% if request.resolver_match.url_name == 'home' and request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i>
+                <span>Tableau de bord</span>
+            </a>
+
+            <div class="sidebar-section">Métier</div>
+            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+                <i class="bi bi-people"></i>
+                <span>Clients</span>
+                <span class="sidebar-badge">bientôt</span>
+            </a>
+            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+                <i class="bi bi-rulers"></i>
+                <span>Mesures</span>
+                <span class="sidebar-badge">bientôt</span>
+            </a>
+            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+                <i class="bi bi-receipt"></i>
+                <span>Commandes</span>
+                <span class="sidebar-badge">bientôt</span>
+            </a>
+            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+                <i class="bi bi-gear-wide-connected"></i>
+                <span>Production</span>
+                <span class="sidebar-badge">bientôt</span>
+            </a>
+            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+                <i class="bi bi-cash-stack"></i>
+                <span>Paiements</span>
+                <span class="sidebar-badge">bientôt</span>
+            </a>
+            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+                <i class="bi bi-box-seam"></i>
+                <span>Stocks</span>
+                <span class="sidebar-badge">bientôt</span>
+            </a>
+            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+                <i class="bi bi-person-badge"></i>
+                <span>Employés</span>
+                <span class="sidebar-badge">bientôt</span>
+            </a>
+
+            <div class="sidebar-section">Analyse</div>
+            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+                <i class="bi bi-graph-up"></i>
+                <span>Rapports</span>
+                <span class="sidebar-badge">bientôt</span>
+            </a>
+
+            <div class="sidebar-section">Configuration</div>
+            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+                <i class="bi bi-sliders"></i>
+                <span>Paramètres</span>
+                <span class="sidebar-badge">bientôt</span>
+            </a>
+        </nav>
+
+        {% if current_tenant %}
+        <div class="sidebar-footer">
+            <div class="tenant-info">
+                <i class="bi bi-shop"></i>
+                {{ current_tenant.name }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</aside>

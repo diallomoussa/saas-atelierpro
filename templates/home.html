@@ -1,48 +1,24 @@
-{% extends "base.html" %}
+{% extends "base_public.html" %}
 
-{% block title %}Accueil — AtelierPro{% endblock %}
+{% block title %}AtelierPro — Gérez votre atelier de couture{% endblock %}
 
 {% block content %}
-<section class="hero">
-    {% if user.is_authenticated %}
-        <h1>Bienvenue, {{ user.first_name|default:user.email }}</h1>
-        {% if current_tenant %}
-            <p>Atelier : <strong>{{ current_tenant.name }}</strong></p>
-            {% with sub=current_tenant.current_subscription %}
-                {% if sub %}
-                    <p>
-                        Formule : <strong>{{ sub.plan.name }}</strong>
-                        ({{ sub.get_status_display }})
-                    </p>
-                    {% if sub.is_trial and sub.trial_ends_at %}
-                        <p class="note">
-                            Essai gratuit jusqu'au {{ sub.trial_ends_at|date:"d/m/Y" }}.
-                        </p>
-                    {% endif %}
-                {% endif %}
-            {% endwith %}
-        {% else %}
-            <p>Vous êtes connecté en tant qu'administrateur SaaS.</p>
-            <p><a href="/admin/">Accéder au back-office</a></p>
-        {% endif %}
-        <form method="post" action="{% url 'accounts:logout' %}" style="margin-top: 1.5rem;">
-            {% csrf_token %}
-            <button type="submit" class="btn-secondary">Se déconnecter</button>
-        </form>
-    {% else %}
-        <h1>Bienvenue sur AtelierPro</h1>
-        <p>
-            La plateforme de gestion complète pour votre atelier de couture.
-            Gérez vos clients, mesures, commandes, productions et paiements
-            depuis un seul tableau de bord.
-        </p>
-        <p>
-            <a href="{% url 'accounts:login' %}" class="btn-primary">Se connecter</a>
-            <a href="{% url 'accounts:signup' %}" class="btn-secondary">Créer un compte atelier</a>
-        </p>
-        <p class="note">
-            Essai gratuit de 14 jours — aucune carte bancaire requise.
-        </p>
-    {% endif %}
+<section class="public-hero">
+    <h1>La gestion complète de votre atelier de couture, enfin simplifiée.</h1>
+    <p class="lead">
+        Clients, mesures, commandes, production, paiements, stocks : pilotez toute votre activité
+        depuis un seul tableau de bord, conçu pour les réalités des ateliers d'Afrique de l'Ouest.
+    </p>
+    <div class="cta">
+        <a href="{% url 'accounts:signup' %}" class="btn btn-ap-primary btn-lg">
+            <i class="bi bi-shop-window me-2"></i>Créer mon atelier
+        </a>
+        <a href="{% url 'accounts:login' %}" class="btn btn-ap-outline btn-lg">
+            Se connecter
+        </a>
+    </div>
+    <p class="mt-4 ap-text-muted small">
+        <i class="bi bi-check2-circle me-1"></i> Essai gratuit de 14 jours, aucune carte bancaire requise.
+    </p>
 </section>
 {% endblock %}

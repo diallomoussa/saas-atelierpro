@@ -1,120 +1,595 @@
-/* Styles minimaux de l'Étape 1.
-   Le design system complet sera introduit à l'Étape 6 (Bootstrap 5). */
+/* ============================================================
+   AtelierPro — Design system global
+   ============================================================ */
 
 :root {
-    --color-primary: #1f3a5f;
-    --color-accent: #d97706;
-    --color-text: #1f2937;
-    --color-muted: #6b7280;
-    --color-bg: #f9fafb;
-    --color-border: #e5e7eb;
+    /* Couleurs de marque */
+    --ap-primary: #1f3a5f;
+    --ap-primary-hover: #2d5080;
+    --ap-primary-light: #e8eef7;
+    --ap-accent: #d97706;
+    --ap-accent-light: #fef3c7;
+
+    /* Couleurs neutres */
+    --ap-bg: #f5f7fa;
+    --ap-surface: #ffffff;
+    --ap-border: #e5e7eb;
+    --ap-border-strong: #d1d5db;
+
+    /* Texte */
+    --ap-text: #1f2937;
+    --ap-text-muted: #6b7280;
+    --ap-text-light: #9ca3af;
+    --ap-text-inverse: #ffffff;
+
+    /* États */
+    --ap-success: #059669;
+    --ap-success-bg: #d1fae5;
+    --ap-warning: #d97706;
+    --ap-warning-bg: #fef3c7;
+    --ap-danger: #dc2626;
+    --ap-danger-bg: #fee2e2;
+    --ap-info: #2563eb;
+    --ap-info-bg: #dbeafe;
+
+    /* Layout */
+    --ap-sidebar-width: 260px;
+    --ap-topbar-height: 64px;
+    --ap-radius: 8px;
+    --ap-radius-lg: 12px;
+
+    /* Ombres */
+    --ap-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --ap-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --ap-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
+
+    /* Typographie */
+    --ap-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 }
 
-* {
-    box-sizing: border-box;
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--color-text);
-    background-color: var(--color-bg);
-    line-height: 1.6;
+    font-family: var(--ap-font);
+    background: var(--ap-bg);
+    color: var(--ap-text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
-.container {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 1rem;
-}
-
-.site-header {
-    background-color: var(--color-primary);
-    color: #fff;
-    padding: 1rem 0;
-    margin-bottom: 2rem;
-}
-
-.site-header .logo {
-    color: #fff;
-    font-weight: 700;
-    font-size: 1.25rem;
+a {
+    color: var(--ap-primary);
     text-decoration: none;
 }
-
-.site-header .tagline {
-    color: #cbd5e1;
-    font-size: 0.875rem;
-    margin-left: 0.75rem;
+a:hover {
+    color: var(--ap-primary-hover);
+    text-decoration: underline;
 }
 
-.hero {
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    padding: 2rem;
-    margin-bottom: 2rem;
+/* ------------------------------------------------------------------
+   App shell (layout authentifié)
+   ------------------------------------------------------------------ */
+.app-shell {
+    min-height: 100vh;
 }
 
-.hero h1 {
-    color: var(--color-primary);
-    margin-top: 0;
+.app-main {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
-.hero .note {
-    color: var(--color-muted);
-    font-style: italic;
+.app-content {
+    flex: 1;
+    padding: 1.5rem;
 }
 
-.site-footer {
-    border-top: 1px solid var(--color-border);
-    color: var(--color-muted);
-    font-size: 0.875rem;
-    padding: 1.5rem 0;
-    margin-top: 3rem;
+.app-footer {
+    border-top: 1px solid var(--ap-border);
+    padding: 0.75rem 1.5rem;
+    color: var(--ap-text-muted);
+    font-size: 0.8rem;
+    background: var(--ap-surface);
     text-align: center;
 }
 
-@media (max-width: 640px) {
-    .hero {
-        padding: 1.25rem;
+@media (min-width: 992px) {
+    .app-main {
+        margin-left: var(--ap-sidebar-width);
     }
 }
-/* Boutons (héro) */
-.hero .btn-primary,
-.hero .btn-secondary,
-.hero button.btn-secondary {
-    display: inline-block;
-    padding: 0.6rem 1.25rem;
-    border-radius: 6px;
+
+/* ------------------------------------------------------------------
+   Sidebar
+   ------------------------------------------------------------------ */
+.app-sidebar {
+    background: var(--ap-primary);
+    color: var(--ap-text-inverse);
+    width: var(--ap-sidebar-width);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 992px) {
+    .app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1030;
+        overflow-y: auto;
+    }
+}
+
+.app-sidebar .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     text-decoration: none;
+    color: var(--ap-text-inverse);
+}
+.app-sidebar .sidebar-brand:hover {
+    text-decoration: none;
+    color: var(--ap-text-inverse);
+    background: rgba(255, 255, 255, 0.05);
+}
+.app-sidebar .sidebar-brand img {
+    width: 36px;
+    height: 36px;
+}
+.app-sidebar .sidebar-brand .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+.app-sidebar .sidebar-brand .brand-name {
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+}
+.app-sidebar .sidebar-brand .brand-sub {
+    font-size: 0.7rem;
+    opacity: 0.7;
+}
+
+.app-sidebar .sidebar-nav {
+    padding: 1rem 0.75rem;
+    flex: 1;
+}
+.app-sidebar .sidebar-section {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.75rem 0.75rem 0.35rem;
+}
+.app-sidebar .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--ap-radius);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.9rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    text-decoration: none;
+    margin-bottom: 0.15rem;
+}
+.app-sidebar .sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--ap-text-inverse);
+    text-decoration: none;
+}
+.app-sidebar .sidebar-link.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--ap-text-inverse);
     font-weight: 500;
-    margin-right: 0.5rem;
-    margin-top: 1rem;
-    font-size: 0.95rem;
+}
+.app-sidebar .sidebar-link.disabled {
+    color: rgba(255, 255, 255, 0.4);
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.app-sidebar .sidebar-link i {
+    font-size: 1.1rem;
+    width: 1.25rem;
+    text-align: center;
+}
+.app-sidebar .sidebar-badge {
+    margin-left: auto;
+    font-size: 0.65rem;
+    padding: 0.15rem 0.4rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.app-sidebar .sidebar-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.75rem 0.75rem 1rem;
+}
+.app-sidebar .sidebar-footer .tenant-info {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.6);
+    padding: 0 0.75rem;
+}
+
+/* ------------------------------------------------------------------
+   Topbar
+   ------------------------------------------------------------------ */
+.app-topbar {
+    height: var(--ap-topbar-height);
+    background: var(--ap-surface);
+    border-bottom: 1px solid var(--ap-border);
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    box-shadow: var(--ap-shadow-sm);
+}
+
+.app-topbar .topbar-toggle {
+    background: none;
+    border: none;
+    color: var(--ap-text);
+    font-size: 1.5rem;
+    padding: 0.25rem;
     cursor: pointer;
-    font-family: inherit;
-    line-height: 1.4;
+    border-radius: var(--ap-radius);
+}
+.app-topbar .topbar-toggle:hover {
+    background: var(--ap-primary-light);
 }
 
-.hero .btn-primary {
-    background: var(--color-primary);
-    color: #fff;
-    border: 1px solid var(--color-primary);
+.app-topbar .topbar-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0;
 }
 
-.hero .btn-primary:hover {
-    background: #2d5080;
-    border-color: #2d5080;
+.app-topbar .topbar-spacer {
+    flex: 1;
 }
 
-.hero .btn-secondary {
+.app-topbar .topbar-action {
+    background: none;
+    border: none;
+    color: var(--ap-text-muted);
+    font-size: 1.15rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: var(--ap-radius);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.app-topbar .topbar-action:hover {
+    background: var(--ap-primary-light);
+    color: var(--ap-primary);
+    text-decoration: none;
+}
+
+.app-topbar .user-menu {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--ap-radius);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--ap-text);
+    text-decoration: none;
+}
+.app-topbar .user-menu:hover {
+    background: var(--ap-primary-light);
+    text-decoration: none;
+    color: var(--ap-text);
+}
+.app-topbar .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ap-primary);
+    color: var(--ap-text-inverse);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+.app-topbar .user-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* ------------------------------------------------------------------
+   Cartes (cards)
+   ------------------------------------------------------------------ */
+.ap-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    box-shadow: var(--ap-shadow-sm);
+    padding: 1.25rem 1.5rem;
+}
+.ap-card + .ap-card {
+    margin-top: 1rem;
+}
+.ap-card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.ap-card-title i {
+    color: var(--ap-primary);
+    font-size: 1.1rem;
+}
+.ap-card-subtitle {
+    font-size: 0.85rem;
+    color: var(--ap-text-muted);
+    margin: -0.5rem 0 1rem;
+}
+
+/* Cartes statistiques */
+.ap-stat {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: 1.15rem 1.25rem;
+    height: 100%;
+    box-shadow: var(--ap-shadow-sm);
+    transition: box-shadow 0.15s ease;
+}
+.ap-stat:hover {
+    box-shadow: var(--ap-shadow-md);
+}
+.ap-stat .stat-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ap-text-muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+}
+.ap-stat .stat-label i {
+    font-size: 1rem;
+    color: var(--ap-primary);
+}
+.ap-stat .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--ap-text);
+    line-height: 1.1;
+}
+.ap-stat .stat-hint {
+    font-size: 0.78rem;
+    color: var(--ap-text-light);
+    margin-top: 0.35rem;
+}
+.ap-stat .stat-value.placeholder {
+    color: var(--ap-text-light);
+    font-weight: 500;
+}
+
+/* ------------------------------------------------------------------
+   Boutons (compléments Bootstrap)
+   ------------------------------------------------------------------ */
+.btn-ap-primary {
+    background: var(--ap-primary);
+    border-color: var(--ap-primary);
+    color: var(--ap-text-inverse);
+}
+.btn-ap-primary:hover, .btn-ap-primary:focus {
+    background: var(--ap-primary-hover);
+    border-color: var(--ap-primary-hover);
+    color: var(--ap-text-inverse);
+}
+.btn-ap-outline {
     background: transparent;
-    color: var(--color-primary);
-    border: 1px solid var(--color-primary);
+    border-color: var(--ap-primary);
+    color: var(--ap-primary);
+}
+.btn-ap-outline:hover {
+    background: var(--ap-primary);
+    color: var(--ap-text-inverse);
 }
 
-.hero .btn-secondary:hover {
-    background: var(--color-primary);
-    color: #fff;
+/* ------------------------------------------------------------------
+   Alertes / messages
+   ------------------------------------------------------------------ */
+.ap-messages {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem 0;
+}
+.ap-alert {
+    padding: 0.75rem 1rem;
+    border-radius: var(--ap-radius);
+    margin-bottom: 0.5rem;
+    border-left: 4px solid;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+.ap-alert i {
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+.ap-alert-success { background: var(--ap-success-bg); border-color: var(--ap-success); color: #065f46; }
+.ap-alert-info    { background: var(--ap-info-bg); border-color: var(--ap-info); color: #1e3a8a; }
+.ap-alert-warning { background: var(--ap-warning-bg); border-color: var(--ap-warning); color: #92400e; }
+.ap-alert-error,
+.ap-alert-danger  { background: var(--ap-danger-bg); border-color: var(--ap-danger); color: #991b1b; }
+
+/* ------------------------------------------------------------------
+   Badges & tags
+   ------------------------------------------------------------------ */
+.ap-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.ap-badge-success { background: var(--ap-success-bg); color: #065f46; }
+.ap-badge-warning { background: var(--ap-warning-bg); color: #92400e; }
+.ap-badge-danger  { background: var(--ap-danger-bg); color: #991b1b; }
+.ap-badge-info    { background: var(--ap-info-bg); color: #1e3a8a; }
+.ap-badge-neutral { background: var(--ap-border); color: var(--ap-text); }
+
+/* ------------------------------------------------------------------
+   Placeholder pour contenu à venir
+   ------------------------------------------------------------------ */
+.ap-placeholder {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--ap-text-muted);
+}
+.ap-placeholder i {
+    font-size: 2.5rem;
+    color: var(--ap-text-light);
+    margin-bottom: 0.75rem;
+    display: block;
+}
+.ap-placeholder h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0 0 0.25rem;
+}
+.ap-placeholder p {
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+/* ------------------------------------------------------------------
+   Utilitaires
+   ------------------------------------------------------------------ */
+.ap-text-muted { color: var(--ap-text-muted); }
+.ap-text-light { color: var(--ap-text-light); }
+.ap-mt-0 { margin-top: 0; }
+.ap-mt-1 { margin-top: 0.5rem; }
+.ap-mt-2 { margin-top: 1rem; }
+.ap-mb-2 { margin-bottom: 1rem; }
+
+/* ------------------------------------------------------------------
+   Page publique (landing anonyme)
+   ------------------------------------------------------------------ */
+.public-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--ap-bg);
+}
+.public-header {
+    background: var(--ap-primary);
+    color: var(--ap-text-inverse);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.public-header .public-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ap-text-inverse);
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+}
+.public-header .public-brand:hover {
+    color: var(--ap-text-inverse);
+    text-decoration: none;
+}
+.public-header .public-brand img {
+    width: 32px;
+    height: 32px;
+}
+.public-header .public-nav {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+.public-header .public-nav .btn {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+}
+.public-main {
+    flex: 1;
+    padding: 3rem 1.5rem;
+}
+.public-hero {
+    max-width: 960px;
+    margin: 0 auto;
+    text-align: center;
+}
+.public-hero h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--ap-primary);
+    margin: 0 0 1rem;
+    line-height: 1.15;
+}
+.public-hero .lead {
+    font-size: 1.1rem;
+    color: var(--ap-text-muted);
+    margin: 0 auto 2rem;
+    max-width: 640px;
+}
+.public-hero .cta {
+    display: inline-flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.public-footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--ap-text-muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--ap-border);
+    background: var(--ap-surface);
+}
+
+@media (max-width: 640px) {
+    .public-hero h1 {
+        font-size: 1.6rem;
+    }
+    .public-hero .lead {
+        font-size: 1rem;
+    }
+    .app-content {
+        padding: 1rem;
+    }
 }

@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AtelierPro{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="public-shell">
+        <header class="public-header">
+            <a href="/" class="public-brand">
+                <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+                <span>AtelierPro</span>
+            </a>
+            <nav class="public-nav">
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-sm">Se connecter</a>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-light btn-sm text-dark">Créer un atelier</a>
+            </nav>
+        </header>
+
+        <main class="public-main">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="public-footer">
+            &copy; 2025 AtelierPro — Tous droits réservés
+        </footer>
+    </div>
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

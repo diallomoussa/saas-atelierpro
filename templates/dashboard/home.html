@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Tableau de bord — AtelierPro{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="ap-card">
+            <h2 class="ap-card-title">
+                <i class="bi bi-emoji-smile"></i>
+                Bienvenue, {{ user.first_name|default:user.email }}
+            </h2>
+            <p class="ap-card-subtitle mb-0">
+                {% if current_tenant %}
+                    Atelier <strong>{{ current_tenant.name }}</strong>
+                    {% with sub=current_tenant.current_subscription %}
+                        {% if sub %}
+                            — Formule <strong>{{ sub.plan.name }}</strong>
+                            ({{ sub.get_status_display }})
+                            {% if sub.is_trial and sub.trial_ends_at %}
+                                · essai jusqu'au {{ sub.trial_ends_at|date:"d/m/Y" }}
+                            {% endif %}
+                        {% endif %}
+                    {% endwith %}
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="ap-stat">
+            <div class="stat-label"><i class="bi bi-receipt"></i> Commandes</div>
+            <div class="stat-value placeholder">—</div>
+            <div class="stat-hint">Disponible à l'Étape 9</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ap-stat">
+            <div class="stat-label"><i class="bi bi-people"></i> Clients</div>
+            <div class="stat-value placeholder">—</div>
+            <div class="stat-hint">Disponible à l'Étape 7</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ap-stat">
+            <div class="stat-label"><i class="bi bi-cash-coin"></i> CA du mois</div>
+            <div class="stat-value placeholder">—</div>
+            <div class="stat-hint">Disponible à l'Étape 10</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ap-stat">
+            <div class="stat-label"><i class="bi bi-exclamation-triangle"></i> En retard</div>
+            <div class="stat-value placeholder">—</div>
+            <div class="stat-hint">Disponible à l'Étape 13</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-activity"></i> Activité récente</h3>
+            <div class="ap-placeholder">
+                <i class="bi bi-clock-history"></i>
+                <h3>Aucune activité pour le moment</h3>
+                <p>Les commandes, paiements et mouvements de stock récents apparaîtront ici.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-lightbulb"></i> Prochaines étapes</h3>
+            <ul class="list-unstyled small mb-0">
+                <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Compte atelier créé</li>
+                <li class="mb-2"><i class="bi bi-hourglass-split text-warning me-1"></i> Module Clients — Étape 7</li>
+                <li class="mb-2"><i class="bi bi-hourglass-split text-warning me-1"></i> Module Mesures — Étape 8</li>
+                <li class="mb-2"><i class="bi bi-hourglass-split text-warning me-1"></i> Module Commandes — Étape 9</li>
+                <li class="mb-2"><i class="bi bi-hourglass-split text-warning me-1"></i> Tableau de bord réel — Étape 13</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
