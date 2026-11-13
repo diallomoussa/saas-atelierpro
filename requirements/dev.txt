@@ -4,7 +4,7 @@
 django-debug-toolbar>=4.4,<5
 
 # Tests
-pytest>=8.3,<9
+pytest>=9.0,<10
 pytest-django>=4.9,<5
 pytest-cov>=5.0,<6
 factory-boy>=3.3,<4
@@ -12,9 +12,12 @@ freezegun>=1.5,<2
 
 # Qualité de code
 ruff>=0.6,<1
-black>=24.8,<25
+black>=26.10,<27
 isort>=5.13,<6
 pre-commit>=3.8,<5
 
 # Shell interactif
 ipython>=8.26,<9
+
+# Audit de sécurité
+pip-audit>=2.7,<3

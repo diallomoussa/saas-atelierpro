@@ -125,8 +125,12 @@ def test_client_soft_delete(authenticated_client, tenant):
     assert "À supprimer" not in response.content.decode()
 
 @pytest.mark.django_db
-def test_client_list_saas_admin_redirected_to_admin(client):
-    """Un admin SaaS n'a pas d'atelier → redirection vers /admin/."""
+def test_client_list_saas_admin_redirected_to_saas_admin_dashboard(client):
+    """Un admin SaaS n'a pas d'atelier → redirection vers la console éditeur.
+
+    Depuis l'Étape 16, le TenantRequiredMixin redirige les SaaS admins
+    vers /saas-admin/dashboard/ (au lieu de /admin/ comme à l'Étape 7).
+    """
     saas_admin = User.objects.create_superuser(
         email="saas@atelierpro.test",
         password="secret123",
@@ -136,6 +140,4 @@ def test_client_list_saas_admin_redirected_to_admin(client):
     client.force_login(saas_admin)
     response = client.get(reverse("clients:list"))
     assert response.status_code == 302
-    assert response.url == "/admin/"
-
-    
+    assert response.url == "/saas-admin/dashboard/"
