@@ -9,16 +9,15 @@ from apps.measurements import views
 app_name = "measurements"
 
 urlpatterns = [
-    path(
-        "client/<int:client_pk>/",
-        views.MeasurementListView.as_view(),
-        name="list",
-    ),
-    path(
-        "client/<int:client_pk>/nouveau/",
-        views.MeasurementCreateView.as_view(),
-        name="create",
-    ),
+    # Types de vêtements (paramètres)
+    path("types/", views.GarmentTypeListView.as_view(), name="garment_type_list"),
+    path("types/nouveau/", views.GarmentTypeCreateView.as_view(), name="garment_type_create"),
+    path("types/<int:pk>/modifier/", views.GarmentTypeUpdateView.as_view(), name="garment_type_update"),
+    path("types/<int:pk>/supprimer/", views.GarmentTypeDeleteView.as_view(), name="garment_type_delete"),
+
+    # Mesures par client
+    path("client/<int:client_pk>/", views.MeasurementListView.as_view(), name="list"),
+    path("client/<int:client_pk>/nouveau/", views.MeasurementCreateView.as_view(), name="create"),
     path("<int:pk>/", views.MeasurementDetailView.as_view(), name="detail"),
     path("<int:pk>/pdf/", views.MeasurementPDFView.as_view(), name="pdf"),
 ]

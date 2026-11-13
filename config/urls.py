@@ -1,6 +1,7 @@
 """URLs racine du projet AtelierPro."""
 
 from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -18,6 +19,7 @@ urlpatterns = [
     path("employees/", include("apps.employees.urls")),
     path("inventory/", include("apps.inventory.urls")),
     path("notifications/", include("apps.notifications.urls")),
+    path("settings/", include("apps.tenants.urls")),
     path("", dashboard_views.root_view, name="home"),
 ]
 
@@ -30,3 +32,4 @@ if settings.DEBUG:
         ] + urlpatterns
     except ImportError:
         pass
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

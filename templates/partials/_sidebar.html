@@ -58,10 +58,9 @@
             </a>
 
             <div class="sidebar-section">Configuration</div>
-            <a href="#" class="sidebar-link disabled" aria-disabled="true" title="Disponible prochainement">
+            <a href="{% url 'tenants:settings_general' %}" class="sidebar-link {% if request.resolver_match.url_name == 'settings_general' or request.resolver_match.url_name == 'garment_type_list' or request.resolver_match.url_name == 'garment_type_create' or request.resolver_match.url_name == 'garment_type_update' %}active{% endif %}">
                 <i class="bi bi-sliders"></i>
                 <span>Paramètres</span>
-                <span class="sidebar-badge">bientôt</span>
             </a>
         </nav>
 

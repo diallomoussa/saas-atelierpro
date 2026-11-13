@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Archiver un type — AtelierPro{% endblock %}
+{% block page_title %}Archiver le type de vêtement{% endblock %}
+
+{% block content %}
+{% include "settings/_settings_tabs.html" %}
+
+<div class="row justify-content-center"><div class="col-12 col-lg-6">
+<div class="ap-card">
+    <h3 class="ap-card-title text-danger"><i class="bi bi-exclamation-triangle"></i> Confirmer l'archivage</h3>
+    <p>Archiver <strong>{{ object.name }}</strong> ?</p>
+    <p class="ap-text-muted small">Les fiches de mesures existantes liées à ce type sont conservées mais ne pourront plus être rattachées à de nouvelles prises tant que le type reste archivé.</p>
+    <form method="post" class="d-flex justify-content-end gap-2">
+        {% csrf_token %}
+        <a href="{% url 'measurements:garment_type_list' %}" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-danger">Archiver</button>
+    </form>
+</div>
+</div></div>
+{% endblock %}

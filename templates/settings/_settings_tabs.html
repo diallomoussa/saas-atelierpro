@@ -1,0 +1,20 @@
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'general' %}active{% endif %}"
+           href="{% url 'tenants:settings_general' %}">
+            <i class="bi bi-gear me-1"></i> Général
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'garments' %}active{% endif %}"
+           href="{% url 'measurements:garment_type_list' %}">
+            <i class="bi bi-rulers me-1"></i> Types de vêtements
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'stages' %}active{% endif %}"
+           href="{% url 'production:stage_list' %}">
+            <i class="bi bi-gear-wide-connected me-1"></i> Étapes de production
+        </a>
+    </li>
+</ul>

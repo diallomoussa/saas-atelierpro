@@ -66,3 +66,31 @@ class MeasurementForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+
+# ---------------------------------------------------------------------
+# GarmentType — édition (avec éditeur de champs)
+# ---------------------------------------------------------------------
+class GarmentTypeForm(forms.ModelForm):
+    """Métadonnées d'un type de vêtement (hors champs)."""
+
+    class Meta:
+        model = GarmentType
+        fields = ("name", "order")
+        widgets = {"order": forms.NumberInput(attrs={"min": 0})}
+
+
+class FieldRowForm(forms.Form):
+    """Une ligne de champ de mesure (key, label, unit)."""
+
+    key = forms.SlugField(max_length=40, label="Clé")
+    label = forms.CharField(max_length=80, label="Libellé")
+    unit = forms.CharField(max_length=20, label="Unité", required=False)
+
+
+FieldRowFormSet = forms.formset_factory(
+    FieldRowForm,
+    extra=2,
+    can_delete=True,
+    min_num=1,
+    validate_min=True,
+)

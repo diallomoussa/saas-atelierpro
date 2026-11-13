@@ -11,14 +11,28 @@ from django.views.generic import DetailView, ListView, View
 from django.views.generic.edit import CreateView
 
 from apps.clients.models import Client
-from apps.core.mixins import TenantFormMixin, TenantRequiredMixin
+from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
 from apps.measurements.forms import MeasurementForm
 from apps.measurements.models import Measurement
 from apps.measurements.services import (
     ensure_default_garment_types,
     next_measurement_version,
 )
-
+# ---------------------------------------------------------------------
+# GarmentType — CRUD
+# ---------------------------------------------------------------------
+from apps.accounts.models import User  # à placer avec les imports du haut
+from apps.core.mixins import RoleRequiredMixin
+from apps.measurements.forms import (
+    FieldRowFormSet,
+    GarmentTypeForm,
+    MeasurementForm,
+)
+from apps.measurements.models import GarmentType, Measurement
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.contrib import messages
+from django.views import View
 
 class MeasurementListView(TenantRequiredMixin, ListView):
     """Liste les fiches de mesures d'un client."""
@@ -155,3 +169,130 @@ class MeasurementPDFView(TenantRequiredMixin, View):
         filename = f"mesures-{measurement.client.get_full_name().replace(' ', '_')}-{measurement.garment_type.name}-v{measurement.version}.pdf"
         response["Content-Disposition"] = f'inline; filename="{filename}"'
         return response
+
+def _build_schema(formset) -> list[dict]:
+    """Construit le JSON `fields_schema` à partir du formset nettoyé."""
+    schema = []
+    for f in formset:
+        if not hasattr(f, "cleaned_data") or not f.cleaned_data:
+            continue
+        if f.cleaned_data.get("DELETE"):
+            continue
+        key = f.cleaned_data.get("key", "").strip()
+        if not key:
+            continue
+        schema.append({
+            "key": key,
+            "label": f.cleaned_data.get("label", "").strip() or key,
+            "unit": f.cleaned_data.get("unit", "").strip(),
+        })
+    return schema
+
+
+class GarmentTypeListView(RoleRequiredMixin, ListView):
+    model = GarmentType
+    template_name = "measurements/garment_type_list.html"
+    context_object_name = "garment_types"
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def get_queryset(self):
+        return GarmentType.objects.all().order_by("order", "name")
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Types de vêtements"
+        ctx["active_tab"] = "garments"
+        return ctx
+
+
+class GarmentTypeCreateView(RoleRequiredMixin, View):
+    template_name = "measurements/garment_type_form.html"
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def _render(self, form, formset):
+        return render(
+            self.request,
+            self.template_name,
+            {
+                "page_title": "Nouveau type de vêtement",
+                "active_tab": "garments",
+                "form": form,
+                "formset": formset,
+                "submit_label": "Créer",
+            },
+        )
+
+    def get(self, request, *args, **kwargs):
+        return self._render(GarmentTypeForm(), FieldRowFormSet())
+
+    def post(self, request, *args, **kwargs):
+        form = GarmentTypeForm(request.POST)
+        formset = FieldRowFormSet(request.POST)
+        if form.is_valid() and formset.is_valid():
+            instance = form.save(commit=False)
+            instance.tenant = request.tenant
+            instance.fields_schema = _build_schema(formset)
+            if not instance.fields_schema:
+                form.add_error(None, "Ajoutez au moins un champ de mesure.")
+            else:
+                instance.save()
+                messages.success(request, "Type de vêtement créé.")
+                return redirect("measurements:garment_type_list")
+        return self._render(form, formset)
+
+
+class GarmentTypeUpdateView(RoleRequiredMixin, View):
+    template_name = "measurements/garment_type_form.html"
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def _get_object(self) -> GarmentType:
+        return get_object_or_404(GarmentType.objects.all(), pk=self.kwargs["pk"])
+
+    def _render(self, form, formset):
+        return render(
+            self.request,
+            self.template_name,
+            {
+                "page_title": f"Modifier « {self._get_object().name} »",
+                "active_tab": "garments",
+                "form": form,
+                "formset": formset,
+                "submit_label": "Enregistrer",
+            },
+        )
+
+    def get(self, request, *args, **kwargs):
+        instance = self._get_object()
+        form = GarmentTypeForm(instance=instance)
+        initial = [
+            {"key": f.get("key", ""), "label": f.get("label", ""), "unit": f.get("unit", "")}
+            for f in (instance.fields_schema or [])
+        ]
+        formset = FieldRowFormSet(initial=initial)
+        return self._render(form, formset)
+
+    def post(self, request, *args, **kwargs):
+        instance = self._get_object()
+        form = GarmentTypeForm(request.POST, instance=instance)
+        formset = FieldRowFormSet(request.POST)
+        if form.is_valid() and formset.is_valid():
+            obj = form.save(commit=False)
+            obj.tenant = request.tenant
+            obj.fields_schema = _build_schema(formset)
+            if not obj.fields_schema:
+                form.add_error(None, "Ajoutez au moins un champ de mesure.")
+            else:
+                obj.save()
+                messages.success(request, "Type de vêtement mis à jour.")
+                return redirect("measurements:garment_type_list")
+        return self._render(form, formset)
+
+
+class GarmentTypeDeleteView(RoleRequiredMixin, TenantSoftDeleteView):
+    model = GarmentType
+    template_name = "measurements/garment_type_confirm_delete.html"
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def get_success_url(self):
+        messages.success(self.request, "Type de vêtement archivé.")
+        return reverse("measurements:garment_type_list")

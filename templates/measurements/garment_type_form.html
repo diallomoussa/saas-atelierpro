@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+{% include "settings/_settings_tabs.html" %}
+
+<div class="row justify-content-center"><div class="col-12 col-lg-9">
+<div class="ap-card">
+    {% if form.non_field_errors %}
+    <div class="ap-alert ap-alert-error"><i class="bi bi-x-circle-fill"></i><div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div></div>
+    {% endif %}
+    <form method="post" novalidate id="garmentTypeForm">
+        {% csrf_token %}
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-md-8">
+                <label class="form-label fw-semibold">{{ form.name.label }} *</label>
+                {{ form.name }}{{ form.name.errors }}
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold">{{ form.order.label }}</label>
+                {{ form.order }}{{ form.order.errors }}
+            </div>
+        </div>
+
+        <hr>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="h6 mb-0"><i class="bi bi-list-check me-1"></i> Champs de mesure</h4>
+            <button type="button" class="btn btn-sm btn-ap-outline" id="addFieldBtn"><i class="bi bi-plus-lg me-1"></i> Ajouter un champ</button>
+        </div>
+
+        {{ formset.management_form }}
+        <div id="fieldsetContainer">
+            {% for f in formset %}
+            <div class="field-row row g-2 align-items-end border rounded p-2 mb-2">
+                {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+                <div class="col-12 col-md-4">
+                    <label class="form-label small">Clé *</label>
+                    {{ f.key }}
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label small">Libellé *</label>
+                    {{ f.label }}
+                </div>
+                <div class="col-8 col-md-2">
+                    <label class="form-label small">Unité</label>
+                    {{ f.unit }}
+                </div>
+                <div class="col-4 col-md-2 text-end">
+                    <label class="form-label small d-none d-md-block">&nbsp;</label>
+                    {% if formset.can_delete %}{{ f.DELETE }}{% endif %}
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-field"><i class="bi bi-trash"></i></button>
+                </div>
+                {% for e in f.errors %}<div class="col-12 small text-danger">{{ e }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="{% url 'measurements:garment_type_list' %}" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+        </div>
+    </form>
+</div>
+</div></div>
+
+<template id="emptyFieldTemplate">
+    <div class="field-row row g-2 align-items-end border rounded p-2 mb-2">
+        <div class="col-12 col-md-4"><label class="form-label small">Clé *</label><input type="text" name="form-__prefix__-key" class="form-control" maxlength="40"></div>
+        <div class="col-12 col-md-4"><label class="form-label small">Libellé *</label><input type="text" name="form-__prefix__-label" class="form-control" maxlength="80"></div>
+        <div class="col-8 col-md-2"><label class="form-label small">Unité</label><input type="text" name="form-__prefix__-unit" class="form-control" maxlength="20"></div>
+        <div class="col-4 col-md-2 text-end"><label class="form-label small d-none d-md-block">&nbsp;</label><button type="button" class="btn btn-sm btn-outline-danger remove-field"><i class="bi bi-trash"></i></button></div>
+        <input type="hidden" name="form-__prefix__-id">
+        <input type="hidden" name="form-__prefix__-DELETE">
+    </div>
+</template>
+{% endblock %}
+
+{% block extra_scripts %}
+{% load static %}
+<script src="{% static 'js/garment_types.js' %}"></script>
+{% endblock %}

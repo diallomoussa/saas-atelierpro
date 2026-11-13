@@ -1,4 +1,5 @@
-{% extends "base.html" %}
+{% block content %}
+{% include "settings/_settings_tabs.html" with active_tab="stages" %}
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
