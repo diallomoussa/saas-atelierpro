@@ -16,4 +16,5 @@ urlpatterns = [
     path("stages/nouveau/", views.StageCreateView.as_view(), name="stage_create"),
     path("stages/<int:pk>/modifier/", views.StageUpdateView.as_view(), name="stage_update"),
     path("stages/<int:pk>/supprimer/", views.StageDeleteView.as_view(), name="stage_delete"),
+    path("progress/<int:pk>/assign/", views.AssignEmployeeView.as_view(), name="progress_assign"),
 ]

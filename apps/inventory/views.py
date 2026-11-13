@@ -1,0 +1,202 @@
+"""Vues de l'app inventory."""
+
+from __future__ import annotations
+
+from django.contrib import messages
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse_lazy
+from django.views.generic import DetailView, ListView, View
+from django.views.generic.edit import CreateView, UpdateView
+
+from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
+from apps.inventory.forms import StockItemForm, StockMovementForm, SupplierForm
+from apps.inventory.models import StockItem, Supplier
+from apps.inventory.services import low_stock_items, record_movement
+
+
+# =====================================================================
+# Articles
+# =====================================================================
+class StockItemListView(TenantRequiredMixin, ListView):
+    model = StockItem
+    template_name = "inventory/item_list.html"
+    context_object_name = "items"
+    paginate_by = 20
+
+    def get_queryset(self):
+        qs = StockItem.objects.select_related("supplier").all()
+        q = self.request.GET.get("q", "").strip()
+        cat = self.request.GET.get("category")
+        low = self.request.GET.get("low")
+        if q:
+            qs = qs.filter(name__icontains=q)
+        if cat:
+            qs = qs.filter(category=cat)
+        if low == "1":
+            qs = qs.filter(quantity__lte=models_F())
+        return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Stocks"
+        ctx["q"] = self.request.GET.get("q", "")
+        ctx["category"] = self.request.GET.get("category", "")
+        ctx["low_filter"] = self.request.GET.get("low", "")
+        ctx["categories"] = StockItem.Category.choices
+        ctx["low_count"] = len(low_stock_items(self.request.tenant))
+        return ctx
+
+
+def models_F():
+    from django.db.models import F
+    return F("threshold_alert")
+
+
+class StockItemDetailView(TenantRequiredMixin, DetailView):
+    model = StockItem
+    template_name = "inventory/item_detail.html"
+    context_object_name = "item"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["movements"] = (
+            self.object.movements.select_related("created_by")
+            .filter(is_deleted=False)
+            .order_by("-created_at")[:30]
+        )
+        ctx["movement_form"] = StockMovementForm()
+        ctx["page_title"] = self.object.name
+        return ctx
+
+
+class StockItemCreateView(TenantFormMixin, CreateView):
+    model = StockItem
+    form_class = StockItemForm
+    template_name = "inventory/item_form.html"
+    success_url = reverse_lazy("inventory:item_list")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Article créé.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Nouvel article"
+        ctx["submit_label"] = "Créer"
+        return ctx
+
+
+class StockItemUpdateView(TenantFormMixin, UpdateView):
+    model = StockItem
+    form_class = StockItemForm
+    template_name = "inventory/item_form.html"
+    success_url = reverse_lazy("inventory:item_list")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Article mis à jour.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = f"Modifier {self.object.name}"
+        ctx["submit_label"] = "Enregistrer"
+        return ctx
+
+
+class StockItemDeleteView(TenantSoftDeleteView):
+    model = StockItem
+    template_name = "inventory/item_confirm_delete.html"
+
+    def get_success_url(self):
+        messages.success(self.request, "Article archivé.")
+        return reverse_lazy("inventory:item_list")
+
+
+class StockMovementCreateView(TenantRequiredMixin, View):
+    """POST : enregistre un mouvement et met à jour la quantité."""
+
+    def post(self, request, *args, **kwargs):
+        item = get_object_or_404(StockItem.objects.all(), pk=kwargs["pk"])
+        form = StockMovementForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, "Formulaire invalide.")
+            return redirect("inventory:item_detail", pk=item.pk)
+        try:
+            record_movement(
+                stock_item=item,
+                movement_type=form.cleaned_data["movement_type"],
+                quantity=form.cleaned_data["quantity"],
+                reason=form.cleaned_data.get("reason", ""),
+                created_by=request.user,
+            )
+            messages.success(request, "Mouvement enregistré.")
+        except ValueError as exc:
+            messages.error(request, str(exc))
+        return redirect("inventory:item_detail", pk=item.pk)
+
+
+# =====================================================================
+# Fournisseurs
+# =====================================================================
+class SupplierListView(TenantRequiredMixin, ListView):
+    model = Supplier
+    template_name = "inventory/supplier_list.html"
+    context_object_name = "suppliers"
+    paginate_by = 20
+
+    def get_queryset(self):
+        qs = Supplier.objects.all()
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            qs = qs.filter(Q(name__icontains=q) | Q(phone__icontains=q))
+        return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Fournisseurs"
+        ctx["q"] = self.request.GET.get("q", "")
+        return ctx
+
+
+class SupplierCreateView(TenantFormMixin, CreateView):
+    model = Supplier
+    form_class = SupplierForm
+    template_name = "inventory/supplier_form.html"
+    success_url = reverse_lazy("inventory:supplier_list")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Fournisseur créé.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Nouveau fournisseur"
+        ctx["submit_label"] = "Créer"
+        return ctx
+
+
+class SupplierUpdateView(TenantFormMixin, UpdateView):
+    model = Supplier
+    form_class = SupplierForm
+    template_name = "inventory/supplier_form.html"
+    success_url = reverse_lazy("inventory:supplier_list")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Fournisseur mis à jour.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = f"Modifier {self.object.name}"
+        ctx["submit_label"] = "Enregistrer"
+        return ctx
+
+
+class SupplierDeleteView(TenantSoftDeleteView):
+    model = Supplier
+    template_name = "inventory/supplier_confirm_delete.html"
+
+    def get_success_url(self):
+        messages.success(self.request, "Fournisseur archivé.")
+        return reverse_lazy("inventory:supplier_list")

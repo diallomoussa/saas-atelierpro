@@ -117,6 +117,15 @@
                             <td class="small">{{ prog.started_at|date:"d/m/Y H:i"|default:"—" }}</td>
                             <td class="small">{{ prog.completed_at|date:"d/m/Y H:i"|default:"—" }}</td>
                             <td class="text-end text-nowrap">
+                                <form method="post" action="{% url 'production:progress_assign' prog.pk %}" class="d-inline-flex gap-1 align-items-center">
+                                    {% csrf_token %}
+                                    <select name="employee_id" class="form-select form-select-sm" style="width:150px;" onchange="this.form.submit()">
+                                        <option value="">— Employé —</option>
+                                        {% for emp in employees_list %}
+                                        <option value="{{ emp.pk }}" {% if prog.assigned_employee_id == emp.pk %}selected{% endif %}>{{ emp.get_full_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
                                 {% if prog.status == 'pending' %}
                                 <form method="post" action="{% url 'production:progress_action' prog.pk 'start' %}" class="d-inline">
                                     {% csrf_token %}

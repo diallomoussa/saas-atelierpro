@@ -53,6 +53,12 @@ class OrderDetailView(TenantRequiredMixin, DetailView):
         return Order.objects.select_related("client").prefetch_related("items__measurement__garment_type")
 
     def get_context_data(self, **kwargs):
+        # Pour peupler le <select> d'employés dans la section production
+        if self.object.status != "draft":
+            from apps.employees.models import Employee
+            ctx["employees_list"] = Employee.objects.filter(is_active=True).order_by("last_name", "first_name")
+        else:
+            ctx["employees_list"] = []
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = f"Commande {self.object.reference}"
         ctx["items"] = self.object.items.filter(is_deleted=False)

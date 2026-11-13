@@ -65,6 +65,14 @@ class ProductionProgress(TenantAwareModel):
         related_name="assigned_production_tasks",
         verbose_name="assignée à",
     )
+    assigned_employee = models.ForeignKey(
+        "employees.Employee",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="production_tasks",
+        verbose_name="employé assigné",
+    )
     notes = models.TextField("notes", blank=True)
 
     class Meta:

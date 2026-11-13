@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ employee.get_full_name }} — AtelierPro{% endblock %}
+{% block page_title %}{{ employee.get_full_name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <a href="{% url 'employees:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Retour</a>
+    <div>
+        <a href="{% url 'employees:update' employee.pk %}" class="btn btn-sm btn-ap-outline"><i class="bi bi-pencil me-1"></i> Modifier</a>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-person-vcard"></i> Informations</h3>
+            <dl class="row mb-0 small">
+                <dt class="col-5 ap-text-muted">Fonction</dt><dd class="col-7">{{ employee.get_function_display }}</dd>
+                <dt class="col-5 ap-text-muted">Téléphone</dt><dd class="col-7">{{ employee.phone|default:"—" }}</dd>
+                <dt class="col-5 ap-text-muted">Embauche</dt><dd class="col-7">{{ employee.hire_date|date:"d/m/Y"|default:"—" }}</dd>
+                <dt class="col-5 ap-text-muted">Salaire</dt><dd class="col-7">{{ employee.monthly_salary|floatformat:0|default:"—" }}{% if employee.monthly_salary %} FCFA{% endif %}</dd>
+                <dt class="col-5 ap-text-muted">Statut</dt><dd class="col-7">{% if employee.is_active %}<span class="ap-badge ap-badge-success">Actif</span>{% else %}<span class="ap-badge ap-badge-neutral">Inactif</span>{% endif %}</dd>
+            </dl>
+            {% if employee.notes %}<hr><p class="small mb-0">{{ employee.notes|linebreaksbr }}</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-12 col-lg-7">
+        <div class="ap-card h-100">
+            <h3 class="ap-card-title"><i class="bi bi-list-task"></i> Tâches assignées</h3>
+            {% if assignments %}
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr><th>Commande</th><th>Étape</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for p in assignments %}
+                <tr>
+                    <td><a href="{% url 'orders:detail' p.order.pk %}">{{ p.order.reference }}</a></td>
+                    <td>{{ p.stage.name }}</td>
+                    <td><span class="ap-badge ap-badge-neutral">{{ p.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="ap-text-muted small mb-0">Aucune tâche assignée pour le moment.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

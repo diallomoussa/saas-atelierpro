@@ -15,6 +15,8 @@ urlpatterns = [
     path("orders/", include("apps.orders.urls")),
     path("payments/", include("apps.payments.urls")),
     path("production/", include("apps.production.urls")),
+    path("employees/", include("apps.employees.urls")),
+    path("inventory/", include("apps.inventory.urls")),
     path("", dashboard_views.root_view, name="home"),
 ]
 

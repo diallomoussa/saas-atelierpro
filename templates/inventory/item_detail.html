@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} — AtelierPro{% endblock %}
+{% block page_title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <a href="{% url 'inventory:item_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Retour</a>
+    <a href="{% url 'inventory:item_update' item.pk %}" class="btn btn-sm btn-ap-outline"><i class="bi bi-pencil me-1"></i> Modifier</a>
+</div>
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-box-seam"></i> Stock</h3>
+            <div class="ap-stat mb-2">
+                <div class="stat-label"><i class="bi bi-boxes"></i> Quantité</div>
+                <div class="stat-value {% if item.is_low_stock %}text-warning{% endif %}">{{ item.quantity|floatformat:2 }}</div>
+                <div class="stat-hint">{{ item.get_unit_display }} · seuil {{ item.threshold_alert|floatformat:2 }}</div>
+            </div>
+            <dl class="row mb-0 small">
+                <dt class="col-5 ap-text-muted">Catégorie</dt><dd class="col-7">{{ item.get_category_display }}</dd>
+                <dt class="col-5 ap-text-muted">Fournisseur</dt><dd class="col-7">{{ item.supplier.name|default:"—" }}</dd>
+                <dt class="col-5 ap-text-muted">Prix d'achat</dt><dd class="col-7">{{ item.purchase_price|floatformat:0|default:"—" }}{% if item.purchase_price %} FCFA{% endif %}</dd>
+            </dl>
+        </div>
+        <div class="ap-card mt-3">
+            <h3 class="ap-card-title"><i class="bi bi-arrow-left-right"></i> Enregistrer un mouvement</h3>
+            <form method="post" action="{% url 'inventory:movement_create' item.pk %}">
+                {% csrf_token %}
+                <div class="row g-2">
+                    <div class="col-12"><label class="form-label small">{{ movement_form.movement_type.label }}</label>{{ movement_form.movement_type }}</div>
+                    <div class="col-12"><label class="form-label small">{{ movement_form.quantity.label }}</label>{{ movement_form.quantity }}</div>
+                    <div class="col-12"><label class="form-label small">{{ movement_form.reason.label }}</label>{{ movement_form.reason }}</div>
+                </div>
+                <button type="submit" class="btn btn-ap-primary mt-2 w-100">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-12 col-lg-7">
+        <div class="ap-card h-100">
+            <h3 class="ap-card-title"><i class="bi bi-clock-history"></i> Historique des mouvements</h3>
+            {% if movements %}
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr><th>Date</th><th>Type</th><th class="text-end">Quantité</th><th>Motif</th></tr></thead>
+                <tbody>
+                {% for m in movements %}
+                <tr>
+                    <td class="small">{{ m.created_at|date:"d/m/Y H:i" }}</td>
+                    <td><span class="ap-badge ap-badge-{% if m.movement_type == 'in' %}success{% elif m.movement_type == 'out' %}danger{% else %}info{% endif %}">{{ m.get_movement_type_display }}</span></td>
+                    <td class="text-end fw-semibold {% if m.quantity < 0 %}text-danger{% else %}text-success{% endif %}">{{ m.quantity|floatformat:2 }}</td>
+                    <td class="small">{{ m.reason|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="ap-text-muted small mb-0">Aucun mouvement enregistré.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

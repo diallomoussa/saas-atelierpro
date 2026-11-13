@@ -154,3 +154,23 @@ class StageDeleteView(TenantSoftDeleteView):
     def get_success_url(self):
         messages.success(self.request, "Étape archivée.")
         return reverse_lazy("production:stage_list")
+
+class AssignEmployeeView(TenantRequiredMixin, View):
+    """POST : assigne un employé à une progression."""
+
+    def post(self, request, *args, **kwargs):
+        progress = get_object_or_404(
+            ProductionProgress.objects.select_related("order", "stage"),
+            pk=kwargs["pk"],
+        )
+        employee_id = request.POST.get("employee_id") or None
+        if employee_id:
+            from apps.employees.models import Employee
+
+            employee = get_object_or_404(Employee.objects.all(), pk=employee_id)
+            progress.assigned_employee = employee
+        else:
+            progress.assigned_employee = None
+        progress.save(update_fields=["assigned_employee", "updated_at"])
+        messages.success(request, "Assignation mise à jour.")
+        return redirect("orders:detail", pk=progress.order.pk)
