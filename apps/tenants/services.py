@@ -1,0 +1,133 @@
+"""Services métier de l'app tenants.
+
+Cette couche isole la logique métier (règles, dates, statuts) des modèles
+et des vues, conformément aux bonnes pratiques Django.
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+
+from apps.accounts.models import User
+from apps.tenants.models import Plan, Subscription, Tenant
+
+
+DEFAULT_TRIAL_DAYS = 14
+
+
+def get_current_subscription(tenant: Tenant) -> Subscription | None:
+    """Retourne l'abonnement actif ou en essai le plus récent du tenant."""
+    return (
+        tenant.subscriptions.filter(
+            status__in=[Subscription.Status.TRIAL, Subscription.Status.ACTIVE]
+        )
+        .order_by("-created_at")
+        .first()
+    )
+
+
+def create_trial_subscription(
+    tenant: Tenant,
+    plan: Plan | None = None,
+    duration_days: int = DEFAULT_TRIAL_DAYS,
+) -> Subscription:
+    """Crée un abonnement d'essai gratuit pour le tenant.
+
+    Si `plan` est omis, utilise la première formule active (par ordre
+    d'affichage puis prix mensuel croissant). Lève ValueError si aucune
+    formule active n'est disponible.
+    """
+    if plan is None:
+        plan = (
+            Plan.objects.filter(is_active=True)
+            .order_by("sort_order", "price_monthly")
+            .first()
+        )
+        if plan is None:
+            raise ValueError(
+                "Aucune formule tarifaire active disponible pour créer "
+                "un abonnement d'essai."
+            )
+
+    now = timezone.now()
+    trial_end = now + timedelta(days=duration_days)
+    return Subscription.objects.create(
+        tenant=tenant,
+        plan=plan,
+        status=Subscription.Status.TRIAL,
+        is_trial=True,
+        trial_ends_at=trial_end,
+        started_at=now,
+        current_period_start=now.date(),
+        current_period_end=trial_end.date(),
+    )
+
+
+def activate_subscription(subscription: Subscription) -> Subscription:
+    """Active un abonnement (fin d'essai, ou paiement initial)."""
+    subscription.status = Subscription.Status.ACTIVE
+    subscription.is_trial = False
+    subscription.save(
+        update_fields=["status", "is_trial", "updated_at"]
+    )
+    return subscription
+
+
+def cancel_subscription(subscription: Subscription) -> Subscription:
+    """Annule un abonnement immédiatement."""
+    subscription.status = Subscription.Status.CANCELLED
+    subscription.cancelled_at = timezone.now()
+    subscription.save(
+        update_fields=["status", "cancelled_at", "updated_at"]
+    )
+    return subscription
+
+
+@transaction.atomic
+def register_atelier(
+    *,
+    atelier_name: str,
+    owner_email: str,
+    owner_password: str,
+    owner_first_name: str,
+    owner_last_name: str,
+    atelier_phone: str = "",
+    plan: Plan | None = None,
+    trial_days: int = DEFAULT_TRIAL_DAYS,
+) -> tuple[Tenant, User, Subscription]:
+    """Crée un nouvel atelier et son propriétaire en une transaction.
+
+    Étapes :
+      1. Crée le Tenant (→ TenantSettings auto via signal).
+      2. Met à jour les paramètres (téléphone atelier si fourni).
+      3. Crée le User propriétaire rattaché au tenant.
+      4. Crée l'abonnement d'essai gratuit.
+
+    Lève ValueError si aucune formule active n'est disponible, et
+    propage les erreurs de création de User (email déjà pris, etc.).
+    Tout échec annule l'ensemble (transaction atomique).
+    """
+    tenant = Tenant.objects.create(name=atelier_name)
+
+    if atelier_phone:
+        settings_obj = tenant.tenant_settings
+        settings_obj.phone = atelier_phone
+        settings_obj.save(update_fields=["phone", "updated_at"])
+
+    user = User.objects.create_user(
+        email=owner_email,
+        password=owner_password,
+        first_name=owner_first_name,
+        last_name=owner_last_name,
+        tenant=tenant,
+        role=User.Role.OWNER,
+    )
+
+    subscription = create_trial_subscription(
+        tenant, plan=plan, duration_days=trial_days
+    )
+
+    return tenant, user, subscription

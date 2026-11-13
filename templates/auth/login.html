@@ -1,0 +1,39 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Connexion — AtelierPro{% endblock %}
+{% block subtitle %}Connectez-vous à votre espace atelier{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <ul class="messages">
+            {% for error in form.non_field_errors %}
+            <li class="error">{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <p>
+        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+    </p>
+
+    <p>
+        <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+        {{ form.password }}
+        {{ form.password.errors }}
+    </p>
+
+    <button type="submit">Se connecter</button>
+</form>
+
+<div class="auth-links">
+    <a href="{% url 'accounts:password_reset' %}">Mot de passe oublié ?</a>
+    <br>
+    <span style="color:#6b7280;">Pas encore de compte ?</span>
+    <a href="{% url 'accounts:signup' %}">Créer un atelier</a>
+</div>
+{% endblock %}

@@ -62,8 +62,9 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
-    # Les apps locales (apps.core, apps.tenants, ...) seront ajoutées
-    # aux étapes 2, 3, 4, etc.
+    "apps.core",
+    "apps.tenants",
+    "apps.accounts",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -78,6 +79,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.middleware.TenantMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -99,11 +101,12 @@ TEMPLATES = [
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
-                "django.template.context_processors.debug",
-                "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
-                "django.contrib.messages.context_processors.messages",
-            ],
+            "django.template.context_processors.debug",
+            "django.template.context_processors.request",
+            "django.contrib.auth.context_processors.auth",
+            "django.contrib.messages.context_processors.messages",
+            "apps.core.context_processors.tenant",
+        ],
         },
     },
 ]
@@ -178,9 +181,12 @@ LOGGING = {
 }
 
 # ------------------------------------------------------------------
-# Note pour les étapes futures :
-# AUTH_USER_MODEL sera défini à l'Étape 4 (accounts.User).
-# À ce moment-là, la base de données de développement sera
-# réinitialisée (documenté à l'Étape 4).
+# Authentification
 # ------------------------------------------------------------------
-# AUTH_USER_MODEL = "accounts.User"
+# Modèle User personnalisé (défini dans apps.accounts)
+AUTH_USER_MODEL = "accounts.User"
+
+# URLs de redirection
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"

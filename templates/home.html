@@ -4,18 +4,45 @@
 
 {% block content %}
 <section class="hero">
-    <h1>Bienvenue sur AtelierPro</h1>
-    <p>
-        La plateforme de gestion complète pour votre atelier de couture.
-        Cette page est le point d'entrée de l'Étape 1 : le squelette du projet
-        est fonctionnel.
-    </p>
-    <p>
-        <strong>Configuration :</strong> Django fonctionne, PostgreSQL est connecté,
-        les fichiers statiques sont servis.
-    </p>
-    <p class="note">
-        Étape suivante : mise en place des fondations multi-tenant (Étape 2).
-    </p>
+    {% if user.is_authenticated %}
+        <h1>Bienvenue, {{ user.first_name|default:user.email }}</h1>
+        {% if current_tenant %}
+            <p>Atelier : <strong>{{ current_tenant.name }}</strong></p>
+            {% with sub=current_tenant.current_subscription %}
+                {% if sub %}
+                    <p>
+                        Formule : <strong>{{ sub.plan.name }}</strong>
+                        ({{ sub.get_status_display }})
+                    </p>
+                    {% if sub.is_trial and sub.trial_ends_at %}
+                        <p class="note">
+                            Essai gratuit jusqu'au {{ sub.trial_ends_at|date:"d/m/Y" }}.
+                        </p>
+                    {% endif %}
+                {% endif %}
+            {% endwith %}
+        {% else %}
+            <p>Vous êtes connecté en tant qu'administrateur SaaS.</p>
+            <p><a href="/admin/">Accéder au back-office</a></p>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}" style="margin-top: 1.5rem;">
+            {% csrf_token %}
+            <button type="submit" class="btn-secondary">Se déconnecter</button>
+        </form>
+    {% else %}
+        <h1>Bienvenue sur AtelierPro</h1>
+        <p>
+            La plateforme de gestion complète pour votre atelier de couture.
+            Gérez vos clients, mesures, commandes, productions et paiements
+            depuis un seul tableau de bord.
+        </p>
+        <p>
+            <a href="{% url 'accounts:login' %}" class="btn-primary">Se connecter</a>
+            <a href="{% url 'accounts:signup' %}" class="btn-secondary">Créer un compte atelier</a>
+        </p>
+        <p class="note">
+            Essai gratuit de 14 jours — aucune carte bancaire requise.
+        </p>
+    {% endif %}
 </section>
 {% endblock %}

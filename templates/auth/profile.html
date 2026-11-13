@@ -1,0 +1,19 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Mon profil — AtelierPro{% endblock %}
+{% block subtitle %}Mon profil{% endblock %}
+
+{% block content %}
+<p><strong>Nom :</strong> {{ user.full_name }}</p>
+<p><strong>Email :</strong> {{ user.email }}</p>
+<p><strong>Rôle :</strong> {{ user.get_role_display }}</p>
+{% if user.tenant %}
+<p><strong>Atelier :</strong> {{ user.tenant.name }}</p>
+{% else %}
+<p><strong>Atelier :</strong> <em>Administrateur SaaS</em></p>
+{% endif %}
+
+<div class="auth-links">
+    <a href="{% url 'home' %}">Accueil</a>
+</div>
+{% endblock %}

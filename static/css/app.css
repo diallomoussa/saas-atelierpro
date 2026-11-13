@@ -80,3 +80,41 @@ body {
         padding: 1.25rem;
     }
 }
+/* Boutons (héro) */
+.hero .btn-primary,
+.hero .btn-secondary,
+.hero button.btn-secondary {
+    display: inline-block;
+    padding: 0.6rem 1.25rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    margin-right: 0.5rem;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1.4;
+}
+
+.hero .btn-primary {
+    background: var(--color-primary);
+    color: #fff;
+    border: 1px solid var(--color-primary);
+}
+
+.hero .btn-primary:hover {
+    background: #2d5080;
+    border-color: #2d5080;
+}
+
+.hero .btn-secondary {
+    background: transparent;
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+}
+
+.hero .btn-secondary:hover {
+    background: var(--color-primary);
+    color: #fff;
+}
