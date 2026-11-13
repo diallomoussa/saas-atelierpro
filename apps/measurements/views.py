@@ -33,6 +33,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.contrib import messages
 from django.views import View
+from django.db.models import Q
 
 class MeasurementListView(TenantRequiredMixin, ListView):
     """Liste les fiches de mesures d'un client."""
@@ -296,3 +297,39 @@ class GarmentTypeDeleteView(RoleRequiredMixin, TenantSoftDeleteView):
     def get_success_url(self):
         messages.success(self.request, "Type de vêtement archivé.")
         return reverse("measurements:garment_type_list")
+
+class MeasurementIndexView(TenantRequiredMixin, ListView):
+    """Vue d'ensemble : toutes les fiches de mesures de l'atelier.
+
+    Permet à l'utilisateur de retrouver rapidement une fiche par client
+    ou par type de vêtement, sans devoir ouvrir chaque fiche client.
+    """
+
+    model = Measurement
+    template_name = "measurements/index.html"
+    context_object_name = "measurements"
+    paginate_by = 30
+
+    def dispatch(self, request, *args, **kwargs):
+        # Pré-remplit les types de vêtements si nécessaire (idempotent).
+        if request.tenant is not None:
+            ensure_default_garment_types(request.tenant)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_queryset(self):
+        qs = Measurement.objects.select_related("client", "garment_type")
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            qs = qs.filter(
+                Q(client__nom__icontains=q)
+                | Q(client__prenom__icontains=q)
+                | Q(garment_type__name__icontains=q)
+            )
+        return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Mesures"
+        ctx["q"] = self.request.GET.get("q", "")
+        ctx["total_count"] = ctx["paginator"].count if ctx.get("paginator") else 0
+        return ctx

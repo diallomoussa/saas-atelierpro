@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Mesures — AtelierPro{% endblock %}
+{% block page_title %}Mesures{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <span class="ap-text-muted small">{{ total_count }} fiche{{ total_count|pluralize }} de mesures</span>
+    <a href="{% url 'clients:list' %}" class="btn btn-ap-primary">
+        <i class="bi bi-rulers me-1"></i> Nouvelle prise de mesures
+    </a>
+</div>
+
+<div class="ap-card mb-3">
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ q }}"
+               class="form-control form-control-sm"
+               placeholder="Rechercher par client ou type de vêtement…"
+               style="max-width: 380px;">
+        <button type="submit" class="btn btn-sm btn-ap-outline">
+            <i class="bi bi-search"></i> Rechercher
+        </button>
+        {% if q %}
+        <a href="{% url 'measurements:index' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-x-lg"></i> Réinitialiser
+        </a>
+        {% endif %}
+    </form>
+</div>
+
+{% if measurements %}
+<div class="ap-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Client</th>
+                    <th>Type</th>
+                    <th>Version</th>
+                    <th>Résumé</th>
+                    <th>Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in measurements %}
+                <tr>
+                    <td>
+                        <a href="{% url 'clients:detail' m.client.pk %}" class="fw-semibold">
+                            {{ m.client.get_full_name }}
+                        </a>
+                    </td>
+                    <td>{{ m.garment_type.name }}</td>
+                    <td><span class="ap-badge ap-badge-neutral">v{{ m.version }}</span></td>
+                    <td class="small ap-text-muted">{{ m.summary }}</td>
+                    <td class="small">{{ m.created_at|date:"d/m/Y" }}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'measurements:detail' m.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{% url 'measurements:pdf' m.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary" title="PDF">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include "partials/_pagination.html" %}
+
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-rulers"></i>
+        <h3>{% if q %}Aucun résultat{% else %}Aucune fiche de mesures{% endif %}</h3>
+        {% if q %}
+        <p>Aucune fiche ne correspond à « {{ q }} ».</p>
+        <a href="{% url 'measurements:index' %}" class="btn btn-ap-outline mt-3">Voir toutes les mesures</a>
+        {% else %}
+        <p>Ouvrez la fiche d'un client pour créer sa première prise de mesures.</p>
+        <a href="{% url 'clients:list' %}" class="btn btn-ap-primary mt-3">
+            <i class="bi bi-people me-1"></i> Voir mes clients
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -46,3 +46,26 @@ tables pour que `FORCE ROW LEVEL SECURITY` s'applique.
 - Cookies `Secure`, `HttpOnly`, `SameSite=Lax`
 
 ### Content-Security-Policy (MVP)
+
+## 7. Dépendances
+
+### Versions minimales de sécurité
+- **Pillow** ≥ 13.0 (fixe 80+ CVE de la série 11.x)
+- **WeasyPrint** ≥ 70.0 (fixe 4 CVE de la série 63.x)
+- **Django** ≥ 5.2.x (LTS maintenu)
+
+### Scan automatique
+- **`pip-audit`** exécuté à chaque PR (CI GitHub Actions, Étape 18)
+- **Dependabot** activé sur GitHub (Étape 18)
+
+### Procédure d'upgrade
+1. `python -m pip_audit --fix` (upgrade automatique des versions compatibles).
+2. `pytest -q` (non-régression).
+3. `black .` (reformatage si nécessaire).
+4. Commit avec préfixe `chore(deps):`.
+5. Nouvelle release (SemVer) si l'upgrade touche une dépendance runtime.
+
+### Vulnérabilités résiduelles (au moment de la rédaction)
+Aucune vulnérabilité HIGH/CRITICAL connue sur les dépendances de production au
+`2026-11-13`. Les vulnérabilités LOW des outils de dev (black, pytest) sont
+traitées à chaque mise à jour mensuelle.

@@ -9,6 +9,9 @@ from apps.measurements import views
 app_name = "measurements"
 
 urlpatterns = [
+    # Vue d'ensemble (sidebar « Mesures »)
+    path("", views.MeasurementIndexView.as_view(), name="index"),
+
     # Types de vêtements (paramètres)
     path("types/", views.GarmentTypeListView.as_view(), name="garment_type_list"),
     path("types/nouveau/", views.GarmentTypeCreateView.as_view(), name="garment_type_create"),
