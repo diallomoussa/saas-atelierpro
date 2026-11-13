@@ -1,0 +1,9 @@
+/* Feuille d'impression générique (navigateur). */
+@media print {
+    body { background: #fff; color: #000; }
+    .app-sidebar, .app-topbar, .app-footer, .no-print { display: none !important; }
+    .app-main { margin-left: 0 !important; }
+    .app-content { padding: 0 !important; }
+    a[href]::after { content: ""; }
+    .ap-card { box-shadow: none; border-color: #ccc; page-break-inside: avoid; }
+}

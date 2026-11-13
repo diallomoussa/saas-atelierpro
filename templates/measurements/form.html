@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="ap-card">
+            <p class="ap-card-subtitle">Client : <strong>{{ client_obj.get_full_name }}</strong></p>
+
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ form.garment_type.id_for_label }}" class="form-label fw-semibold">{{ form.garment_type.label }} *</label>
+                    {{ form.garment_type }}
+                    {{ form.garment_type.errors }}
+                    <div class="form-text">Choisissez le type de vêtement. Les champs de mesures s'afficheront ci-dessous.</div>
+                </div>
+
+                {% if form.measure_poitrine or form.measure_tour_cou %}
+                <hr>
+                <h4 class="h6 mb-3">Mesures (cm)</h4>
+                <div class="row g-3">
+                    {% for field in form %}
+                        {% if field.name|slice:":8" == "measure_" %}
+                        <div class="col-12 col-md-4">
+                            <label for="{{ field.id_for_label }}" class="form-label small fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="mt-3">
+                    <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">{{ form.notes.label }}</label>
+                    {{ form.notes }}
+                    {{ form.notes.errors }}
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'measurements:list' client_obj.pk %}" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

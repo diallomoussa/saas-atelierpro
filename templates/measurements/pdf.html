@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ measurement.garment_type.name }} — {{ measurement.client.get_full_name }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm;
+        }
+        body {
+            font-family: "DejaVu Sans", Arial, sans-serif;
+            color: #1f2937;
+            font-size: 11pt;
+            line-height: 1.5;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #1f3a5f;
+            padding-bottom: 10pt;
+            margin-bottom: 15pt;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 16pt;
+            color: #1f3a5f;
+        }
+        .header .meta {
+            text-align: right;
+            font-size: 9pt;
+            color: #6b7280;
+        }
+        .header .meta div {
+            margin-bottom: 2pt;
+        }
+        h2 {
+            font-size: 13pt;
+            color: #1f3a5f;
+            margin: 15pt 0 8pt;
+        }
+        .info {
+            margin-bottom: 15pt;
+            background: #f9fafb;
+            padding: 10pt;
+            border-radius: 4pt;
+            font-size: 10pt;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10.5pt;
+        }
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 6pt 8pt;
+            text-align: left;
+        }
+        th {
+            background: #e8eef7;
+            font-weight: 600;
+            color: #1f3a5f;
+            width: 60%;
+        }
+        .notes {
+            margin-top: 15pt;
+            padding: 10pt;
+            background: #fef3c7;
+            border-left: 4px solid #d97706;
+            font-size: 10pt;
+        }
+        .footer {
+            margin-top: 30pt;
+            padding-top: 10pt;
+            border-top: 1px solid #d1d5db;
+            font-size: 8.5pt;
+            color: #6b7280;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ tenant.name }}</h1>
+        <div class="meta">
+            {% if tenant.tenant_settings.phone %}<div>Tél : {{ tenant.tenant_settings.phone }}</div>{% endif %}
+            {% if tenant.tenant_settings.address %}<div>{{ tenant.tenant_settings.address|linebreaksbr }}</div>{% endif %}
+        </div>
+    </div>
+
+    <h2>Fiche de mesures — {{ measurement.garment_type.name }} (v{{ measurement.version }})</h2>
+
+    <div class="info">
+        <strong>Client :</strong> {{ measurement.client.get_full_name }}<br>
+        {% if measurement.client.telephone %}<strong>Téléphone :</strong> {{ measurement.client.telephone }}<br>{% endif %}
+        <strong>Date de prise :</strong> {{ measurement.created_at|date:"d/m/Y" }}
+    </div>
+
+    <table>
+        {% for row in field_rows %}
+        <tr>
+            <th>{{ row.label }}{% if row.unit %} ({{ row.unit }}){% endif %}</th>
+            <td>{{ row.value|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if measurement.notes %}
+    <div class="notes">
+        <strong>Notes :</strong><br>
+        {{ measurement.notes|linebreaksbr }}
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        Fiche éditée le {% now "d/m/Y à H:i" %} — AtelierPro
+    </div>
+</body>
+</html>

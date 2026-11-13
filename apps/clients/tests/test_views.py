@@ -137,3 +137,5 @@ def test_client_list_saas_admin_redirected_to_admin(client):
     response = client.get(reverse("clients:list"))
     assert response.status_code == 302
     assert response.url == "/admin/"
+
+    
