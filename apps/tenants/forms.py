@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from django import forms
 
+from apps.core.forms import BootstrapFormMixin
 from apps.core.validators import validate_logo_size
 from apps.tenants.models import Tenant, TenantSettings
 
@@ -20,22 +21,20 @@ TIMEZONE_CHOICES = [
 ]
 
 
-class TenantNameForm(forms.ModelForm):
+class TenantNameForm(BootstrapFormMixin, forms.ModelForm):
     """Édition du nom de l'atelier (slug et statut en lecture seule)."""
 
     class Meta:
         model = Tenant
         fields = ("name",)
+        labels = {"name": "Nom de l'atelier"}
         widgets = {"name": forms.TextInput(attrs={"maxlength": 150})}
 
 
-class TenantSettingsForm(forms.ModelForm):
+class TenantSettingsForm(BootstrapFormMixin, forms.ModelForm):
     """Édition des paramètres généraux."""
 
-    timezone = forms.ChoiceField(
-        label="Fuseau horaire",
-        choices=TIMEZONE_CHOICES,
-    )
+    timezone = forms.ChoiceField(label="Fuseau horaire", choices=TIMEZONE_CHOICES)
 
     class Meta:
         model = TenantSettings
@@ -50,6 +49,11 @@ class TenantSettingsForm(forms.ModelForm):
             "receipt_prefix",
             "payment_terms",
         )
+        labels = {
+            "default_reference_prefix": "Préfixe de référence (commandes)",
+            "receipt_prefix": "Préfixe de référence (reçus)",
+            "payment_terms": "Conditions de paiement",
+        }
         widgets = {
             "address": forms.Textarea(attrs={"rows": 2}),
             "payment_terms": forms.Textarea(attrs={"rows": 3}),

@@ -9,7 +9,11 @@
             <i class="bi bi-arrow-left"></i>
         </a>
         <div class="ap-avatar ap-avatar-lg">
-            {{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}
+            {% if employee.photo %}
+                <img src="{{ employee.photo.url }}" alt="{{ employee.get_full_name }}">
+            {% else %}
+                {{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}
+            {% endif %}
         </div>
         <div>
             <nav class="ap-breadcrumb">
@@ -35,12 +39,15 @@
     <div class="col-12 col-lg-5">
         <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-person-vcard"></i> Informations</h3>
-                        <dl class="row small mb-0 mt-3">
+            <dl class="row small mb-0 mt-3">
                 <dt class="col-5 ap-text-muted">Fonction</dt>
                 <dd class="col-7">{{ employee.get_function_display }}</dd>
                 
                 <dt class="col-5 ap-text-muted">Téléphone</dt>
                 <dd class="col-7 ap-mono">{{ employee.phone|default:"—" }}</dd>
+                
+                <dt class="col-5 ap-text-muted">Adresse</dt>
+                <dd class="col-7">{{ employee.address|linebreaksbr|default:"—" }}</dd>
                 
                 <dt class="col-5 ap-text-muted">Date d'embauche</dt>
                 <dd class="col-7">{{ employee.hire_date|date:"d/m/Y"|default:"—" }}</dd>

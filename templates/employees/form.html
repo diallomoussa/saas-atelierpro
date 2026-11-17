@@ -22,11 +22,31 @@
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
         <div class="ap-card">
-            <form method="post" novalidate id="employeeForm">
+            <form method="post" enctype="multipart/form-data" novalidate id="employeeForm">
                 {% csrf_token %}
                 
                 <div class="ap-form-section">
                     <h4 class="ap-form-section-title"><i class="bi bi-person"></i> Identité</h4>
+                    
+                    <!-- Photo -->
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="ap-avatar ap-avatar-lg" style="width: 72px; height: 72px; font-size: 24px;">
+                            {% if form.instance.photo %}
+                                <img src="{{ form.instance.photo.url }}" alt="Photo employé">
+                            {% elif form.instance.first_name or form.instance.last_name %}
+                                {{ form.instance.first_name|first|upper }}{{ form.instance.last_name|first|upper }}
+                            {% else %}
+                                <i class="bi bi-person-fill"></i>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <label class="form-label" for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
+                            {{ form.photo }}
+                            <div class="form-text">Optionnel. Formats acceptés : JPG, PNG (max 2 Mo).</div>
+                            {{ form.photo.errors }}
+                        </div>
+                    </div>
+
                     <div class="row g-3">
                         <div class="col-12 col-md-6">
                             <label class="form-label required" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
@@ -44,6 +64,10 @@
                             <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
                             {{ form.phone }}{{ form.phone.errors }}
                         </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+                            {{ form.address }}{{ form.address.errors }}
+                        </div>
                     </div>
                 </div>
 
@@ -55,19 +79,16 @@
                             {{ form.hire_date }}{{ form.hire_date.errors }}
                         </div>
                         
-                        <!-- NOUVEAU : Mode de rémunération -->
                         <div class="col-12 col-md-6">
                             <label class="form-label required" for="{{ form.salary_type.id_for_label }}">{{ form.salary_type.label }}</label>
                             {{ form.salary_type }}{{ form.salary_type.errors }}
                         </div>
 
-                        <!-- Champ mensuel (affiché par défaut) -->
                         <div class="col-12 col-md-6" id="monthly-salary-group">
                             <label class="form-label" for="{{ form.monthly_salary.id_for_label }}">{{ form.monthly_salary.label }}</label>
                             {{ form.monthly_salary }}{{ form.monthly_salary.errors }}
                         </div>
 
-                        <!-- Champ par complet (caché par défaut) -->
                         <div class="col-12 col-md-6 d-none" id="per-complete-group">
                             <label class="form-label" for="{{ form.price_per_complet.id_for_label }}">{{ form.price_per_complet.label }}</label>
                             {{ form.price_per_complet }}{{ form.price_per_complet.errors }}
@@ -120,9 +141,7 @@
             }
         }
 
-        // Écouter le changement
         salaryTypeSelect.addEventListener("change", toggleSalaryFields);
-        // Exécuter au chargement
         toggleSalaryFields();
     });
 </script>

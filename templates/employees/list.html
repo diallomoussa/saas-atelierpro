@@ -57,7 +57,18 @@
                 {% for e in employees %}
                 <tr>
                     <td>
-                        <a href="{% url 'employees:detail' e.pk %}" class="fw-semibold">{{ e.get_full_name }}</a>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="ap-avatar">
+                                {% if e.photo %}
+                                    <img src="{{ e.photo.url }}" alt="{{ e.get_full_name }}">
+                                {% else %}
+                                    {{ e.first_name|first|upper }}{{ e.last_name|first|upper }}
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'employees:detail' e.pk %}" class="fw-semibold text-decoration-none" style="color: var(--ap-text);">
+                                {{ e.get_full_name }}
+                            </a>
+                        </div>
                     </td>
                     <td>{{ e.get_function_display }}</td>
                     <td class="ap-mono">{{ e.phone|default:"—" }}</td>

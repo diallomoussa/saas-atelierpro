@@ -36,13 +36,23 @@ class Employee(TenantAwareModel):
     )
     first_name = models.CharField("prénom", max_length=80)
     last_name = models.CharField("nom", max_length=80)
+    
+    # NOUVEAU : Photo et Adresse
+    photo = models.ImageField(
+        "photo", 
+        upload_to="employees/photos/", 
+        blank=True, 
+        null=True,
+        help_text="Optionnel : photo de l'employé."
+    )
+    address = models.TextField("adresse", blank=True)
+
     function = models.CharField(
         "fonction", max_length=20, choices=Function.choices, default=Function.COUTURIER
     )
     phone = models.CharField("téléphone", max_length=30, blank=True)
     hire_date = models.DateField("date d'embauche", null=True, blank=True)
     
-    # NOUVEAU : Mode de rémunération
     salary_type = models.CharField(
         "mode de rémunération",
         max_length=20,
