@@ -1584,3 +1584,54 @@ input[type="file"].form-control {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+/* ============================================================
+   29. POLISH FINAL - PAGE DE CONNEXION
+   ============================================================ */
+
+/* Forcer le fond blanc sur les champs remplis automatiquement par Chrome */
+.auth-form-wrapper input:-webkit-autofill,
+.auth-form-wrapper input:-webkit-autofill:hover, 
+.auth-form-wrapper input:-webkit-autofill:focus, 
+.auth-form-wrapper input:-webkit-autofill:active{
+    -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
+    -webkit-text-fill-color: var(--ap-text) !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Conteneur des icônes dans les champs */
+.input-icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.input-icon-wrapper i {
+    position: absolute;
+    left: 14px;
+    color: var(--ap-text-muted);
+    font-size: 1.1rem;
+    pointer-events: none;
+    z-index: 2;
+}
+.input-icon-wrapper input {
+    padding-left: 40px !important; /* Espace pour l'icône */
+    background-color: #fff;
+}
+
+/* Focus state premium */
+.auth-form-wrapper input:focus {
+    background-color: #fff !important;
+    border-color: var(--ap-indigo-600) !important;
+    box-shadow: 0 0 0 4px rgba(59, 91, 219, 0.1) !important;
+}
+
+/* Bouton Se connecter premium */
+.auth-form-wrapper .btn-submit {
+    background: var(--ap-indigo-600);
+    box-shadow: 0 4px 12px rgba(59, 91, 219, 0.3);
+    border: none;
+}
+.auth-form-wrapper .btn-submit:hover {
+    background: var(--ap-indigo-700);
+    box-shadow: 0 6px 16px rgba(59, 91, 219, 0.4);
+    transform: translateY(-2px);
+}
