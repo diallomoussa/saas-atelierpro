@@ -263,3 +263,37 @@ class Subscription(models.Model):
         if not self.is_trial or not self.trial_ends_at:
             return False
         return timezone.now() >= self.trial_ends_at
+
+class SubscriptionPayment(models.Model):
+    """Paiement d'abonnement enregistré par l'éditeur SaaS."""
+
+    class Method(models.TextChoices):
+        MOBILE_MONEY = "mobile_money", "Mobile Money"
+        BANK = "bank", "Virement bancaire"
+        CASH = "cash", "Espèces"
+        OTHER = "other", "Autre"
+
+    class Period(models.TextChoices):
+        MONTHLY = "monthly", "1 mois"
+        YEARLY = "yearly", "1 an"
+
+    subscription = models.ForeignKey(
+        Subscription,
+        on_delete=models.PROTECT,
+        related_name="payments",
+        verbose_name="abonnement",
+    )
+    amount = models.DecimalField("montant", max_digits=12, decimal_places=2)
+    method = models.CharField("mode de paiement", max_length=20, choices=Method.choices)
+    period = models.CharField("période", max_length=10, choices=Period.choices)
+    paid_at = models.DateTimeField("payé le", auto_now_add=True)
+    reference = models.CharField("référence externe", max_length=100, blank=True)
+    notes = models.TextField("notes", blank=True)
+
+    class Meta:
+        verbose_name = "paiement d'abonnement"
+        verbose_name_plural = "paiements d'abonnement"
+        ordering = ["-paid_at"]
+
+    def __str__(self) -> str:
+        return f"{self.subscription.tenant.name} — {self.amount} FCFA ({self.get_period_display()})"

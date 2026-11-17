@@ -22,4 +22,6 @@ urlpatterns = [
 
     path("subscriptions/", views.SubscriptionListView.as_view(), name="subscription_list"),
     path("audit/", views.AuditLogListView.as_view(), name="audit_log"),
+
+    path("tenants/<uuid:tenant_pk>/abonnement/activer/", views.SubscriptionActivateView.as_view(), name="subscription_activate"),
 ]

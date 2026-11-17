@@ -8,7 +8,7 @@ from django.urls import reverse
 from apps.accounts.models import User
 from apps.saas_admin.models import AuditLog
 from apps.tenants.models import Plan, Subscription, Tenant
-
+from apps.tenants.models import Subscription
 
 @pytest.fixture
 def ctx(db):
@@ -106,3 +106,40 @@ def test_plan_update(client, ctx):
     plan.refresh_from_db()
     assert plan.price_monthly == 6000
     assert AuditLog.objects.filter(action=AuditLog.Action.PLAN_UPDATED).exists()
+
+@pytest.mark.django_db
+def test_activate_subscription(client, ctx):
+    """L'éditeur active un abonnement annuel pour un atelier."""
+    tenant, owner, saas, plan = ctx
+    tenant.status = Tenant.Status.TRIAL
+    tenant.save()
+    client.force_login(saas)
+
+    response = client.post(
+        reverse("saas_admin:subscription_activate", args=[tenant.pk]),
+        {"plan": plan.pk, "period": "yearly", "method": "mobile_money", "reference": "OM-123", "notes": ""},
+    )
+    assert response.status_code == 302
+    tenant.refresh_from_db()
+    assert tenant.status == Tenant.Status.ACTIVE
+    sub = tenant.current_subscription
+    assert sub.status == Subscription.Status.ACTIVE
+    assert sub.is_trial is False
+    assert sub.current_period_end is not None
+    assert AuditLog.objects.filter(action=AuditLog.Action.SUBSCRIPTION_ACTIVATED).exists()
+
+
+@pytest.mark.django_db
+def test_activate_subscription_monthly(client, ctx):
+    """Activation mensuelle avec calcul des dates."""
+    tenant, _, saas, plan = ctx
+    client.force_login(saas)
+    from datetime import date
+    response = client.post(
+        reverse("saas_admin:subscription_activate", args=[tenant.pk]),
+        {"plan": plan.pk, "period": "monthly", "method": "cash", "reference": "", "notes": ""},
+    )
+    assert response.status_code == 302
+    sub = Subscription.objects.get(tenant=tenant, status=Subscription.Status.ACTIVE)
+    delta = (sub.current_period_end - date.today()).days
+    assert 28 <= delta <= 31

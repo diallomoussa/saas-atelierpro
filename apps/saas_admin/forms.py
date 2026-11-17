@@ -41,3 +41,42 @@ class PlanForm(BootstrapFormMixin, forms.ModelForm):
             "max_orders_per_month": "Vide = illimité.",
             "max_clients": "Vide = illimité.",
         }
+
+from apps.tenants.models import SubscriptionPayment
+
+
+class SubscriptionActivationForm(forms.Form):
+    """Formulaire d'activation / renouvellement d'un abonnement."""
+
+    plan = forms.ModelChoiceField(
+        label="Formule",
+        queryset=Plan.objects.filter(is_active=True).order_by("sort_order", "price_monthly"),
+        empty_label=None,
+    )
+    period = forms.ChoiceField(
+        label="Durée",
+        choices=SubscriptionPayment.Period.choices,
+        initial=SubscriptionPayment.Period.YEARLY,
+    )
+    method = forms.ChoiceField(
+        label="Mode de paiement",
+        choices=SubscriptionPayment.Method.choices,
+        initial=SubscriptionPayment.Method.MOBILE_MONEY,
+    )
+    reference = forms.CharField(
+        label="Référence (optionnel)",
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(attrs={"placeholder": "Ex. N° de transaction Mobile Money"}),
+    )
+    notes = forms.CharField(
+        label="Notes (optionnel)",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
+
+    def __init__(self, *args, tenant=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.tenant = tenant
+        if tenant and tenant.current_subscription:
+            self.fields["plan"].initial = tenant.current_subscription.plan

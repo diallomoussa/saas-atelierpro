@@ -131,3 +131,84 @@ def register_atelier(
     )
 
     return tenant, user, subscription
+
+def subscribe_tenant(
+    *,
+    tenant,
+    plan,
+    period: str,  # "monthly" ou "yearly"
+    method: str,
+    reference: str = "",
+    notes: str = "",
+):
+    """Active ou renouvelle un abonnement pour un tenant.
+
+    - Si un abonnement courant existe : on le met à jour (status=ACTIVE, is_trial=False).
+    - Sinon : on en crée un nouveau.
+    - On enregistre un SubscriptionPayment tracé.
+    - On calcule les dates de période (30 jours ou 365 jours).
+    - Le tenant passe en statut ACTIVE.
+    """
+    from datetime import timedelta
+
+    from apps.tenants.models import SubscriptionPayment
+
+    if period == SubscriptionPayment.Period.MONTHLY:
+        amount = plan.price_monthly
+        duration = timedelta(days=30)
+    elif period == SubscriptionPayment.Period.YEARLY:
+        amount = plan.price_yearly
+        duration = timedelta(days=365)
+    else:
+        raise ValueError(f"Période invalide : {period}")
+
+    now = timezone.now()
+    period_start = now.date()
+    period_end = (now + duration).date()
+
+    current = tenant.current_subscription
+    if current is None:
+        subscription = Subscription.objects.create(
+            tenant=tenant,
+            plan=plan,
+            status=Subscription.Status.ACTIVE,
+            is_trial=False,
+            started_at=now,
+            current_period_start=period_start,
+            current_period_end=period_end,
+        )
+    else:
+        subscription = current
+        subscription.plan = plan
+        subscription.status = Subscription.Status.ACTIVE
+        subscription.is_trial = False
+        subscription.trial_ends_at = None
+        subscription.current_period_start = period_start
+        subscription.current_period_end = period_end
+        subscription.save(
+            update_fields=[
+                "plan",
+                "status",
+                "is_trial",
+                "trial_ends_at",
+                "current_period_start",
+                "current_period_end",
+                "updated_at",
+            ]
+        )
+
+    # Passer le tenant en ACTIVE
+    tenant.status = Tenant.Status.ACTIVE
+    tenant.save(update_fields=["status", "updated_at"])
+
+    # Tracer le paiement
+    SubscriptionPayment.objects.create(
+        subscription=subscription,
+        amount=amount,
+        method=method,
+        period=period,
+        reference=reference,
+        notes=notes,
+    )
+
+    return subscription

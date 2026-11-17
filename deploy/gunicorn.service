@@ -1,0 +1,17 @@
+[Unit]
+Description=AtelierPro Gunicorn daemon
+After=network.target
+
+[Service]
+User=atelierpro
+Group=www-data
+WorkingDirectory=/var/www/atelierpro
+Environment="DJANGO_SETTINGS_MODULE=config.settings.prod"
+ExecStart=/var/www/atelierpro/venv/bin/gunicorn \
+          --access-logfile - \
+          --workers 3 \
+          --bind unix:/run/gunicorn.sock \
+          config.wsgi:application
+
+[Install]
+WantedBy=multi-user.target

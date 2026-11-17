@@ -2,22 +2,24 @@
 
 Plateforme SaaS de gestion complète d'ateliers de couture (Mali · Sénégal · Côte d'Ivoire).
 
-## Statut
+## Statut du projet
 
-**Étape 1 terminée** — Environnement, squelette Django, connexion PostgreSQL.
+**Version 1.0.0 (MVP validé)** — Prêt pour la commercialisation.
 
-## Prérequis
+## Prérequis locaux (développement)
 
 - Python 3.12+
-- PostgreSQL 16
+- PostgreSQL 16+
 - Git
-- Windows 11 (développement), Linux (production)
+- WeasyPrint & GTK3 (pour la génération de PDF)
+- Windows 11 (ou Linux/Mac)
 
-## Installation locale (développement)
+## Installation locale (Windows 11)
 
 ```powershell
-# 1. Cloner le dépôt (ou se placer dans le dossier du projet)
-cd C:\Users\<VotreNom>\Documents\Dev\atelierpro
+# 1. Cloner le dépôt
+git clone <votre-repo-url> atelierpro
+cd atelierpro
 
 # 2. Créer et activer l'environnement virtuel
 python -m venv venv
@@ -31,7 +33,12 @@ python -m pip install -r requirements\dev.txt
 Copy-Item .env.example .env
 # Éditer .env : renseigner DJANGO_SECRET_KEY et DATABASE_URL
 
-# 5. Créer la base PostgreSQL (voir docs/installation.md)
+# 5. Créer la base PostgreSQL
+# psql -U postgres
+# CREATE USER atelierpro_user WITH PASSWORD '...';
+# CREATE DATABASE atelierpro_dev OWNER atelierpro_user;
+# GRANT ALL PRIVILEGES ON DATABASE atelierpro_dev TO atelierpro_user;
+
 # 6. Appliquer les migrations
 python manage.py migrate
 

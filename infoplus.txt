@@ -1,0 +1,6 @@
+# 1. Supprimer et recréer la base
+dropdb -U atelierpro_user atelierpro_prod
+createdb -U atelierpro_user atelierpro_prod
+
+# 2. Restaurer depuis le fichier
+pg_restore -U atelierpro_user -h localhost -d atelierpro_prod /var/backups/atelierpro/backup_YYYYMMDD_HHMMSS.dump

@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.generic import DetailView, ListView, TemplateView, View
 from django.views.generic.edit import CreateView, UpdateView
 
-from apps.saas_admin.forms import PlanForm
+from apps.saas_admin.forms import PlanForm, SubscriptionActivationForm
 from apps.saas_admin.models import AuditLog
 from apps.saas_admin.permissions import SaaSAdminRequiredMixin
 from apps.saas_admin.services import (
@@ -22,6 +22,8 @@ from apps.tenants.models import Plan, Subscription, Tenant
 from django.db.models import Sum
 from django.utils import timezone
 
+from apps.tenants.services import subscribe_tenant
+from apps.tenants.models import SubscriptionPayment
 # =====================================================================
 # Dashboard
 # =====================================================================
@@ -242,3 +244,49 @@ def _get_ip(request) -> str | None:
     if xff:
         return xff.split(",")[0].strip()
     return request.META.get("REMOTE_ADDR")
+
+class SubscriptionActivateView(SaaSAdminRequiredMixin, View):
+    """Active ou renouvelle l'abonnement d'un tenant."""
+
+    def get(self, request, *args, **kwargs):
+        tenant = get_object_or_404(Tenant.objects.all(), pk=kwargs["tenant_pk"])
+        form = SubscriptionActivationForm(tenant=tenant)
+        return render(request, "saas_admin/subscription_activate.html", {
+            "tenant": tenant,
+            "form": form,
+            "page_title": "Activer un abonnement",
+        })
+
+    def post(self, request, *args, **kwargs):
+        tenant = get_object_or_404(Tenant.objects.all(), pk=kwargs["tenant_pk"])
+        form = SubscriptionActivationForm(request.POST, tenant=tenant)
+        if not form.is_valid():
+            return render(request, "saas_admin/subscription_activate.html", {
+                "tenant": tenant,
+                "form": form,
+                "page_title": "Activer un abonnement",
+            })
+
+        subscription = subscribe_tenant(
+            tenant=tenant,
+            plan=form.cleaned_data["plan"],
+            period=form.cleaned_data["period"],
+            method=form.cleaned_data["method"],
+            reference=form.cleaned_data.get("reference", ""),
+            notes=form.cleaned_data.get("notes", ""),
+        )
+
+        log_action(
+            actor=request.user,
+            action=AuditLog.Action.SUBSCRIPTION_ACTIVATED,
+            description=f"Abonnement activé : {subscription.plan.name} ({subscription.get_status_display()}).",
+            tenant=tenant,
+            metadata={
+                "plan_id": subscription.plan.pk,
+                "period": form.cleaned_data["period"],
+                "subscription_id": subscription.pk,
+            },
+            ip=_get_ip(request),
+        )
+        messages.success(request, f"Abonnement activé pour {tenant.name}.")
+        return redirect("saas_admin:tenant_detail", pk=tenant.pk)
