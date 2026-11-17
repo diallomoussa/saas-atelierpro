@@ -1,81 +1,72 @@
 {% extends "base.html" %}
-
 {% block title %}Clients — AtelierPro{% endblock %}
 {% block page_title %}Clients{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <div>
-        <span class="ap-text-muted small">
-            {{ total_count }} client{{ total_count|pluralize }}
-        </span>
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <div>
+            <h2 class="ap-page-title">Clients</h2>
+            <p class="ap-page-subtitle">
+                {{ total_count }} client{{ total_count|pluralize }} dans votre atelier
+            </p>
+        </div>
     </div>
-    <a href="{% url 'clients:create' %}" class="btn btn-ap-primary">
-        <i class="bi bi-person-plus me-1"></i> Nouveau client
-    </a>
+    <div class="ap-page-header-right">
+        <a href="{% url 'clients:create' %}" class="btn btn-ap-primary">
+            <i class="bi bi-person-plus me-1"></i> Nouveau client
+        </a>
+    </div>
 </div>
 
-<div class="ap-card mb-3">
-    <form method="get" class="row g-2 align-items-end">
-        <div class="col-12 col-md-6">
-            <label class="form-label small fw-semibold" for="{{ filter_form.q.id_for_label }}">
-                {{ filter_form.q.label }}
-            </label>
-            {{ filter_form.q }}
+<div class="ap-toolbar">
+    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+        <div class="flex-grow-1" style="min-width: 220px; max-width: 420px;">
+            <input type="text" name="q" value="{{ filter_form.q.value|default:'' }}"
+                   class="form-control" placeholder="Rechercher par nom, prénom ou téléphone…">
         </div>
-        <div class="col-8 col-md-4">
-            <label class="form-label small fw-semibold" for="{{ filter_form.ville.id_for_label }}">
-                {{ filter_form.ville.label }}
-            </label>
-            {{ filter_form.ville }}
-        </div>
-        <div class="col-4 col-md-2 d-grid">
-            <button type="submit" class="btn btn-ap-outline">
-                <i class="bi bi-funnel"></i>
-            </button>
-        </div>
+        <div>{{ filter_form.ville }}</div>
+        <button type="submit" class="btn btn-ap-outline">
+            <i class="bi bi-funnel me-1"></i> Filtrer
+        </button>
+        {% if filter_form.q.value or filter_form.ville.value %}
+        <a href="{% url 'clients:list' %}" class="btn btn-outline-secondary" title="Réinitialiser">
+            <i class="bi bi-x-lg"></i>
+        </a>
+        {% endif %}
     </form>
 </div>
 
 {% if clients %}
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Nom complet</th>
-                    <th>Téléphone</th>
-                    <th>Ville</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for c in clients %}
-                <tr>
-                    <td>
-                        <a href="{% url 'clients:detail' c.pk %}" class="fw-semibold">
-                            {{ c.get_full_name }}
-                        </a>
-                        {% if c.genre %}<span class="ap-badge ap-badge-neutral ms-1">{{ c.get_genre_display }}</span>{% endif %}
-                    </td>
-                    <td>{{ c.telephone|default:"—" }}</td>
-                    <td>{{ c.ville|default:"—" }}</td>
-                    <td class="text-end text-nowrap">
-                        <a href="{% url 'clients:detail' c.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir">
-                            <i class="bi bi-eye"></i>
-                        </a>
-                        <a href="{% url 'clients:update' c.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
-                            <i class="bi bi-pencil"></i>
-                        </a>
-                        <a href="{% url 'clients:delete' c.pk %}" class="btn btn-sm btn-outline-danger" title="Supprimer">
-                            <i class="bi bi-trash"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<div class="ap-list">
+    {% for c in clients %}
+    <div class="ap-list-item">
+        <a href="{% url 'clients:detail' c.pk %}" class="d-flex align-items-center gap-3 flex-grow-1 text-decoration-none" style="color: inherit; min-width: 0;">
+            <div class="ap-avatar">{{ c.nom|first|upper }}{{ c.prenom|first|upper }}</div>
+            <div class="ap-list-item-body">
+                <div class="ap-list-item-title">{{ c.get_full_name }}</div>
+                <div class="ap-list-item-meta">
+                    {% if c.telephone %}<span><i class="bi bi-telephone-fill"></i>{{ c.telephone }}</span>{% endif %}
+                    {% if c.telephone and c.ville %}<span class="ap-text-light">·</span>{% endif %}
+                    {% if c.ville %}<span><i class="bi bi-geo-alt-fill"></i>{{ c.ville }}</span>{% endif %}
+                    {% if not c.telephone and not c.ville %}<span>Client depuis le {{ c.created_at|date:"d/m/Y" }}</span>{% endif %}
+                </div>
+            </div>
+        </a>
+        {% if c.genre %}<span class="ap-badge ap-badge-neutral d-none d-md-inline-flex">{{ c.get_genre_display }}</span>{% endif %}
+        <div class="ap-list-item-actions">
+            <a href="{% url 'clients:update' c.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'clients:delete' c.pk %}" class="btn btn-sm btn-outline-danger" title="Archiver">
+                <i class="bi bi-trash"></i>
+            </a>
+        </div>
+        <a href="{% url 'clients:detail' c.pk %}" class="ap-list-item-chevron" aria-label="Voir">
+            <i class="bi bi-chevron-right"></i>
+        </a>
     </div>
+    {% endfor %}
 </div>
 
 {% include "partials/_pagination.html" %}

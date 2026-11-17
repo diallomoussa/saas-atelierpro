@@ -1229,3 +1229,284 @@ a.ap-alert:hover {
     .ap-card { box-shadow: none; border-color: #ccc; page-break-inside: avoid; }
     a[href]::after { content: ''; }
 }
+/* ============================================================
+   22. COMPOSANTS MÉTIER (Phase 3)
+   ============================================================ */
+
+/* Page header (barre de titre + actions) */
+.ap-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.ap-page-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+.ap-page-header-right {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.ap-page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ap-text);
+    margin: 0 0 2px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+.ap-page-subtitle {
+    font-size: 13px;
+    color: var(--ap-text-muted);
+    margin: 0;
+}
+
+/* Avatar (initiales) */
+.ap-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--ap-radius-lg);
+    background: linear-gradient(135deg, var(--ap-indigo-600), var(--ap-indigo-500));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+.ap-avatar-lg {
+    width: 56px;
+    height: 56px;
+    font-size: 18px;
+    border-radius: var(--ap-radius-xl);
+}
+.ap-avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    border-radius: var(--ap-radius);
+}
+
+/* Toolbar (filtres) */
+.ap-toolbar {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-xl);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+}
+
+/* Liste "premium" (rows plus aérées) */
+.ap-list {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-xl);
+    overflow: hidden;
+    box-shadow: var(--ap-shadow-xs);
+}
+.ap-list-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--ap-border);
+    text-decoration: none;
+    color: inherit;
+    transition: background var(--ap-duration-fast) var(--ap-ease);
+}
+.ap-list-item:last-child { border-bottom: 0; }
+.ap-list-item:hover {
+    background: var(--ap-indigo-50);
+    color: inherit;
+    text-decoration: none;
+}
+.ap-list-item-body { flex: 1; min-width: 0; }
+.ap-list-item-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ap-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ap-list-item-meta {
+    font-size: 12px;
+    color: var(--ap-text-muted);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.ap-list-item-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+}
+.ap-list-item-actions .btn { flex-shrink: 0; }
+
+/* Form actions bar */
+.ap-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--ap-border);
+}
+
+/* Danger card (confirmation) */
+.ap-danger-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-danger-bg);
+    border-radius: var(--ap-radius-xl);
+    padding: 28px;
+    box-shadow: var(--ap-shadow-xs);
+}
+.ap-danger-icon {
+    width: 56px; height: 56px;
+    border-radius: var(--ap-radius-lg);
+    background: var(--ap-danger-bg);
+    color: var(--ap-danger);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 16px;
+}
+/* ============================================================
+   23. AMÉLIORATIONS PREMIUM (Phase 3.1+)
+   ============================================================ */
+
+/* Astérisque rouge sur les labels de champs requis */
+.form-label.required::after,
+label.form-label.required::after {
+    content: " *";
+    color: var(--ap-danger);
+    font-weight: 600;
+    margin-left: 2px;
+}
+
+/* Breadcrumb compact */
+.ap-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ap-text-muted);
+    margin-bottom: 4px;
+}
+.ap-breadcrumb a {
+    color: var(--ap-text-muted);
+    text-decoration: none;
+}
+.ap-breadcrumb a:hover {
+    color: var(--ap-indigo-600);
+}
+.ap-breadcrumb-sep {
+    color: var(--ap-text-light);
+}
+
+/* Chevron de navigation sur les listes */
+.ap-list-item-chevron {
+    color: var(--ap-text-light);
+    font-size: 14px;
+    margin-left: 4px;
+    transition: color var(--ap-duration-fast) var(--ap-ease);
+}
+.ap-list-item:hover .ap-list-item-chevron {
+    color: var(--ap-indigo-600);
+}
+
+/* Actions de liste — visibles au survol (desktop) */
+@media (min-width: 992px) {
+    .ap-list-item-actions {
+        opacity: 0;
+        transition: opacity var(--ap-duration-fast) var(--ap-ease);
+    }
+    .ap-list-item:hover .ap-list-item-actions,
+    .ap-list-item:focus-within .ap-list-item-actions {
+        opacity: 1;
+    }
+}
+
+/* Ligne de liste plus haute et mieux respirée */
+.ap-list-item {
+    min-height: 72px;
+}
+
+/* Meta icônes plus visibles */
+.ap-list-item-meta i {
+    font-size: 12px;
+    color: var(--ap-text-muted);
+    margin-right: 2px;
+}
+
+/* Section de formulaire avec séparateur fort */
+.ap-form-section {
+    margin-bottom: 32px;
+}
+.ap-form-section + .ap-form-section {
+    padding-top: 24px;
+    border-top: 1px solid var(--ap-border);
+}
+.ap-form-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ap-indigo-600);
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.ap-form-section-title i {
+    font-size: 14px;
+}
+/* ============================================================
+   24. POLISH FINAL (Phase 3.1)
+   ============================================================ */
+
+/* Sur mobile, les actions de liste sont toujours visibles */
+@media (max-width: 991px) {
+    .ap-list-item-actions {
+        opacity: 1 !important;
+    }
+}
+
+/* Assure un alignement parfait des champs de type select */
+.ap-form-section .row > [class*="col-"] > .form-select {
+    width: 100%;
+}
+
+/* Améliore le rendu visuel des champs "Genre" et "Ville" (selects) */
+.form-select {
+    padding-right: 2.25rem;
+    background-position: right 0.75rem center;
+}
+
+/* Aligne les états vides sur la même hauteur dans la fiche client */
+.ap-card .ap-empty {
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Corrige l'espacement dans les cartes de la fiche client */
+.ap-card .table {
+    margin-bottom: 0;
+}

@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from django import forms
-
+from apps.core.forms import BootstrapFormMixin
 from apps.clients.models import Client
 
 
-class ClientForm(forms.ModelForm):
+class ClientForm(BootstrapFormMixin, forms.ModelForm):
     """Création et édition d'un client."""
 
     class Meta:

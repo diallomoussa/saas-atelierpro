@@ -1,16 +1,32 @@
 {% extends "base.html" %}
-
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <a href="{% url 'clients:list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <nav class="ap-breadcrumb">
+                <a href="{% url 'clients:list' %}">Clients</a>
+                <span class="ap-breadcrumb-sep">›</span>
+                <span>{% if object %}Modifier{% else %}Nouveau{% endif %}</span>
+            </nav>
+            <h2 class="ap-page-title">{{ page_title }}</h2>
+            <p class="ap-page-subtitle">Renseignez les informations du client ci-dessous.</p>
+        </div>
+    </div>
+</div>
+
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-8">
+    <div class="col-12 col-lg-9">
         <div class="ap-card">
             {% if form.non_field_errors %}
-            <div class="ap-alert ap-alert-error">
-                <i class="bi bi-x-circle-fill"></i>
-                <div>
+            <div class="ap-alert ap-alert-error mb-3">
+                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
+                <div class="ap-alert-text">
                     {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
                 </div>
             </div>
@@ -18,55 +34,71 @@
 
             <form method="post" novalidate>
                 {% csrf_token %}
-                <div class="row g-3">
-                    <div class="col-12 col-md-6">
-                        <label for="{{ form.nom.id_for_label }}" class="form-label fw-semibold">{{ form.nom.label }} *</label>
-                        {{ form.nom }}
-                        {{ form.nom.errors }}
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label for="{{ form.prenom.id_for_label }}" class="form-label fw-semibold">{{ form.prenom.label }}</label>
-                        {{ form.prenom }}
-                        {{ form.prenom.errors }}
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <label for="{{ form.genre.id_for_label }}" class="form-label fw-semibold">{{ form.genre.label }}</label>
-                        {{ form.genre }}
-                        {{ form.genre.errors }}
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <label for="{{ form.telephone.id_for_label }}" class="form-label fw-semibold">{{ form.telephone.label }}</label>
-                        {{ form.telephone }}
-                        {{ form.telephone.errors }}
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <label for="{{ form.whatsapp.id_for_label }}" class="form-label fw-semibold">{{ form.whatsapp.label }}</label>
-                        {{ form.whatsapp }}
-                        {{ form.whatsapp.errors }}
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">{{ form.email.label }}</label>
-                        {{ form.email }}
-                        {{ form.email.errors }}
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label for="{{ form.ville.id_for_label }}" class="form-label fw-semibold">{{ form.ville.label }}</label>
-                        {{ form.ville }}
-                        {{ form.ville.errors }}
-                    </div>
-                    <div class="col-12">
-                        <label for="{{ form.adresse.id_for_label }}" class="form-label fw-semibold">{{ form.adresse.label }}</label>
-                        {{ form.adresse }}
-                        {{ form.adresse.errors }}
-                    </div>
-                    <div class="col-12">
-                        <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">{{ form.notes.label }}</label>
-                        {{ form.notes }}
-                        {{ form.notes.errors }}
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-person"></i> Identité</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.nom.id_for_label }}">{{ form.nom.label }}</label>
+                            {{ form.nom }}
+                            {{ form.nom.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ form.prenom.id_for_label }}">{{ form.prenom.label }}</label>
+                            {{ form.prenom }}
+                            {{ form.prenom.errors }}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="{{ form.genre.id_for_label }}">{{ form.genre.label }}</label>
+                            {{ form.genre }}
+                            {{ form.genre.errors }}
+                        </div>
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end gap-2 mt-4">
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-telephone"></i> Contact</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ form.telephone.id_for_label }}">{{ form.telephone.label }}</label>
+                            {{ form.telephone }}
+                            {{ form.telephone.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ form.whatsapp.id_for_label }}">{{ form.whatsapp.label }}</label>
+                            {{ form.whatsapp }}
+                            {{ form.whatsapp.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                            {{ form.email }}
+                            {{ form.email.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ form.ville.id_for_label }}">{{ form.ville.label }}</label>
+                            {{ form.ville }}
+                            {{ form.ville.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.adresse.id_for_label }}">{{ form.adresse.label }}</label>
+                            {{ form.adresse }}
+                            {{ form.adresse.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-sticky"></i> Notes</h4>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                            {{ form.notes }}
+                            {{ form.notes.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
                     <a href="{% url 'clients:list' %}" class="btn btn-outline-secondary">Annuler</a>
                     <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
                 </div>
