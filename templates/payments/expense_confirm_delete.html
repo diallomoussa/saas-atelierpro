@@ -1,16 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Supprimer une dépense — AtelierPro{% endblock %}
-{% block page_title %}Supprimer la dépense{% endblock %}
+{% block title %}Archiver une dépense — AtelierPro{% endblock %}
+{% block page_title %}Archiver la dépense{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center"><div class="col-12 col-lg-6">
-<div class="ap-card">
-    <h3 class="ap-card-title text-danger"><i class="bi bi-exclamation-triangle"></i> Confirmer l'archivage</h3>
-    <p>Archiver la dépense <strong>{{ object.description }}</strong> ({{ object.amount|floatformat:0 }} FCFA) ?</p>
-    <form method="post" class="d-flex justify-content-end gap-2">
-        {% csrf_token %}
-        <a href="{% url 'payments:expense_list' %}" class="btn btn-outline-secondary">Annuler</a>
-        <button type="submit" class="btn btn-danger">Archiver</button>
-    </form>
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-6">
+        <div class="ap-danger-card">
+            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
+            <p class="ap-text-muted small mb-4">
+                Vous êtes sur le point d'archiver la dépense <strong class="text-dark">{{ object.description }}</strong> de <strong>{{ object.amount|floatformat:0 }} FCFA</strong>.
+            </p>
+            <form method="post" class="d-flex justify-content-end gap-2">
+                {% csrf_token %}
+                <a href="{% url 'payments:expense_list' %}" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i> Archiver la dépense
+                </button>
+            </form>
+        </div>
+    </div>
 </div>
-</div></div>
 {% endblock %}

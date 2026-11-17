@@ -73,6 +73,7 @@
                         {% elif o.status == 'cancelled' %}<span class="ap-badge ap-badge-danger">{{ o.get_status_display }}</span>
                         {% elif o.status == 'in_production' %}<span class="ap-badge ap-badge-warning">{{ o.get_status_display }}</span>
                         {% elif o.status == 'completed' %}<span class="ap-badge ap-badge-info">{{ o.get_status_display }}</span>
+                        {% elif o.status == 'confirmed' %}<span class="ap-badge ap-badge-info">{{ o.get_status_display }}</span>
                         {% else %}<span class="ap-badge ap-badge-neutral">{{ o.get_status_display }}</span>{% endif %}
                     </td>
                     <td>

@@ -4,18 +4,19 @@ from __future__ import annotations
 
 from django import forms
 
+from apps.core.forms import BootstrapFormMixin
 from apps.payments.models import Expense, Payment
 
 
-class PaymentForm(forms.ModelForm):
+class PaymentForm(BootstrapFormMixin, forms.ModelForm):
     """Enregistrement d'un paiement sur une commande."""
 
     class Meta:
         model = Payment
         fields = ("amount", "method", "reference")
         widgets = {
-            "amount": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
-            "reference": forms.TextInput(attrs={"placeholder": "Ex. numéro transaction"}),
+            "amount": forms.NumberInput(attrs={"step": "0.01", "placeholder": "Ex. 5000"}),
+            "reference": forms.TextInput(attrs={"placeholder": "Ex. N° de transaction Mobile Money"}),
         }
 
     def __init__(self, *args, order=None, **kwargs):
@@ -23,7 +24,7 @@ class PaymentForm(forms.ModelForm):
         self.order = order
         if order is not None:
             self.fields["amount"].help_text = (
-                f"Solde restant : {order.balance_due} FCFA"
+                f"Solde restant : {order.balance_due:,.0f} FCFA".replace(",", " ")
             )
 
     def clean_amount(self):
@@ -33,16 +34,18 @@ class PaymentForm(forms.ModelForm):
                 raise forms.ValidationError("Le montant doit être strictement positif.")
             if amount + self.order.advance_amount > self.order.total_amount:
                 raise forms.ValidationError(
-                    f"Le paiement dépasse le solde ({self.order.balance_due} FCFA)."
+                    f"Le paiement dépasse le solde ({self.order.balance_due:,.0f} FCFA).".replace(",", " ")
                 )
         return amount
 
 
-class ExpenseForm(forms.ModelForm):
+class ExpenseForm(BootstrapFormMixin, forms.ModelForm):
+    """Création/édition d'une dépense."""
+
     class Meta:
         model = Expense
         fields = ("category", "amount", "description", "receipt_file")
         widgets = {
-            "amount": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
-            "description": forms.TextInput(attrs={"placeholder": "Ex. Achat 5 mètres de bazin"}),
+            "amount": forms.NumberInput(attrs={"step": "0.01", "placeholder": "Ex. 3000"}),
+            "description": forms.TextInput(attrs={"placeholder": "Ex. Achat de 5 mètres de bazin"}),
         }

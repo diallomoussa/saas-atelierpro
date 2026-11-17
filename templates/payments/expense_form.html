@@ -1,20 +1,71 @@
 {% extends "base.html" %}
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center"><div class="col-12 col-lg-6">
-<div class="ap-card">
-    <form method="post" enctype="multipart/form-data" novalidate>
-        {% csrf_token %}
-        <div class="mb-3"><label class="form-label fw-semibold">{{ form.category.label }}</label>{{ form.category }}</div>
-        <div class="mb-3"><label class="form-label fw-semibold">{{ form.amount.label }} *</label>{{ form.amount }}{{ form.amount.errors }}</div>
-        <div class="mb-3"><label class="form-label fw-semibold">{{ form.description.label }} *</label>{{ form.description }}{{ form.description.errors }}</div>
-        <div class="mb-3"><label class="form-label fw-semibold">{{ form.receipt_file.label }}</label>{{ form.receipt_file }}</div>
-        <div class="d-flex justify-content-end gap-2">
-            <a href="{% url 'payments:expense_list' %}" class="btn btn-outline-secondary">Annuler</a>
-            <button type="submit" class="btn btn-ap-primary">Enregistrer</button>
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <a href="{% url 'payments:expense_list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <nav class="ap-breadcrumb">
+                <a href="{% url 'payments:expense_list' %}">Dépenses</a>
+                <span class="ap-breadcrumb-sep">›</span>
+                <span>Nouvelle</span>
+            </nav>
+            <h2 class="ap-page-title">{{ page_title }}</h2>
+            <p class="ap-page-subtitle">Enregistrez une sortie d'argent.</p>
         </div>
-    </form>
+    </div>
 </div>
-</div></div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="ap-card">
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
+                <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-receipt"></i> Détails de la dépense</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                            {{ form.category }}
+                            {{ form.category.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.amount.id_for_label }}">{{ form.amount.label }} (FCFA)</label>
+                            {{ form.amount }}
+                            {{ form.amount.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label required" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                            {{ form.description }}
+                            {{ form.description.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.receipt_file.id_for_label }}">{{ form.receipt_file.label }}</label>
+                            {{ form.receipt_file }}
+                            {{ form.receipt_file.errors }}
+                            <div class="form-text">Optionnel. Photo ou scan du justificatif.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
+                    <a href="{% url 'payments:expense_list' %}" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-ap-primary">Enregistrer la dépense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}
