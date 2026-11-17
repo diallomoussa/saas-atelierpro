@@ -27,6 +27,9 @@ class StockItemForm(BootstrapFormMixin, forms.ModelForm):
             "supplier",
             "notes",
         )
+        labels = {
+            "purchase_price": "Prix d'achat unitaire (FCFA)",  # <-- Ajout de (FCFA)
+        }
         widgets = {
             "threshold_alert": forms.NumberInput(attrs={"step": "0.01", "min": 0}),
             "purchase_price": forms.NumberInput(attrs={"step": "0.01", "min": 0}),
@@ -35,7 +38,6 @@ class StockItemForm(BootstrapFormMixin, forms.ModelForm):
         help_texts = {
             "purchase_price": "Optionnel — prix d'achat par unité.",
         }
-
 
 class StockMovementForm(BootstrapFormMixin, forms.Form):
     """Formulaire d'entrée/sortie/ajustement."""
