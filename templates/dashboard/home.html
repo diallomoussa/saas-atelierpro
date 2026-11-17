@@ -63,7 +63,7 @@
 
 {# ============ KPI GRID ============ #}
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
         <div class="ap-stat">
             <div class="ap-stat-icon ap-stat-icon-indigo"><i class="bi bi-receipt"></i></div>
             <div class="ap-stat-body">
@@ -73,7 +73,7 @@
             </div>
         </div>
     </div>
-    <div class="col-6 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
         <div class="ap-stat">
             <div class="ap-stat-icon ap-stat-icon-cyan"><i class="bi bi-people"></i></div>
             <div class="ap-stat-body">
@@ -83,37 +83,37 @@
             </div>
         </div>
     </div>
-    <div class="col-6 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
         <div class="ap-stat">
             <div class="ap-stat-icon ap-stat-icon-emerald"><i class="bi bi-cash-coin"></i></div>
             <div class="ap-stat-body">
                 <div class="stat-label">CA du mois</div>
-                <div class="stat-value">{{ kpis.revenue_month|floatformat:0 }} <small>FCFA</small></div>
-                <div class="stat-hint">ce mois-ci</div>
+                <div class="stat-value">{{ kpis.revenue_month|floatformat:0 }}</div>
+                <div class="stat-hint">FCFA · ce mois-ci</div>
             </div>
         </div>
     </div>
-    <div class="col-6 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
         <div class="ap-stat">
             <div class="ap-stat-icon ap-stat-icon-amber"><i class="bi bi-arrow-up-circle"></i></div>
             <div class="ap-stat-body">
                 <div class="stat-label">Dépenses</div>
-                <div class="stat-value">{{ kpis.expenses_month|floatformat:0 }} <small>FCFA</small></div>
-                <div class="stat-hint">ce mois-ci</div>
+                <div class="stat-value">{{ kpis.expenses_month|floatformat:0 }}</div>
+                <div class="stat-hint">FCFA · ce mois-ci</div>
             </div>
         </div>
     </div>
-    <div class="col-6 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
         <div class="ap-stat">
             <div class="ap-stat-icon ap-stat-icon-brass"><i class="bi bi-wallet2"></i></div>
             <div class="ap-stat-body">
                 <div class="stat-label">Bénéfice</div>
-                <div class="stat-value {% if kpis.profit_month < 0 %}text-danger{% endif %}">{{ kpis.profit_month|floatformat:0 }} <small>FCFA</small></div>
-                <div class="stat-hint">ce mois-ci</div>
+                <div class="stat-value {% if kpis.profit_month < 0 %}text-danger{% endif %}">{{ kpis.profit_month|floatformat:0 }}</div>
+                <div class="stat-hint">FCFA · ce mois-ci</div>
             </div>
         </div>
     </div>
-    <div class="col-6 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
         <div class="ap-stat">
             <div class="ap-stat-icon ap-stat-icon-red"><i class="bi bi-exclamation-triangle"></i></div>
             <div class="ap-stat-body">

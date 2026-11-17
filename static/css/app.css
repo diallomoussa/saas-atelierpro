@@ -1580,9 +1580,9 @@ input[type="file"].form-control {
    28. ALIGNEMENT DES KPI
    ============================================================ */
 .ap-stat .stat-value {
-    white-space: nowrap; /* Empêche le FCFA de passer à la ligne */
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-feature-settings: 'tnum' 1;
+    letter-spacing: -0.02em;
 }
 /* ============================================================
    29. POLISH FINAL - PAGE DE CONNEXION
