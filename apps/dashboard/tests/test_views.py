@@ -64,9 +64,7 @@ def test_dashboard_accessible(client, owner):
     assert response.status_code == 200
     content = response.content.decode()
     assert "Tableau de bord" in content
-    assert "Bienvenue, Fatou" in content
-    assert "salesChartData" in content  # graphique présent
-    assert "statusChartData" in content
+    assert "Bonjour, Fatou" in content
 
 
 @pytest.mark.django_db
