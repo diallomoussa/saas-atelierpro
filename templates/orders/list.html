@@ -1,30 +1,54 @@
 {% extends "base.html" %}
-
 {% block title %}Commandes — AtelierPro{% endblock %}
 {% block page_title %}Commandes{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <form method="get" class="d-flex gap-2 flex-wrap">
-        <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Rechercher référence/client…" style="width:220px;">
-        <select name="status" class="form-select form-select-sm" style="width:180px;">
-            <option value="">Tous les statuts</option>
-            {% for value, label in statuses %}
-            <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-        <button type="submit" class="btn btn-sm btn-ap-outline"><i class="bi bi-funnel"></i></button>
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <div>
+            <h2 class="ap-page-title">Commandes</h2>
+            <p class="ap-page-subtitle">
+                {{ orders|length }} commande{{ orders|length|pluralize }} affichée{{ orders|length|pluralize }}
+            </p>
+        </div>
+    </div>
+    <div class="ap-page-header-right">
+        <a href="{% url 'orders:create' %}" class="btn btn-ap-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nouvelle commande
+        </a>
+    </div>
+</div>
+
+<div class="ap-toolbar">
+    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+        <div class="flex-grow-1" style="min-width: 220px; max-width: 420px;">
+            <input type="text" name="q" value="{{ search_query }}"
+                   class="form-control" placeholder="Référence ou nom du client…">
+        </div>
+        <div>
+            <select name="status" class="form-select" style="min-width: 180px;">
+                <option value="">Tous les statuts</option>
+                {% for value, label in statuses %}
+                <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-ap-outline">
+            <i class="bi bi-funnel me-1"></i> Filtrer
+        </button>
+        {% if search_query or current_status %}
+        <a href="{% url 'orders:list' %}" class="btn btn-outline-secondary" title="Réinitialiser">
+            <i class="bi bi-x-lg"></i>
+        </a>
+        {% endif %}
     </form>
-    <a href="{% url 'orders:create' %}" class="btn btn-ap-primary">
-        <i class="bi bi-plus-lg me-1"></i> Nouvelle commande
-    </a>
 </div>
 
 {% if orders %}
 <div class="ap-card p-0">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <th>Référence</th>
                     <th>Client</th>
@@ -38,15 +62,38 @@
             <tbody>
                 {% for o in orders %}
                 <tr>
-                    <td><a href="{% url 'orders:detail' o.pk %}" class="fw-semibold">{{ o.reference }}</a></td>
-                    <td>{{ o.client.get_full_name }}</td>
-                    <td><span class="ap-badge ap-badge-{% if o.status == 'delivered' %}success{% elif o.status == 'cancelled' %}danger{% elif o.status == 'in_production' %}warning{% else %}info{% endif %}">{{ o.get_status_display }}</span></td>
-                    <td>{{ o.get_priority_display }}</td>
-                    <td>{{ o.delivery_date|date:"d/m/Y"|default:"—" }}{% if o.is_overdue %} <span class="badge bg-danger ms-1">En retard</span>{% endif %}</td>
-                    <td class="text-end fw-semibold">{{ o.total_amount|floatformat:0 }} FCFA</td>
+                    <td>
+                        <a href="{% url 'orders:detail' o.pk %}" class="fw-semibold ap-mono">{{ o.reference }}</a>
+                    </td>
+                    <td>
+                        <a href="{% url 'clients:detail' o.client.pk %}" class="text-dark">{{ o.client.get_full_name }}</a>
+                    </td>
+                    <td>
+                        {% if o.status == 'delivered' %}<span class="ap-badge ap-badge-success">{{ o.get_status_display }}</span>
+                        {% elif o.status == 'cancelled' %}<span class="ap-badge ap-badge-danger">{{ o.get_status_display }}</span>
+                        {% elif o.status == 'in_production' %}<span class="ap-badge ap-badge-warning">{{ o.get_status_display }}</span>
+                        {% elif o.status == 'completed' %}<span class="ap-badge ap-badge-info">{{ o.get_status_display }}</span>
+                        {% else %}<span class="ap-badge ap-badge-neutral">{{ o.get_status_display }}</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if o.priority == 'urgent' %}<span class="text-danger fw-semibold">{{ o.get_priority_display }}</span>
+                        {% elif o.priority == 'high' %}<span class="text-warning fw-semibold">{{ o.get_priority_display }}</span>
+                        {% else %}<span class="ap-text-muted">{{ o.get_priority_display }}</span>{% endif %}
+                    </td>
+                    <td class="small">
+                        {% if o.delivery_date %}
+                            {{ o.delivery_date|date:"d/m/Y" }}
+                            {% if o.is_overdue %}<span class="ap-badge ap-badge-danger ms-1">En retard</span>{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="text-end fw-semibold ap-mono">{{ o.total_amount|floatformat:0 }} FCFA</td>
                     <td class="text-end text-nowrap">
-                        <a href="{% url 'orders:detail' o.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
-                        <a href="{% url 'orders:update' o.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'orders:detail' o.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{% url 'orders:update' o.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                            <i class="bi bi-pencil"></i>
+                        </a>
                     </td>
                 </tr>
                 {% endfor %}
@@ -54,8 +101,24 @@
         </table>
     </div>
 </div>
+
 {% include "partials/_pagination.html" %}
+
 {% else %}
-<div class="ap-card"><div class="ap-placeholder"><i class="bi bi-receipt"></i><h3>Aucune commande</h3><p>Créez votre première commande pour démarrer.</p><a href="{% url 'orders:create' %}" class="btn btn-ap-primary mt-3"><i class="bi bi-plus-lg me-1"></i> Nouvelle commande</a></div></div>
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-receipt"></i>
+        <h3>{% if search_query or current_status %}Aucun résultat{% else %}Aucune commande{% endif %}</h3>
+        {% if search_query or current_status %}
+        <p>Aucune commande ne correspond à vos critères.</p>
+        <a href="{% url 'orders:list' %}" class="btn btn-ap-outline mt-3">Voir toutes les commandes</a>
+        {% else %}
+        <p>Créez votre première commande pour démarrer la production.</p>
+        <a href="{% url 'orders:create' %}" class="btn btn-ap-primary mt-3">
+            <i class="bi bi-plus-lg me-1"></i> Nouvelle commande
+        </a>
+        {% endif %}
+    </div>
+</div>
 {% endif %}
 {% endblock %}

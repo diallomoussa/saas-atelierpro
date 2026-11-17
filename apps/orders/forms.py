@@ -6,11 +6,12 @@ from django import forms
 from django.forms import inlineformset_factory
 
 from apps.clients.models import Client
+from apps.core.forms import BootstrapFormMixin
 from apps.measurements.models import Measurement
 from apps.orders.models import Order, OrderItem
 
 
-class OrderForm(forms.ModelForm):
+class OrderForm(BootstrapFormMixin, forms.ModelForm):
     """Création/édition d'une commande (en-tête)."""
 
     class Meta:
@@ -26,7 +27,7 @@ class OrderForm(forms.ModelForm):
         widgets = {
             "order_date": forms.DateInput(attrs={"type": "date"}),
             "delivery_date": forms.DateInput(attrs={"type": "date"}),
-            "notes": forms.Textarea(attrs={"rows": 2}),
+            "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -34,7 +35,7 @@ class OrderForm(forms.ModelForm):
         self.fields["client"].queryset = Client.objects.all()
 
 
-class OrderItemForm(forms.ModelForm):
+class OrderItemForm(BootstrapFormMixin, forms.ModelForm):
     """Ligne de commande."""
 
     class Meta:
@@ -48,10 +49,10 @@ class OrderItemForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Le queryset sera filtré côté client via JS après sélection du client,
-        # mais on limite ici aux mesures du tenant courant (isolation).
         self.fields["measurement"].required = False
         self.fields["measurement"].queryset = Measurement.objects.select_related("garment_type")
+        # Vide par défaut : le JS peuple dynamiquement selon le client sélectionné.
+        self.fields["measurement"].choices = [("", "— Aucune —")]
 
 
 OrderItemFormSet = inlineformset_factory(

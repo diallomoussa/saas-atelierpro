@@ -1,17 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Supprimer une commande — AtelierPro{% endblock %}
-{% block page_title %}Supprimer la commande{% endblock %}
+{% block title %}Archiver une commande — AtelierPro{% endblock %}
+{% block page_title %}Archiver la commande{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center"><div class="col-12 col-lg-6">
-<div class="ap-card">
-    <h3 class="ap-card-title text-danger"><i class="bi bi-exclamation-triangle"></i> Confirmer l'archivage</h3>
-    <p>Vous êtes sur le point d'archiver la commande <strong>{{ object.reference }}</strong>.</p>
-    <p class="ap-text-muted small">L'archivage est <strong>logique</strong> : la commande disparaît des listes mais son historique (paiements, production) reste conservé.</p>
-    <form method="post" class="d-flex justify-content-end gap-2 mt-4">
-        {% csrf_token %}
-        <a href="{% url 'orders:list' %}" class="btn btn-outline-secondary">Annuler</a>
-        <button type="submit" class="btn btn-danger">Archiver la commande</button>
-    </form>
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-6">
+        <div class="ap-danger-card">
+            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
+            <p class="ap-text-muted small mb-4">
+                Vous êtes sur le point d'archiver la commande <strong class="text-dark ap-mono">{{ object.reference }}</strong>.
+            </p>
+            <div class="ap-alert ap-alert-info mb-4" style="font-size: 13px;">
+                <div class="ap-alert-icon"><i class="bi bi-info-circle-fill"></i></div>
+                <div class="ap-alert-text">
+                    L'archivage est <strong>logique</strong> : la commande disparaît des listes, mais son historique (paiements, production) reste conservé.
+                </div>
+            </div>
+            <form method="post" class="d-flex justify-content-end gap-2">
+                {% csrf_token %}
+                <a href="{% url 'orders:list' %}" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i> Archiver la commande
+                </button>
+            </form>
+        </div>
+    </div>
 </div>
-</div></div>
 {% endblock %}

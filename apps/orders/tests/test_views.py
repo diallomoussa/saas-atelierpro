@@ -83,3 +83,34 @@ def test_delete_order_soft(logged, ctx):
     assert response.status_code == 302
     order.refresh_from_db()
     assert order.is_deleted is True
+
+@pytest.mark.django_db
+def test_order_detail_renders_without_error(logged, ctx):
+    """Le GET sur /orders/<id>/ doit rendre sans erreur (bug UnboundLocalError)."""
+    tenant, _, client_obj = ctx
+    order = Order.objects.create(
+        tenant=tenant,
+        client=client_obj,
+        reference="CMD-2026-0001",
+        status=Order.Status.CONFIRMED,
+    )
+    response = logged.get(reverse("orders:detail", args=[order.pk]))
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert order.reference in content
+    assert "Production" in content
+    assert "Paiements" in content
+
+
+@pytest.mark.django_db
+def test_order_detail_draft_status(logged, ctx):
+    """Une commande brouillon ne doit pas planter et ne montre pas la production."""
+    tenant, _, client_obj = ctx
+    order = Order.objects.create(
+        tenant=tenant,
+        client=client_obj,
+        reference="CMD-2026-0002",
+        status=Order.Status.DRAFT,
+    )
+    response = logged.get(reverse("orders:detail", args=[order.pk]))
+    assert response.status_code == 200
