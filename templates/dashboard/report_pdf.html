@@ -1,73 +1,218 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<title>Rapport</title>
-<style>
-@page { size: A4; margin: 15mm; }
-body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; color: #1f2937; }
-.header { border-bottom: 2px solid #1f3a5f; padding-bottom: 8pt; margin-bottom: 15pt; }
-.header h1 { margin: 0; color: #1f3a5f; font-size: 16pt; }
-.header .meta { color: #6b7280; font-size: 9pt; }
-h2 { font-size: 12pt; color: #1f3a5f; margin: 15pt 0 8pt; }
-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 10pt; }
-th, td { border: 1px solid #d1d5db; padding: 5pt 8pt; text-align: left; }
-th { background: #e8eef7; color: #1f3a5f; }
-.kpi-row td { font-weight: bold; }
-.footer { text-align: center; font-size: 8pt; color: #6b7280; margin-top: 25pt; border-top: 1px solid #d1d5db; padding-top: 6pt; }
-</style>
+    <meta charset="UTF-8">
+    <title>Rapport — {{ tenant.name }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm;
+            @bottom-center {
+                content: "AtelierPro — Rapport généré le {{ "now"|date:"d/m/Y à H:i" }}";
+                font-family: "DejaVu Sans", Arial, sans-serif;
+                font-size: 8pt;
+                color: #9ca3af;
+            }
+        }
+        body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.5; }
+
+        /* EN-TÊTE */
+        .header-table { width: 100%; border-bottom: 2px solid #1f3a5f; margin-bottom: 20pt; padding-bottom: 10pt; }
+        .header-table td { vertical-align: middle; }
+        
+        .header-logo-cell { width: 90pt; }
+        .logo { max-width: 80pt; max-height: 80pt; width: auto; height: auto; display: block; }
+        .logo-fallback {
+            width: 50pt; height: 50pt; background: #1f3a5f; color: white; font-weight: bold;
+            font-size: 18pt; text-align: center; line-height: 50pt; border-radius: 8pt;
+        }
+
+        .header-info-cell h1 { margin: 0; font-size: 16pt; color: #1f3a5f; font-weight: bold; }
+        .header-info-cell p { margin: 2pt 0 0 0; font-size: 9pt; color: #6b7280; }
+        
+        .header-meta-cell { text-align: right; font-size: 9pt; color: #6b7280; }
+        .header-meta-cell strong { color: #1f3a5f; font-size: 10pt; }
+
+        /* TITRE */
+        .doc-title { text-align: center; margin-bottom: 20pt; }
+        .doc-title h2 { font-size: 14pt; color: #1f2937; margin: 0; text-transform: uppercase; letter-spacing: 1pt; }
+
+        /* KPI (Synthèse) */
+        .kpi-grid { width: 100%; border-collapse: collapse; margin-bottom: 20pt; }
+        .kpi-grid td {
+            width: 33.33%;
+            background: #f9fafb;
+            padding: 12pt 15pt;
+            vertical-align: top;
+            border: 1px solid #e5e7eb;
+        }
+        .kpi-label { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.5pt; color: #6b7280; display: block; margin-bottom: 4pt; font-weight: bold; }
+        .kpi-value { font-size: 15pt; font-weight: bold; color: #1f2937; }
+        .kpi-value.mono { font-family: "DejaVu Sans Mono", monospace; font-feature-settings: 'tnum' 1; }
+        .kpi-value.success { color: #059669; }
+        .kpi-value.danger { color: #dc2626; }
+        .kpi-hint { font-size: 8pt; color: #9ca3af; margin-top: 2pt; }
+
+        /* SECTIONS */
+        h2.section-title {
+            font-size: 12pt; color: #1f3a5f; margin: 20pt 0 8pt;
+            padding-bottom: 4pt; border-bottom: 1px solid #e5e7eb;
+        }
+
+        /* TABLEAUX */
+        table.data { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 15pt; }
+        table.data th, table.data td { padding: 9pt 12pt; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        table.data th { background: #f3f4f6; color: #374151; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; border-top: 1px solid #e5e7eb; }
+        table.data td.num { text-align: right; font-family: "DejaVu Sans Mono", monospace; }
+        table.data td.num-strong { text-align: right; font-family: "DejaVu Sans Mono", monospace; font-weight: bold; color: #1f3a5f; }
+
+        /* MESSAGE VIDE */
+        .empty { color: #9ca3af; font-style: italic; font-size: 9.5pt; margin-bottom: 15pt; }
+
+        /* FOOTER */
+        .footer-note {
+            text-align: center; font-size: 8pt; color: #9ca3af;
+            margin-top: 30pt; padding-top: 10pt; border-top: 1px solid #e5e7eb;
+        }
+    </style>
 </head>
 <body>
-<div class="header">
-    <h1>{{ tenant.name }} — Rapport d'activité</h1>
-    <div class="meta">Période du {{ data.start_date|date:"d/m/Y" }} au {{ data.end_date|date:"d/m/Y" }} · Généré le {% now "d/m/Y H:i" %}</div>
-</div>
 
-<h2>Synthèse</h2>
-<table>
-    <tr class="kpi-row"><td>Chiffre d'affaires</td><td>{{ data.revenue|floatformat:0 }} FCFA</td></tr>
-    <tr class="kpi-row"><td>Dépenses</td><td>{{ data.expenses|floatformat:0 }} FCFA</td></tr>
-    <tr class="kpi-row"><td>Bénéfice</td><td>{{ data.profit|floatformat:0 }} FCFA</td></tr>
-    <tr><td>Nombre de commandes</td><td>{{ data.orders_count }}</td></tr>
-    <tr><td>Montant total des commandes</td><td>{{ data.orders_total_amount|floatformat:0 }} FCFA</td></tr>
-</table>
+    <!-- EN-TÊTE AVEC LOGO -->
+    <table class="header-table">
+        <tr>
+            <td class="header-logo-cell">
+                {% if tenant.tenant_settings.logo %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{{ tenant.tenant_settings.logo.url }}" class="logo" alt="Logo">
+                {% else %}
+                    <div class="logo-fallback">AP</div>
+                {% endif %}
+            </td>
+            <td class="header-info-cell">
+                <h1>{{ tenant.name }}</h1>
+                {% if tenant.tenant_settings.phone %}<p>Tél : {{ tenant.tenant_settings.phone }}</p>{% endif %}
+                {% if tenant.tenant_settings.address %}<p>{{ tenant.tenant_settings.address|linebreaksbr }}</p>{% endif %}
+            </td>
+            <td class="header-meta-cell">
+                <strong>Rapport d'activité</strong><br>
+                Du {{ data.start_date|date:"d/m/Y" }}<br>
+                au {{ data.end_date|date:"d/m/Y" }}
+            </td>
+        </tr>
+    </table>
 
-<h2>Commandes par statut</h2>
-{% if data.orders_by_status %}
-<table>
-    <thead><tr><th>Statut</th><th>Nombre</th></tr></thead>
-    <tbody>
-        {% for row in data.orders_by_status %}
-        <tr><td>{{ row.label }}</td><td>{{ row.total }}</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% else %}<p>Aucune commande sur la période.</p>{% endif %}
+    <!-- TITRE -->
+    <div class="doc-title">
+        <h2>Rapport d'activité</h2>
+    </div>
 
-<h2>Dépenses par catégorie</h2>
-{% if data.expenses_by_category %}
-<table>
-    <thead><tr><th>Catégorie</th><th>Montant</th></tr></thead>
-    <tbody>
-        {% for row in data.expenses_by_category %}
-        <tr><td>{{ row.label }}</td><td>{{ row.total|floatformat:0 }} FCFA</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% else %}<p>Aucune dépense sur la période.</p>{% endif %}
+    <!-- SYNTHÈSE EN 5 KPI -->
+    <h2 class="section-title">Synthèse</h2>
+    <table class="kpi-grid">
+        <tr>
+            <td>
+                <span class="kpi-label">Chiffre d'affaires</span>
+                <div class="kpi-value mono success">{{ data.revenue|floatformat:0 }} F</div>
+            </td>
+            <td>
+                <span class="kpi-label">Dépenses</span>
+                <div class="kpi-value mono danger">{{ data.expenses|floatformat:0 }} F</div>
+            </td>
+            <td>
+                <span class="kpi-label">Bénéfice net</span>
+                <div class="kpi-value mono {% if data.profit >= 0 %}success{% else %}danger{% endif %}">{{ data.profit|floatformat:0 }} F</div>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <span class="kpi-label">Commandes</span>
+                <div class="kpi-value">{{ data.orders_count }}</div>
+                <div class="kpi-hint">Montant total : {{ data.orders_total_amount|floatformat:0 }} FCFA</div>
+            </td>
+            <td>
+                <span class="kpi-label">Panier moyen</span>
+                <div class="kpi-value mono">
+                    {% if data.orders_count > 0 %}
+                        {{ data.orders_total_amount|floatformat:0|add:"0" }}
+                    {% else %}0{% endif %} F
+                </div>
+                <div class="kpi-hint">Montant moyen par commande</div>
+            </td>
+        </tr>
+    </table>
 
-<h2>Top employés (tâches terminées)</h2>
-{% if data.top_employees %}
-<table>
-    <thead><tr><th>Employé</th><th>Tâches</th></tr></thead>
-    <tbody>
-        {% for row in data.top_employees %}
-        <tr><td>{{ row.name }}</td><td>{{ row.tasks }}</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% else %}<p>Aucune tâche terminée.</p>{% endif %}
+    <!-- COMMANDES PAR STATUT -->
+    <h2 class="section-title">Commandes par statut</h2>
+    {% if data.orders_by_status %}
+    <table class="data">
+        <thead>
+            <tr>
+                <th>Statut</th>
+                <th class="num">Nombre</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data.orders_by_status %}
+            <tr>
+                <td>{{ row.label }}</td>
+                <td class="num-strong">{{ row.total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Aucune commande sur la période.</p>
+    {% endif %}
 
-<div class="footer">AtelierPro — Rapport généré automatiquement.</div>
+    <!-- DÉPENSES PAR CATÉGORIE -->
+    <h2 class="section-title">Dépenses par catégorie</h2>
+    {% if data.expenses_by_category %}
+    <table class="data">
+        <thead>
+            <tr>
+                <th>Catégorie</th>
+                <th class="num">Montant</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data.expenses_by_category %}
+            <tr>
+                <td>{{ row.label }}</td>
+                <td class="num-strong">{{ row.total|floatformat:0 }} FCFA</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Aucune dépense sur la période.</p>
+    {% endif %}
+
+    <!-- TOP EMPLOYÉS -->
+    <h2 class="section-title">Top employés (tâches terminées)</h2>
+    {% if data.top_employees %}
+    <table class="data">
+        <thead>
+            <tr>
+                <th>Employé</th>
+                <th class="num">Tâches terminées</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data.top_employees %}
+            <tr>
+                <td>{{ row.name }}</td>
+                <td class="num-strong">{{ row.tasks }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Aucune tâche terminée sur la période.</p>
+    {% endif %}
+
+    <div class="footer-note">
+        AtelierPro — Rapport généré automatiquement le {% now "d/m/Y à H:i" %}
+    </div>
+
 </body>
 </html>
