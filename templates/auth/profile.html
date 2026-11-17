@@ -1,30 +1,70 @@
-{% extends "base_auth.html" %}
-
+{% extends "base.html" %}
 {% block title %}Mon profil — AtelierPro{% endblock %}
-{% block auth_title %}Mon profil{% endblock %}
-{% block auth_subtitle %}Informations de votre compte.{% endblock %}
+{% block page_title %}Mon profil{% endblock %}
 
-{% block auth_content %}
-<div class="ap-card">
-    <dl class="row mb-0 small">
-        <dt class="col-4 ap-text-muted">Nom complet</dt>
-        <dd class="col-8 fw-semibold">{{ user.full_name }}</dd>
-        <dt class="col-4 ap-text-muted">Email</dt>
-        <dd class="col-8">{{ user.email }}</dd>
-        <dt class="col-4 ap-text-muted">Rôle</dt>
-        <dd class="col-8"><span class="ap-badge ap-badge-info">{{ user.get_role_display }}</span></dd>
-        <dt class="col-4 ap-text-muted">Atelier</dt>
-        <dd class="col-8">
-            {% if user.tenant %}{{ user.tenant.name }}{% else %}<em>Administrateur SaaS</em>{% endif %}
-        </dd>
-        <dt class="col-4 ap-text-muted">Inscrit le</dt>
-        <dd class="col-8">{{ user.date_joined|date:"d/m/Y" }}</dd>
-    </dl>
+{% block content %}
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <div>
+            <h2 class="ap-page-title">Mon profil</h2>
+            <p class="ap-page-subtitle">Gérez vos informations personnelles.</p>
+        </div>
+    </div>
 </div>
-{% endblock %}
 
-{% block auth_footer %}
-<div class="auth-back">
-    <a href="{% url 'dashboard:home' %}">← Retour au tableau de bord</a>
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <div class="ap-card">
+            <!-- En-tête du profil -->
+            <div class="d-flex align-items-center gap-4 mb-4 pb-4" style="border-bottom: 1px solid var(--ap-border);">
+                <div class="ap-avatar" style="width: 80px; height: 80px; font-size: 28px;">
+                    {% if user.employee_profile.photo %}
+                        <img src="{{ user.employee_profile.photo.url }}" alt="{{ user.get_full_name }}">
+                    {% else %}
+                        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    {% endif %}
+                </div>
+                <div>
+                    <h3 class="h4 mb-1 fw-bold">{{ user.get_full_name|default:user.email }}</h3>
+                    <p class="ap-text-muted mb-0">{{ user.email }}</p>
+                </div>
+            </div>
+
+            <!-- Détails -->
+            <dl class="row small mb-0">
+                <dt class="col-12 col-md-4 ap-text-muted mb-1">Rôle</dt>
+                <dd class="col-12 col-md-8 mb-3">
+                    <span class="ap-badge ap-badge-info">{{ user.get_role_display }}</span>
+                </dd>
+
+                <dt class="col-12 col-md-4 ap-text-muted mb-1">Atelier</dt>
+                <dd class="col-12 col-md-8 mb-3">
+                    {% if user.tenant %}
+                        <strong>{{ user.tenant.name }}</strong>
+                    {% else %}
+                        <em>Administrateur SaaS</em>
+                    {% endif %}
+                </dd>
+
+                <dt class="col-12 col-md-4 ap-text-muted mb-1">Inscrit le</dt>
+                <dd class="col-12 col-md-8 mb-3">{{ user.date_joined|date:"d/m/Y" }}</dd>
+
+                <dt class="col-12 col-md-4 ap-text-muted mb-1">Téléphone</dt>
+                <dd class="col-12 col-md-8 mb-0">{{ user.phone|default:"—" }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-shield-lock"></i> Sécurité</h3>
+            <p class="ap-text-muted small mt-2">
+                Pour modifier votre mot de passe, utilisez la procédure de réinitialisation sécurisée.
+            </p>
+            <a href="{% url 'accounts:password_reset' %}" class="btn btn-ap-outline w-100 mt-2">
+                Modifier mon mot de passe
+            </a>
+        </div>
+    </div>
 </div>
 {% endblock %}

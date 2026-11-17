@@ -1,11 +1,16 @@
 {% load static %}
 <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
     <a href="{% url 'dashboard:home' %}" class="sidebar-brand">
-        <span class="brand-logo">
-            <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+        <span class="brand-logo" style="background: transparent; padding: 0;">
+            {% if current_tenant.tenant_settings.logo %}
+                <img src="{{ current_tenant.tenant_settings.logo.url }}" alt="{{ current_tenant.name }}" 
+                     style="width: 100%; height: 100%; object-fit: contain; border-radius: var(--ap-radius-lg); background: #fff; padding: 2px;">
+            {% else %}
+                <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+            {% endif %}
         </span>
         <span class="brand-text">
-            <span class="brand-name">AtelierPro</span>
+            <span class="brand-name">{{ current_tenant.name|default:"AtelierPro" }}</span>
             <span class="brand-sub">Console atelier</span>
         </span>
     </a>
