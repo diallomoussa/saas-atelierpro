@@ -3,27 +3,12 @@
 {% block page_title %}Clients{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Clients</h2>
-            <p class="ap-page-subtitle">
-                {{ total_count }} client{{ total_count|pluralize }} dans votre atelier
-            </p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'clients:create' %}" class="btn btn-ap-primary">
-            <i class="bi bi-person-plus me-1"></i> Nouveau client
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Répertoire" hero_title="Vos clients" hero_meta=total_count|stringformat:"%s client(s) dans votre atelier" hero_action_url="/clients/nouveau/" hero_action_icon="person-plus" hero_action_label="Nouveau client" %}
 
 <div class="ap-toolbar">
     <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
         <div class="flex-grow-1" style="min-width: 220px; max-width: 420px;">
-            <input type="text" name="q" value="{{ filter_form.q.value|default:'' }}"
-                   class="form-control" placeholder="Rechercher par nom, prénom ou téléphone…">
+            <input type="text" name="q" value="{{ filter_form.q.value|default:'' }}" class="form-control" placeholder="Rechercher par nom, prénom ou téléphone…">
         </div>
         <div>{{ filter_form.ville }}</div>
         <button type="submit" class="btn btn-ap-outline">
@@ -76,9 +61,7 @@
     </div>
     {% endfor %}
 </div>
-
 {% include "partials/_pagination.html" %}
-
 {% else %}
 <div class="ap-card">
     <div class="ap-placeholder">

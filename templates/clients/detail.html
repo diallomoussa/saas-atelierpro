@@ -3,37 +3,7 @@
 {% block page_title %}{{ client.get_full_name }}{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'clients:list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div class="ap-avatar ap-avatar-lg">
-            {% if client.photo %}
-                <img src="{{ client.photo.url }}" alt="{{ client.get_full_name }}">
-            {% else %}
-                {{ client.nom|first|upper }}{{ client.prenom|first|upper }}
-            {% endif %}
-        </div>
-        <div>
-            <h2 class="ap-page-title">{{ client.get_full_name }}</h2>
-            <p class="ap-page-subtitle">
-                {% if client.telephone %}{{ client.telephone }}{% endif %}
-                {% if client.telephone and client.ville %} · {% endif %}
-                {% if client.ville %}{{ client.ville }}{% endif %}
-                {% if not client.telephone and not client.ville %}Client depuis le {{ client.created_at|date:"d/m/Y" }}{% endif %}
-            </p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'clients:update' client.pk %}" class="btn btn-ap-outline">
-            <i class="bi bi-pencil me-1"></i> Modifier
-        </a>
-        <a href="{% url 'clients:delete' client.pk %}" class="btn btn-outline-danger">
-            <i class="bi bi-trash me-1"></i> Archiver
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Fiche client" hero_title=client.get_full_name hero_meta=client.telephone hero_action_url=client.get_edit_url hero_action_icon="pencil" hero_action_label="Modifier" %}
 
 <div class="row g-3">
     <div class="col-12 col-lg-5">

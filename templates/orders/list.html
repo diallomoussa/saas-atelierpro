@@ -3,21 +3,7 @@
 {% block page_title %}Commandes{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Commandes</h2>
-            <p class="ap-page-subtitle">
-                {{ orders|length }} commande{{ orders|length|pluralize }} affichée{{ orders|length|pluralize }}
-            </p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'orders:create' %}" class="btn btn-ap-primary">
-            <i class="bi bi-plus-lg me-1"></i> Nouvelle commande
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Gestion" hero_title="Commandes" hero_meta="Suivi de votre production" hero_action_url="/orders/nouveau/" hero_action_icon="plus-lg" hero_action_label="Nouvelle commande" %}
 
 <div class="ap-toolbar">
     <form method="get" class="d-flex gap-2 flex-wrap align-items-center">

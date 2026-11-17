@@ -3,28 +3,12 @@
 {% block page_title %}Choisir un client{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'measurements:index' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div>
-            <nav class="ap-breadcrumb">
-                <a href="{% url 'measurements:index' %}">Mesures</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <span>Nouveau</span>
-            </nav>
-            <h2 class="ap-page-title">Nouvelle prise de mesures</h2>
-            <p class="ap-page-subtitle">Sélectionnez le client pour lequel vous souhaitez prendre des mesures.</p>
-        </div>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Mesures" hero_title="Sélectionner un client" hero_meta="Pour quelle personne prenez-vous des mesures ?" hero_action_url="/measurements/" hero_action_icon="arrow-left" hero_action_label="Retour aux mesures" %}
 
 <div class="ap-toolbar">
-    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
-        <div class="flex-grow-1" style="min-width: 220px; max-width: 420px;">
-            <input type="text" name="q" value="{{ q }}"
-                   class="form-control" placeholder="Rechercher un client par nom ou téléphone…">
+    <form method="get" class="d-flex gap-2">
+        <div class="flex-grow-1">
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un client…">
         </div>
         <button type="submit" class="btn btn-ap-outline">
             <i class="bi bi-search me-1"></i> Rechercher
@@ -37,43 +21,21 @@
     {% for c in clients %}
     <div class="ap-list-item">
         <div class="ap-avatar">
-            {% if c.photo %}
-                <img src="{{ c.photo.url }}" alt="{{ c.get_full_name }}">
-            {% else %}
-                {{ c.nom|first|upper }}{{ c.prenom|first|upper }}
-            {% endif %}
+            {% if c.photo %}<img src="{{ c.photo.url }}" alt="">{% else %}{{ c.nom|first|upper }}{{ c.prenom|first|upper }}{% endif %}
         </div>
         <div class="ap-list-item-body">
             <div class="ap-list-item-title">{{ c.get_full_name }}</div>
-            <div class="ap-list-item-meta">
-                {% if c.telephone %}<span><i class="bi bi-telephone-fill"></i>{{ c.telephone }}</span>{% endif %}
-                {% if c.telephone and c.ville %}<span class="ap-text-light">·</span>{% endif %}
-                {% if c.ville %}<span><i class="bi bi-geo-alt-fill"></i>{{ c.ville }}</span>{% endif %}
-            </div>
+            <div class="ap-list-item-meta">{{ c.telephone }}</div>
         </div>
         <div class="ap-list-item-actions">
             <a href="{% url 'measurements:create' c.pk %}" class="btn btn-sm btn-ap-primary">
-                <i class="bi bi-rulers me-1"></i> Prendre les mesures
+                Prendre les mesures
             </a>
         </div>
     </div>
     {% endfor %}
 </div>
-{% include "partials/_pagination.html" %}
 {% else %}
-<div class="ap-card">
-    <div class="ap-placeholder">
-        <i class="bi bi-people"></i>
-        <h3>Aucun client</h3>
-        <p>{% if q %}Aucun client ne correspond à votre recherche.{% else %}Créez d'abord un client pour lui prendre des mesures.{% endif %}</p>
-        {% if not q %}
-        <a href="{% url 'clients:create' %}" class="btn btn-ap-primary mt-3">
-            <i class="bi bi-person-plus me-1"></i> Créer un client
-        </a>
-        {% else %}
-        <a href="{% url 'measurements:select_client' %}" class="btn btn-ap-outline mt-3">Voir tous les clients</a>
-        {% endif %}
-    </div>
-</div>
+<div class="ap-card"><div class="ap-placeholder"><h3>Aucun client trouvé</h3></div></div>
 {% endif %}
 {% endblock %}
