@@ -7,114 +7,222 @@
         @page {
             size: A4;
             margin: 20mm;
+            @bottom-center {
+                content: "AtelierPro — Document généré le {{ "now"|date:"d/m/Y à H:i" }}";
+                font-family: "DejaVu Sans", Arial, sans-serif;
+                font-size: 8pt;
+                color: #9ca3af;
+            }
         }
         body {
             font-family: "DejaVu Sans", Arial, sans-serif;
             color: #1f2937;
-            font-size: 11pt;
+            font-size: 10pt;
             line-height: 1.5;
         }
+        
+        /* EN-TÊTE */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             border-bottom: 2px solid #1f3a5f;
-            padding-bottom: 10pt;
-            margin-bottom: 15pt;
+            padding-bottom: 15pt;
+            margin-bottom: 20pt;
         }
-        .header h1 {
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15pt;
+        }
+        .header-logo {
+            width: 50pt;
+            height: 50pt;
+            object-fit: contain;
+        }
+        .header-logo-placeholder {
+            width: 50pt;
+            height: 50pt;
+            background-color: #1f3a5f;
+            color: white;
+            font-weight: bold;
+            font-size: 18pt;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8pt;
+        }
+        .header-info h1 {
             margin: 0;
             font-size: 16pt;
             color: #1f3a5f;
+            font-weight: bold;
         }
-        .header .meta {
-            text-align: right;
+        .header-info p {
+            margin: 2pt 0 0 0;
             font-size: 9pt;
             color: #6b7280;
         }
-        .header .meta div {
+        .header-right {
+            text-align: right;
+            font-size: 9pt;
+            color: #6b7280;
+            margin-top: 5pt;
+        }
+        .header-right strong {
+            color: #1f3a5f;
+        }
+
+        /* TITRE DU DOCUMENT */
+        .doc-title {
+            text-align: center;
+            margin-bottom: 20pt;
+        }
+        .doc-title h2 {
+            font-size: 14pt;
+            color: #1f2937;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1pt;
+        }
+
+        /* INFOS CLIENT */
+        .info-box {
+            background: #f9fafb;
+            border-left: 4px solid #3b5bdb;
+            padding: 12pt 15pt;
+            margin-bottom: 20pt;
+            display: flex;
+            justify-content: space-between;
+        }
+        .info-col {
+            width: 48%;
+        }
+        .info-box p {
+            margin: 2pt 0;
+            font-size: 9.5pt;
+        }
+        .info-box span {
+            color: #6b7280;
+            font-size: 8.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.5pt;
+            display: block;
             margin-bottom: 2pt;
         }
-        h2 {
-            font-size: 13pt;
-            color: #1f3a5f;
-            margin: 15pt 0 8pt;
-        }
-        .info {
-            margin-bottom: 15pt;
-            background: #f9fafb;
-            padding: 10pt;
-            border-radius: 4pt;
-            font-size: 10pt;
-        }
+
+        /* TABLEAU */
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 10.5pt;
+            font-size: 10pt;
+            margin-bottom: 20pt;
         }
         th, td {
-            border: 1px solid #d1d5db;
-            padding: 6pt 8pt;
+            padding: 10pt 12pt;
             text-align: left;
+            border-bottom: 1px solid #e5e7eb;
         }
         th {
-            background: #e8eef7;
-            font-weight: 600;
-            color: #1f3a5f;
-            width: 60%;
-        }
-        .notes {
-            margin-top: 15pt;
-            padding: 10pt;
-            background: #fef3c7;
-            border-left: 4px solid #d97706;
-            font-size: 10pt;
-        }
-        .footer {
-            margin-top: 30pt;
-            padding-top: 10pt;
-            border-top: 1px solid #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
             font-size: 8.5pt;
-            color: #6b7280;
-            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5pt;
+            border-top: 1px solid #e5e7eb;
+        }
+        td.val {
+            text-align: right;
+            font-weight: bold;
+            font-size: 11pt;
+            color: #1f3a5f;
+        }
+
+        /* NOTES */
+        .notes {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            padding: 12pt;
+            border-radius: 4pt;
+            font-size: 9.5pt;
+            margin-top: 10pt;
+        }
+        .notes strong {
+            color: #92400e;
+            display: block;
+            margin-bottom: 4pt;
         }
     </style>
 </head>
 <body>
+
+    <!-- EN-TÊTE -->
     <div class="header">
-        <h1>{{ tenant.name }}</h1>
-        <div class="meta">
-            {% if tenant.tenant_settings.phone %}<div>Tél : {{ tenant.tenant_settings.phone }}</div>{% endif %}
-            {% if tenant.tenant_settings.address %}<div>{{ tenant.tenant_settings.address|linebreaksbr }}</div>{% endif %}
+        <div class="header-left">
+            {% if tenant.tenant_settings.logo %}
+                <img src="{{ tenant.tenant_settings.logo.url }}" class="header-logo" alt="Logo">
+            {% else %}
+                <div class="header-logo-placeholder">AP</div>
+            {% endif %}
+            <div class="header-info">
+                <h1>{{ tenant.name }}</h1>
+                {% if tenant.tenant_settings.phone %}<p>Tél : {{ tenant.tenant_settings.phone }}</p>{% endif %}
+                {% if tenant.tenant_settings.address %}<p>{{ tenant.tenant_settings.address|linebreaksbr }}</p>{% endif %}
+            </div>
+        </div>
+        <div class="header-right">
+            <strong>Fiche de mesures</strong><br>
+            Réf : {{ measurement.garment_type.name }} v{{ measurement.version }}
         </div>
     </div>
 
-    <h2>Fiche de mesures — {{ measurement.garment_type.name }} (v{{ measurement.version }})</h2>
-
-    <div class="info">
-        <strong>Client :</strong> {{ measurement.client.get_full_name }}<br>
-        {% if measurement.client.telephone %}<strong>Téléphone :</strong> {{ measurement.client.telephone }}<br>{% endif %}
-        <strong>Date de prise :</strong> {{ measurement.created_at|date:"d/m/Y" }}
+    <!-- TITRE -->
+    <div class="doc-title">
+        <h2>{{ measurement.garment_type.name }}</h2>
     </div>
 
+    <!-- CLIENT -->
+    <div class="info-box">
+        <div class="info-col">
+            <span>Client</span>
+            <p><strong>{{ measurement.client.get_full_name }}</strong></p>
+            {% if measurement.client.telephone %}<p>Tél : {{ measurement.client.telephone }}</p>{% endif %}
+        </div>
+        <div class="info-col" style="text-align: right;">
+            <span>Date de prise</span>
+            <p><strong>{{ measurement.created_at|date:"d/m/Y" }}</strong> à {{ measurement.created_at|date:"H:i" }}</p>
+            <p>Version : {{ measurement.version }}</p>
+        </div>
+    </div>
+
+    <!-- TABLEAU DES MESURES -->
     <table>
-        {% for row in field_rows %}
-        <tr>
-            <th>{{ row.label }}{% if row.unit %} ({{ row.unit }}){% endif %}</th>
-            <td>{{ row.value|default:"—" }}</td>
-        </tr>
-        {% endfor %}
+        <thead>
+            <tr>
+                <th>Désignation</th>
+                <th style="text-align: right;">Valeur</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in field_rows %}
+            <tr>
+                <td>
+                    {{ row.label }}
+                    {% if row.unit %}<span style="color: #9ca3af; font-size: 8.5pt;">({{ row.unit }})</span>{% endif %}
+                </td>
+                <td class="val">{{ row.value|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
 
+    <!-- NOTES -->
     {% if measurement.notes %}
     <div class="notes">
-        <strong>Notes :</strong><br>
+        <strong>Notes :</strong>
         {{ measurement.notes|linebreaksbr }}
     </div>
     {% endif %}
 
-    <div class="footer">
-        Fiche éditée le {% now "d/m/Y à H:i" %} — AtelierPro
-    </div>
 </body>
 </html>
