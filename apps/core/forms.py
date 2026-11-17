@@ -6,29 +6,26 @@ from django import forms
 
 
 class BootstrapFormMixin:
-    """Applique automatiquement form-control / form-select aux widgets.
-
-    Utilisation :
-        class ClientForm(BootstrapFormMixin, forms.ModelForm):
-            ...
-
-    Évite la répétition de `widgets = {'champ': forms.TextInput(attrs={'class': 'form-control'}), ...}`
-    sur chaque formulaire du projet.
-    """
+    """Applique automatiquement form-control / form-select aux widgets."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field_name, field in self.fields.items():
             widget = field.widget
-            # Checkbox, radio et file ont des styles Bootstrap distincts.
-            if isinstance(
-                widget,
-                (forms.CheckboxInput, forms.RadioSelect, forms.FileInput),
-            ):
+            # Checkbox et Radio ont des styles Bootstrap distincts (form-check).
+            if isinstance(widget, (forms.CheckboxInput, forms.RadioSelect)):
                 continue
+            
             current = widget.attrs.get("class", "")
-            css = "form-select" if isinstance(widget, forms.Select) else "form-control"
+            
+            # Les Select utilisent form-select, tout le reste (dont FileInput) form-control
+            if isinstance(widget, forms.Select):
+                css = "form-select"
+            else:
+                css = "form-control"
+
             widget.attrs["class"] = f"{current} {css}".strip()
-            # Champ obligatoire → indicateur visuel CSS (via .form-label.required)
+
+            # Champ obligatoire → indicateur visuel CSS
             if field.required:
                 widget.attrs.setdefault("aria-required", "true")

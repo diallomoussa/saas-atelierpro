@@ -32,11 +32,28 @@
             </div>
             {% endif %}
 
-            <form method="post" novalidate>
+            <form method="post" enctype="multipart/form-data" novalidate>
                 {% csrf_token %}
 
                 <div class="ap-form-section">
                     <h4 class="ap-form-section-title"><i class="bi bi-person"></i> Identité</h4>
+                    
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="ap-avatar ap-avatar-lg" style="width: 72px; height: 72px; font-size: 24px;">
+                            {% if form.instance.photo %}
+                                <img src="{{ form.instance.photo.url }}" alt="Photo client">
+                            {% else %}
+                                {{ form.instance.nom|first|upper }}{{ form.instance.prenom|first|upper }}
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <label class="form-label" for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
+                            {{ form.photo }}
+                            <div class="form-text">Optionnel. Formats acceptés : JPG, PNG (max 2 Mo).</div>
+                            {{ form.photo.errors }}
+                        </div>
+                    </div>
+
                     <div class="row g-3">
                         <div class="col-12 col-md-6">
                             <label class="form-label required" for="{{ form.nom.id_for_label }}">{{ form.nom.label }}</label>

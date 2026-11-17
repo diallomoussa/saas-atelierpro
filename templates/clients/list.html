@@ -42,7 +42,13 @@
     {% for c in clients %}
     <div class="ap-list-item">
         <a href="{% url 'clients:detail' c.pk %}" class="d-flex align-items-center gap-3 flex-grow-1 text-decoration-none" style="color: inherit; min-width: 0;">
-            <div class="ap-avatar">{{ c.nom|first|upper }}{{ c.prenom|first|upper }}</div>
+            <div class="ap-avatar">
+                {% if c.photo %}
+                    <img src="{{ c.photo.url }}" alt="{{ c.get_full_name }}">
+                {% else %}
+                    {{ c.nom|first|upper }}{{ c.prenom|first|upper }}
+                {% endif %}
+            </div>
             <div class="ap-list-item-body">
                 <div class="ap-list-item-title">{{ c.get_full_name }}</div>
                 <div class="ap-list-item-meta">
@@ -53,7 +59,9 @@
                 </div>
             </div>
         </a>
-        {% if c.genre %}<span class="ap-badge ap-badge-neutral d-none d-md-inline-flex">{{ c.get_genre_display }}</span>{% endif %}
+        {% if c.genre %}
+        <span class="ap-badge ap-badge-neutral d-none d-md-inline-flex">{{ c.get_genre_display }}</span>
+        {% endif %}
         <div class="ap-list-item-actions">
             <a href="{% url 'clients:update' c.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
                 <i class="bi bi-pencil"></i>

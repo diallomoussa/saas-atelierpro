@@ -1510,3 +1510,15 @@ label.form-label.required::after {
 .ap-card .table {
     margin-bottom: 0;
 }
+/* ============================================================
+   25. AVATARS AVEC IMAGE
+   ============================================================ */
+.ap-avatar img,
+.ap-avatar-lg img,
+.ap-avatar-sm img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    display: block;
+}

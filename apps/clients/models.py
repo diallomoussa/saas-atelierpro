@@ -33,7 +33,13 @@ class Client(TenantAwareModel):
         blank=True,
     )
     notes = models.TextField("notes", blank=True)
-
+    photo = models.ImageField(
+        "photo", 
+        upload_to="clients/photos/", 
+        blank=True, 
+        null=True,
+        help_text="Optionnel : photo du client."
+    )
     class Meta:
         verbose_name = "client"
         verbose_name_plural = "clients"

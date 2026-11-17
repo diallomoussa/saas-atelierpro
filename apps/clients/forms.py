@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from django import forms
-from apps.core.forms import BootstrapFormMixin
+
 from apps.clients.models import Client
+from apps.core.forms import BootstrapFormMixin
 
 
 class ClientForm(BootstrapFormMixin, forms.ModelForm):
@@ -22,6 +23,7 @@ class ClientForm(BootstrapFormMixin, forms.ModelForm):
             "ville",
             "adresse",
             "notes",
+            "photo",
         )
         widgets = {
             "notes": forms.Textarea(attrs={"rows": 3}),
@@ -29,7 +31,7 @@ class ClientForm(BootstrapFormMixin, forms.ModelForm):
         }
 
 
-class ClientFilterForm(forms.Form):
+class ClientFilterForm(BootstrapFormMixin, forms.Form):
     """Filtres de la liste des clients."""
 
     q = forms.CharField(
