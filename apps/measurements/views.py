@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.views.generic import DetailView, ListView, View
+from django.views.generic import DetailView, ListView, View, ListView
 from django.views.generic.edit import CreateView
 
 from apps.clients.models import Client
@@ -22,7 +22,7 @@ from apps.measurements.services import (
 # GarmentType — CRUD
 # ---------------------------------------------------------------------
 from apps.accounts.models import User  # à placer avec les imports du haut
-from apps.core.mixins import RoleRequiredMixin
+from apps.core.mixins import RoleRequiredMixin, TenantRequiredMixin
 from apps.measurements.forms import (
     FieldRowFormSet,
     GarmentTypeForm,
@@ -34,6 +34,7 @@ from django.urls import reverse
 from django.contrib import messages
 from django.views import View
 from django.db.models import Q
+from apps.clients.models import Client
 
 class MeasurementListView(TenantRequiredMixin, ListView):
     """Liste les fiches de mesures d'un client."""
@@ -332,4 +333,27 @@ class MeasurementIndexView(TenantRequiredMixin, ListView):
         ctx["page_title"] = "Mesures"
         ctx["q"] = self.request.GET.get("q", "")
         ctx["total_count"] = ctx["paginator"].count if ctx.get("paginator") else 0
+        return ctx
+
+class MeasurementSelectClientView(TenantRequiredMixin, ListView):
+    """Vue intermédiaire : choisir un client pour prendre des mesures."""
+    
+    model = Client
+    template_name = "measurements/select_client.html"
+    context_object_name = "clients"
+    paginate_by = 20
+
+    def get_queryset(self):
+        qs = Client.objects.all()
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            qs = qs.filter(
+                Q(nom__icontains=q) | Q(prenom__icontains=q) | Q(telephone__icontains=q)
+            )
+        return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Choisir un client"
+        ctx["q"] = self.request.GET.get("q", "")
         return ctx
