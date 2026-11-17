@@ -1522,3 +1522,36 @@ label.form-label.required::after {
     border-radius: inherit;
     display: block;
 }
+/* ============================================================
+   26. FINITIONS PHASE 3.1
+   ============================================================ */
+
+/* Boutons d'action TOUJOURS visibles sur desktop (découvrabilité) */
+@media (min-width: 992px) {
+    .ap-list-item-actions {
+        opacity: 1 !important;
+    }
+    /* Variante : actions en gris discret au repos, couleur pleine au survol */
+    .ap-list-item-actions .btn-outline-secondary {
+        color: var(--ap-text-muted);
+        border-color: var(--ap-border);
+        background: var(--ap-surface);
+    }
+    .ap-list-item:hover .ap-list-item-actions .btn-outline-secondary,
+    .ap-list-item-actions .btn-outline-secondary:hover {
+        color: var(--ap-indigo-700);
+        border-color: var(--ap-indigo-600);
+    }
+}
+
+/* Espacement du chevron dans les listes */
+.ap-list-item-chevron {
+    padding: 4px 6px;
+    margin-right: 2px;
+}
+
+/* Icône fallback pour avatar vide */
+.ap-avatar i.bi-person-fill {
+    font-size: 1.4em;
+    opacity: 0.9;
+}

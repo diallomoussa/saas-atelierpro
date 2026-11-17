@@ -42,8 +42,10 @@
                         <div class="ap-avatar ap-avatar-lg" style="width: 72px; height: 72px; font-size: 24px;">
                             {% if form.instance.photo %}
                                 <img src="{{ form.instance.photo.url }}" alt="Photo client">
-                            {% else %}
+                            {% elif form.instance.nom or form.instance.prenom %}
                                 {{ form.instance.nom|first|upper }}{{ form.instance.prenom|first|upper }}
+                            {% else %}
+                                <i class="bi bi-person-fill"></i>
                             {% endif %}
                         </div>
                         <div class="flex-grow-1">
