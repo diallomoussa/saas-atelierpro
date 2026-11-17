@@ -11,7 +11,7 @@ from django.contrib.auth.forms import (
 )
 from django.core.exceptions import ValidationError
 from django.forms.models import construct_instance
-
+from apps.core.forms import BootstrapFormMixin
 from apps.accounts.models import User
 
 
@@ -118,3 +118,16 @@ class AtelierSignupForm(UserCreationForm):
                 )
             except ValidationError as error:
                 self.add_error("password2", error)
+
+class ProfileForm(BootstrapFormMixin, forms.ModelForm):
+    """Édition du profil utilisateur (identité + avatar)."""
+
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "phone", "photo")
+        widgets = {
+            "phone": forms.TextInput(attrs={"placeholder": "+223 70 00 00 00"}),
+        }
+        labels = {
+            "photo": "Photo de profil",
+        }

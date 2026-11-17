@@ -44,6 +44,13 @@ class User(AbstractBaseUser, PermissionsMixin):
     first_name = models.CharField("prénom", max_length=80)
     last_name = models.CharField("nom", max_length=80)
     phone = models.CharField("téléphone", max_length=30, blank=True)
+    photo = models.ImageField(
+        "photo de profil", 
+        upload_to="users/avatars/", 
+        blank=True, 
+        null=True,
+        help_text="Optionnel. Apparaît dans la barre de navigation."
+    )
 
     role = models.CharField(
         "rôle",

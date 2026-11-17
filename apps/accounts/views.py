@@ -22,7 +22,12 @@ from apps.accounts.forms import (
     AtelierSignupForm,
     LoginForm,
 )
+from apps.accounts.models import User
 from apps.tenants.services import register_atelier
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+from django.views.generic import UpdateView
+from apps.accounts.forms import AtelierProPasswordResetForm, AtelierSignupForm, LoginForm, ProfileForm
 
 class AtelierProLoginView(LoginView):
     """Connexion : email + mot de passe."""
@@ -60,10 +65,26 @@ class AtelierProPasswordResetCompleteView(PasswordResetCompleteView):
     template_name = "auth/password_reset_complete.html"
 
 
-class ProfileView(LoginRequiredMixin, TemplateView):
-    """Page de profil de l'utilisateur connecté."""
+class ProfileView(LoginRequiredMixin, UpdateView):
+    """Page de profil : affichage + édition (identité + avatar)."""
 
+    model = User
+    form_class = ProfileForm
     template_name = "auth/profile.html"
+    success_url = reverse_lazy("accounts:profile")
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+    def form_valid(self, form):
+        from django.contrib import messages
+        messages.success(self.request, "Profil mis à jour.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Mon profil"
+        return ctx
 
 class SignupView(FormView):
     """Inscription publique d'un atelier."""
