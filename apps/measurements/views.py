@@ -109,7 +109,22 @@ class MeasurementCreateView(TenantFormMixin, CreateView):
         initial["client"] = get_object_or_404(
             Client.objects.all(), pk=self.kwargs["client_pk"]
         )
+        # Aperçu : sur GET, si ?garment_type=X, on l'utilise comme valeur initiale
+        # pour que le formulaire regénère les champs dynamiques de ce type.
+        gt_id = self.request.GET.get("garment_type")
+        if gt_id and self.request.method == "GET":
+            initial["garment_type"] = gt_id
         return initial
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        # Auto-reload quand l'utilisateur change le type de vêtement :
+        # déclenche GET ?garment_type=X et regénère les champs de mesures.
+        form.fields["garment_type"].widget.attrs["onchange"] = (
+            "window.location.href = window.location.pathname "
+            "+ '?garment_type=' + this.value;"
+        )
+        return form
 
     def form_valid(self, form):
         client_obj = get_object_or_404(
@@ -138,8 +153,12 @@ class MeasurementCreateView(TenantFormMixin, CreateView):
         )
         ctx["page_title"] = "Nouvelle prise de mesures"
         ctx["submit_label"] = "Enregistrer les mesures"
+        # Indicateur générique pour le template : le formulaire contient-il
+        # au moins un champ dynamique measure_* ?
+        ctx["has_measure_fields"] = any(
+            k.startswith("measure_") for k in ctx["form"].fields.keys()
+        )
         return ctx
-
 
 class MeasurementPDFView(TenantRequiredMixin, View):
     """Génère un PDF A4 de la fiche de mesures."""

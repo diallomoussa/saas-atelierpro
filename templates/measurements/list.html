@@ -1,51 +1,73 @@
 {% extends "base.html" %}
-
-{% block title %}Mesures — {{ client_obj.get_full_name }}{% endblock %}
-{% block page_title %}Mesures — {{ client_obj.get_full_name }}{% endblock %}
+{% block title %}Mesures de {{ client_obj.get_full_name }} — AtelierPro{% endblock %}
+{% block page_title %}Mesures{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <a href="{% url 'clients:detail' client_obj.pk %}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Retour à la fiche client
-    </a>
-    <a href="{% url 'measurements:create' client_obj.pk %}" class="btn btn-ap-primary">
-        <i class="bi bi-rulers me-1"></i> Nouvelle prise de mesures
-    </a>
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <a href="{% url 'clients:detail' client_obj.pk %}" class="btn btn-sm btn-outline-secondary" title="Retour">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div class="ap-avatar ap-avatar-lg">
+            {% if client_obj.photo %}
+                <img src="{{ client_obj.photo.url }}" alt="{{ client_obj.get_full_name }}">
+            {% else %}
+                {{ client_obj.nom|first|upper }}{{ client_obj.prenom|first|upper }}
+            {% endif %}
+        </div>
+        <div>
+            <nav class="ap-breadcrumb">
+                <a href="{% url 'clients:list' %}">Clients</a>
+                <span class="ap-breadcrumb-sep">›</span>
+                <a href="{% url 'clients:detail' client_obj.pk %}">{{ client_obj.get_full_name }}</a>
+                <span class="ap-breadcrumb-sep">›</span>
+                <span>Mesures</span>
+            </nav>
+            <h2 class="ap-page-title">Mesures — {{ client_obj.get_full_name }}</h2>
+            <p class="ap-page-subtitle">
+                {{ measurements|length }} fiche{{ measurements|length|pluralize }} de mesures
+            </p>
+        </div>
+    </div>
+    <div class="ap-page-header-right">
+        <a href="{% url 'measurements:create' client_obj.pk %}" class="btn btn-ap-primary">
+            <i class="bi bi-rulers me-1"></i> Nouvelle prise
+        </a>
+    </div>
 </div>
 
 {% if measurements %}
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Type</th>
-                    <th>Version</th>
-                    <th>Résumé</th>
-                    <th>Date</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for m in measurements %}
-                <tr>
-                    <td class="fw-semibold">{{ m.garment_type.name }}</td>
-                    <td><span class="ap-badge ap-badge-neutral">v{{ m.version }}</span></td>
-                    <td class="small ap-text-muted">{{ m.summary }}</td>
-                    <td class="small">{{ m.created_at|date:"d/m/Y" }}</td>
-                    <td class="text-end text-nowrap">
-                        <a href="{% url 'measurements:detail' m.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir">
-                            <i class="bi bi-eye"></i>
-                        </a>
-                        <a href="{% url 'measurements:pdf' m.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary" title="PDF">
-                            <i class="bi bi-file-earmark-pdf"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<div class="ap-list">
+    {% for m in measurements %}
+    <div class="ap-list-item">
+        <a href="{% url 'measurements:detail' m.pk %}" class="d-flex align-items-center gap-3 flex-grow-1 text-decoration-none" style="color: inherit; min-width: 0;">
+            <div class="ap-avatar">
+                {{ m.garment_type.name|slice:":2"|upper }}
+            </div>
+            <div class="ap-list-item-body">
+                <div class="ap-list-item-title">
+                    {{ m.garment_type.name }}
+                    <span class="ap-badge ap-badge-neutral ms-2">v{{ m.version }}</span>
+                </div>
+                <div class="ap-list-item-meta">
+                    <span><i class="bi bi-calendar3"></i>{{ m.created_at|date:"d/m/Y" }}</span>
+                    {% if m.summary %}
+                    <span class="ap-text-light">·</span>
+                    <span>{{ m.summary }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        <div class="ap-list-item-actions">
+            <a href="{% url 'measurements:pdf' m.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Imprimer PDF">
+                <i class="bi bi-file-earmark-pdf"></i>
+            </a>
+        </div>
+        <a href="{% url 'measurements:detail' m.pk %}" class="ap-list-item-chevron" aria-label="Voir">
+            <i class="bi bi-chevron-right"></i>
+        </a>
     </div>
+    {% endfor %}
 </div>
 
 {% include "partials/_pagination.html" %}

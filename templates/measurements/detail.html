@@ -1,18 +1,38 @@
 {% extends "base.html" %}
-
-{% block title %}{{ page_title }}{% endblock %}
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <a href="{% url 'measurements:list' measurement.client.pk %}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Retour aux mesures du client
-    </a>
-    <div>
-        <a href="{% url 'measurements:pdf' measurement.pk %}" target="_blank" class="btn btn-sm btn-ap-outline">
-            <i class="bi bi-file-earmark-pdf me-1"></i> Imprimer en PDF
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <a href="{% url 'measurements:list' measurement.client.pk %}" class="btn btn-sm btn-outline-secondary" title="Retour">
+            <i class="bi bi-arrow-left"></i>
         </a>
-        <a href="{% url 'measurements:create' measurement.client.pk %}" class="btn btn-sm btn-ap-primary">
+        <div>
+            <nav class="ap-breadcrumb">
+                <a href="{% url 'clients:list' %}">Clients</a>
+                <span class="ap-breadcrumb-sep">›</span>
+                <a href="{% url 'clients:detail' measurement.client.pk %}">{{ measurement.client.get_full_name }}</a>
+                <span class="ap-breadcrumb-sep">›</span>
+                <a href="{% url 'measurements:list' measurement.client.pk %}">Mesures</a>
+                <span class="ap-breadcrumb-sep">›</span>
+                <span>{{ measurement.garment_type.name }} v{{ measurement.version }}</span>
+            </nav>
+            <h2 class="ap-page-title">
+                {{ measurement.garment_type.name }}
+                <span class="ap-badge ap-badge-neutral ms-2">v{{ measurement.version }}</span>
+            </h2>
+            <p class="ap-page-subtitle">
+                Client : <strong>{{ measurement.client.get_full_name }}</strong>
+                · {{ measurement.created_at|date:"d/m/Y à H:i" }}
+            </p>
+        </div>
+    </div>
+    <div class="ap-page-header-right">
+        <a href="{% url 'measurements:pdf' measurement.pk %}" target="_blank" class="btn btn-ap-outline">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Imprimer PDF
+        </a>
+        <a href="{% url 'measurements:create' measurement.client.pk %}" class="btn btn-ap-primary">
             <i class="bi bi-plus-lg me-1"></i> Nouvelle prise
         </a>
     </div>
@@ -21,27 +41,33 @@
 <div class="row g-3">
     <div class="col-12 col-lg-7">
         <div class="ap-card">
-            <h3 class="ap-card-title"><i class="bi bi-rulers"></i> {{ measurement.garment_type.name }} <span class="ap-badge ap-badge-neutral ms-2">v{{ measurement.version }}</span></h3>
-            <p class="ap-card-subtitle">Client : <strong>{{ measurement.client.get_full_name }}</strong> — {{ measurement.created_at|date:"d/m/Y à H:i" }}</p>
-            <table class="table table-sm align-middle">
-                <thead>
+            <h3 class="ap-card-title"><i class="bi bi-rulers"></i> Mesures</h3>
+            <table class="table table-sm align-middle mb-0 mt-3">
+                <thead class="table-light">
                     <tr>
-                        <th>Mesure</th>
-                        <th>Valeur</th>
+                        <th>Champ</th>
+                        <th class="text-end">Valeur</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for row in field_rows %}
                     <tr>
-                        <td>{{ row.label }}{% if row.unit %} <span class="ap-text-muted small">({{ row.unit }})</span>{% endif %}</td>
-                        <td class="fw-semibold">{{ row.value|default:"—" }}</td>
+                        <td>
+                            {{ row.label }}
+                            {% if row.unit %}<span class="ap-text-muted small">({{ row.unit }})</span>{% endif %}
+                        </td>
+                        <td class="text-end fw-semibold ap-mono">
+                            {% if row.value %}{{ row.value }}{% else %}<span class="ap-text-light">—</span>{% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% if measurement.notes %}
-            <h4 class="h6 mt-3">Notes</h4>
-            <p class="small mb-0">{{ measurement.notes|linebreaksbr }}</p>
+            <div class="mt-4 pt-4" style="border-top: 1px solid var(--ap-border);">
+                <h4 class="ap-form-section-title"><i class="bi bi-sticky"></i> Notes</h4>
+                <p class="mb-0 small">{{ measurement.notes|linebreaksbr }}</p>
+            </div>
             {% endif %}
         </div>
     </div>
@@ -49,17 +75,37 @@
     <div class="col-12 col-lg-5">
         <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-clock-history"></i> Historique</h3>
-            {% if history %}
-            <ul class="list-unstyled mb-0 small">
+            <p class="ap-card-subtitle">Toutes les versions pour ce type de vêtement.</p>
+
+            <ul class="ap-activity-list mt-3">
+                <li class="ap-activity-item">
+                    <div class="d-flex align-items-center justify-content-between py-2">
+                        <div>
+                            <div class="fw-semibold small">v{{ measurement.version }} — actuelle</div>
+                            <div class="ap-text-muted small">{{ measurement.created_at|date:"d/m/Y à H:i" }}</div>
+                        </div>
+                        <span class="ap-badge ap-badge-info">Active</span>
+                    </div>
+                </li>
                 {% for h in history %}
-                <li class="mb-2">
-                    <a href="{% url 'measurements:detail' h.pk %}">v{{ h.version }} — {{ h.created_at|date:"d/m/Y" }}</a>
+                <li class="ap-activity-item">
+                    <a href="{% url 'measurements:detail' h.pk %}" class="ap-activity-link">
+                        <div class="ap-activity-body">
+                            <span class="ap-activity-title">v{{ h.version }}</span>
+                            <span class="ap-activity-meta">{{ h.created_at|date:"d/m/Y à H:i" }}</span>
+                        </div>
+                        <i class="bi bi-chevron-right ap-list-item-chevron"></i>
+                    </a>
+                </li>
+                {% empty %}
+                <li class="ap-activity-item">
+                    <div class="ap-empty ap-empty-sm">
+                        <i class="bi bi-clock-history"></i>
+                        <p>Aucune version antérieure</p>
+                    </div>
                 </li>
                 {% endfor %}
             </ul>
-            {% else %}
-            <p class="ap-text-muted small mb-0">Aucune version antérieure.</p>
-            {% endif %}
         </div>
     </div>
 </div>

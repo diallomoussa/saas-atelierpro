@@ -4,16 +4,15 @@ from __future__ import annotations
 
 from django import forms
 
+from apps.core.forms import BootstrapFormMixin
 from apps.measurements.models import GarmentType, Measurement
 
 
-class MeasurementForm(forms.ModelForm):
-    """Saisie d'une fiche de mesures.
-
-    Les champs de mesure sont générés dynamiquement à partir du
-    `fields_schema` du type de vêtement sélectionné. Ils sont nommés
-    `measure_<key>` et recombinés dans `instance.values` à la sauvegarde.
-    """
+# =====================================================================
+# Formulaire de saisie des mesures (avec champs dynamiques)
+# =====================================================================
+class MeasurementForm(BootstrapFormMixin, forms.ModelForm):
+    """Saisie d'une fiche de mesures."""
 
     class Meta:
         model = Measurement
@@ -33,18 +32,24 @@ class MeasurementForm(forms.ModelForm):
                 if unit:
                     label = f"{label} ({unit})"
                 initial = (self.instance.values or {}).get(key, "") if self.instance else ""
+                
+                # ⚠️ CORRECTION ICI : On applique explicitement la classe form-control
+                # et on ajoute inputmode="decimal" pour le clavier mobile
                 self.fields[f"measure_{key}"] = forms.CharField(
                     label=label,
                     required=False,
                     initial=initial,
+                    widget=forms.TextInput(attrs={
+                        "class": "form-control",
+                        "inputmode": "decimal",
+                        "placeholder": "0.0"
+                    }),
                 )
 
     def _resolve_garment_type(self) -> GarmentType | None:
         if self.instance and self.instance.garment_type_id:
             return self.instance.garment_type
-        gt_id = (self.data.get("garment_type") if self.data else None) or self.initial.get(
-            "garment_type"
-        )
+        gt_id = (self.data.get("garment_type") if self.data else None) or self.initial.get("garment_type")
         if gt_id:
             try:
                 return GarmentType.objects.get(pk=gt_id)
@@ -54,7 +59,6 @@ class MeasurementForm(forms.ModelForm):
 
     def save(self, commit: bool = True) -> Measurement:
         instance = super().save(commit=False)
-        # Recompose `values` à partir des champs dynamiques
         gt = instance.garment_type
         values = {}
         for field in gt.fields_schema or []:
@@ -67,21 +71,18 @@ class MeasurementForm(forms.ModelForm):
             instance.save()
         return instance
 
-# ---------------------------------------------------------------------
-# GarmentType — édition (avec éditeur de champs)
-# ---------------------------------------------------------------------
-class GarmentTypeForm(forms.ModelForm):
-    """Métadonnées d'un type de vêtement (hors champs)."""
 
+# =====================================================================
+# Formulaire CRUD des types de vêtements (inchangé)
+# =====================================================================
+class GarmentTypeForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = GarmentType
         fields = ("name", "order")
         widgets = {"order": forms.NumberInput(attrs={"min": 0})}
 
 
-class FieldRowForm(forms.Form):
-    """Une ligne de champ de mesure (key, label, unit)."""
-
+class FieldRowForm(BootstrapFormMixin, forms.Form):
     key = forms.SlugField(max_length=40, label="Clé")
     label = forms.CharField(max_length=80, label="Libellé")
     unit = forms.CharField(max_length=20, label="Unité", required=False)
