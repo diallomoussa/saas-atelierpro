@@ -16,34 +16,30 @@
         }
         body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.5; }
 
-        .header {
-            display: flex; justify-content: space-between; align-items: flex-start;
-            border-bottom: 2px solid #1f3a5f; padding-bottom: 12pt; margin-bottom: 20pt;
+        .header-table { width: 100%; border-bottom: 2px solid #1f3a5f; margin-bottom: 20pt; padding-bottom: 10pt; }
+        .header-table td { vertical-align: middle; }
+        
+        .header-logo-cell { width: 150pt; }
+        .logo { max-width: 140pt; max-height: 50pt; width: auto; height: auto; display: block; }
+        .logo-fallback {
+            width: 50pt; height: 50pt; background: #1f3a5f; color: white; font-weight: bold;
+            font-size: 16pt; text-align: center; line-height: 50pt; border-radius: 6pt;
         }
-        .header-left { display: flex; align-items: center; gap: 12pt; }
-        .header-logo { width: 40pt; height: 40pt; object-fit: contain; }
-        .header-logo-placeholder {
-            width: 40pt; height: 40pt; background: #1f3a5f; color: white; font-weight: bold;
-            font-size: 14pt; display: flex; align-items: center; justify-content: center; border-radius: 6pt;
-        }
-        .header-info h1 { margin: 0; font-size: 14pt; color: #1f3a5f; font-weight: bold; }
-        .header-info p { margin: 2pt 0 0 0; font-size: 8.5pt; color: #6b7280; }
+
+        .header-info-cell h1 { margin: 0; font-size: 14pt; color: #1f3a5f; font-weight: bold; }
+        .header-info-cell p { margin: 2pt 0 0 0; font-size: 8.5pt; color: #6b7280; }
+        
+        .header-meta-cell { text-align: right; font-size: 9pt; color: #6b7280; }
         
         .doc-title { text-align: center; margin-bottom: 20pt; }
         .doc-title h2 { font-size: 16pt; color: #1f2937; margin: 0; text-transform: uppercase; letter-spacing: 1pt; }
 
-        .info-box {
-            background: #f9fafb; border-left: 4px solid #3b5bdb;
-            padding: 10pt 15pt; margin-bottom: 20pt; font-size: 9.5pt;
-        }
+        .info-box { background: #f9fafb; border-left: 4px solid #3b5bdb; padding: 10pt 15pt; margin-bottom: 20pt; font-size: 9.5pt; }
         .info-box table { width: 100%; }
         .info-box td { vertical-align: top; padding: 2pt 0; }
         .info-box span.label { color: #6b7280; font-size: 8pt; text-transform: uppercase; display: block; margin-bottom: 2pt; }
 
-        .amount-box {
-            background: #fef3c7; border: 1px solid #fde68a; border-radius: 6pt;
-            padding: 15pt; text-align: center; margin-bottom: 20pt;
-        }
+        .amount-box { background: #fef3c7; border: 1px solid #fde68a; border-radius: 6pt; padding: 15pt; text-align: center; margin-bottom: 20pt; }
         .amount-box span.label { font-size: 9pt; color: #92400e; text-transform: uppercase; letter-spacing: 1pt; display: block; margin-bottom: 5pt; }
         .amount-box .value { font-size: 24pt; font-weight: bold; color: #92400e; }
 
@@ -53,19 +49,26 @@
 </head>
 <body>
 
-    <div class="header">
-        <div class="header-left">
-            {% if tenant.tenant_settings.logo %}
-                <img src="{{ tenant.tenant_settings.logo.url }}" class="header-logo" alt="Logo">
-            {% else %}
-                <div class="header-logo-placeholder">AP</div>
-            {% endif %}
-            <div class="header-info">
+    <table class="header-table">
+        <tr>
+            <td class="header-logo-cell">
+                {% if tenant.tenant_settings.logo %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{{ tenant.tenant_settings.logo.url }}" class="logo" alt="Logo">
+                {% else %}
+                    <div class="logo-fallback">AP</div>
+                {% endif %}
+            </td>
+            <td class="header-info-cell">
                 <h1>{{ tenant.name }}</h1>
                 {% if tenant.tenant_settings.phone %}<p>Tél : {{ tenant.tenant_settings.phone }}</p>{% endif %}
-            </div>
-        </div>
-    </div>
+            </td>
+            <td class="header-meta-cell">
+                <strong>Reçu de paiement</strong><br>
+                Reçu n° : {{ payment.pk }}<br>
+                Date : {{ payment.payment_date|date:"d/m/Y" }}
+            </td>
+        </tr>
+    </table>
 
     <div class="doc-title">
         <h2>Reçu de paiement</h2>
@@ -80,10 +83,8 @@
                     {% if order.client.telephone %}{{ order.client.telephone }}{% endif %}
                 </td>
                 <td style="width: 50%; text-align: right;">
-                    <span class="label">Détails</span>
-                    Reçu n° : <strong>{{ payment.pk }}</strong><br>
-                    Date : <strong>{{ payment.payment_date|date:"d/m/Y" }}</strong><br>
-                    Commande : <strong>{{ order.reference }}</strong>
+                    <span class="label">Commande concernée</span>
+                    <strong>{{ order.reference }}</strong>
                 </td>
             </tr>
         </table>

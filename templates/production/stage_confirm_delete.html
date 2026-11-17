@@ -1,17 +1,32 @@
 {% extends "base.html" %}
-{% block title %}Supprimer une étape — AtelierPro{% endblock %}
-{% block page_title %}Supprimer l'étape{% endblock %}
+{% block title %}Archiver une étape — AtelierPro{% endblock %}
+{% block page_title %}Archiver l'étape{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center"><div class="col-12 col-lg-6">
-<div class="ap-card">
-    <h3 class="ap-card-title text-danger"><i class="bi bi-exclamation-triangle"></i> Confirmer l'archivage</h3>
-    <p>Archiver l'étape <strong>{{ object.name }}</strong> ?</p>
-    <p class="ap-text-muted small">L'étape disparaît des nouvelles commandes, mais reste dans l'historique des commandes existantes.</p>
-    <form method="post" class="d-flex justify-content-end gap-2">
-        {% csrf_token %}
-        <a href="{% url 'production:stage_list' %}" class="btn btn-outline-secondary">Annuler</a>
-        <button type="submit" class="btn btn-danger">Archiver</button>
-    </form>
+{% include "settings/_settings_tabs.html" with active_tab="stages" %}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-12 col-lg-6">
+        <div class="ap-danger-card">
+            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
+            <p class="ap-text-muted small mb-4">
+                Vous êtes sur le point d'archiver l'étape <strong class="text-dark">{{ object.name }}</strong>.
+            </p>
+            <div class="ap-alert ap-alert-info mb-4" style="font-size: 13px;">
+                <div class="ap-alert-icon"><i class="bi bi-info-circle-fill"></i></div>
+                <div class="ap-alert-text">
+                    L'archivage est <strong>logique</strong> : l'étape disparaît des nouvelles commandes, mais reste dans l'historique des commandes existantes.
+                </div>
+            </div>
+            <form method="post" class="d-flex justify-content-end gap-2">
+                {% csrf_token %}
+                <a href="{% url 'production:stage_list' %}" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i> Archiver l'étape
+                </button>
+            </form>
+        </div>
+    </div>
 </div>
-</div></div>
 {% endblock %}

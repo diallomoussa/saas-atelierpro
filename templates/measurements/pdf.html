@@ -14,174 +14,68 @@
                 color: #9ca3af;
             }
         }
-        body {
-            font-family: "DejaVu Sans", Arial, sans-serif;
-            color: #1f2937;
-            font-size: 10pt;
-            line-height: 1.5;
-        }
+        body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.5; }
+
+        .header-table { width: 100%; border-bottom: 2px solid #1f3a5f; margin-bottom: 20pt; padding-bottom: 10pt; }
+        .header-table td { vertical-align: middle; }
         
-        /* EN-TÊTE */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 2px solid #1f3a5f;
-            padding-bottom: 15pt;
-            margin-bottom: 20pt;
-        }
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 15pt;
-        }
-        .header-logo {
-            width: 50pt;
-            height: 50pt;
-            object-fit: contain;
-        }
-        .header-logo-placeholder {
-            width: 50pt;
-            height: 50pt;
-            background-color: #1f3a5f;
-            color: white;
-            font-weight: bold;
-            font-size: 18pt;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8pt;
-        }
-        .header-info h1 {
-            margin: 0;
-            font-size: 16pt;
-            color: #1f3a5f;
-            font-weight: bold;
-        }
-        .header-info p {
-            margin: 2pt 0 0 0;
-            font-size: 9pt;
-            color: #6b7280;
-        }
-        .header-right {
-            text-align: right;
-            font-size: 9pt;
-            color: #6b7280;
-            margin-top: 5pt;
-        }
-        .header-right strong {
-            color: #1f3a5f;
+        .header-logo-cell { width: 170pt; }
+        .logo { max-width: 160pt; max-height: 60pt; width: auto; height: auto; display: block; }
+        .logo-fallback {
+            width: 50pt; height: 50pt; background: #1f3a5f; color: white; font-weight: bold;
+            font-size: 18pt; text-align: center; line-height: 50pt; border-radius: 8pt;
         }
 
-        /* TITRE DU DOCUMENT */
-        .doc-title {
-            text-align: center;
-            margin-bottom: 20pt;
-        }
-        .doc-title h2 {
-            font-size: 14pt;
-            color: #1f2937;
-            margin: 0;
-            text-transform: uppercase;
-            letter-spacing: 1pt;
-        }
+        .header-info-cell h1 { margin: 0; font-size: 16pt; color: #1f3a5f; font-weight: bold; }
+        .header-info-cell p { margin: 2pt 0 0 0; font-size: 9pt; color: #6b7280; }
+        
+        .header-meta-cell { text-align: right; font-size: 9pt; color: #6b7280; }
+        .header-meta-cell strong { color: #1f3a5f; font-size: 10pt; }
 
-        /* INFOS CLIENT */
-        .info-box {
-            background: #f9fafb;
-            border-left: 4px solid #3b5bdb;
-            padding: 12pt 15pt;
-            margin-bottom: 20pt;
-            display: flex;
-            justify-content: space-between;
-        }
-        .info-col {
-            width: 48%;
-        }
-        .info-box p {
-            margin: 2pt 0;
-            font-size: 9.5pt;
-        }
-        .info-box span {
-            color: #6b7280;
-            font-size: 8.5pt;
-            text-transform: uppercase;
-            letter-spacing: 0.5pt;
-            display: block;
-            margin-bottom: 2pt;
-        }
+        .doc-title { text-align: center; margin-bottom: 20pt; }
+        .doc-title h2 { font-size: 14pt; color: #1f2937; margin: 0; text-transform: uppercase; letter-spacing: 1pt; }
 
-        /* TABLEAU */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 10pt;
-            margin-bottom: 20pt;
-        }
-        th, td {
-            padding: 10pt 12pt;
-            text-align: left;
-            border-bottom: 1px solid #e5e7eb;
-        }
-        th {
-            background: #f3f4f6;
-            color: #374151;
-            font-size: 8.5pt;
-            text-transform: uppercase;
-            letter-spacing: 0.5pt;
-            border-top: 1px solid #e5e7eb;
-        }
-        td.val {
-            text-align: right;
-            font-weight: bold;
-            font-size: 11pt;
-            color: #1f3a5f;
-        }
+        .info-box { background: #f9fafb; border-left: 4px solid #3b5bdb; padding: 12pt 15pt; margin-bottom: 20pt; display: flex; justify-content: space-between; }
+        .info-col { width: 48%; }
+        .info-box p { margin: 2pt 0; font-size: 9.5pt; }
+        .info-box span { color: #6b7280; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; display: block; margin-bottom: 2pt; }
 
-        /* NOTES */
-        .notes {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            padding: 12pt;
-            border-radius: 4pt;
-            font-size: 9.5pt;
-            margin-top: 10pt;
-        }
-        .notes strong {
-            color: #92400e;
-            display: block;
-            margin-bottom: 4pt;
-        }
+        table.measures { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 20pt; }
+        table.measures th, table.measures td { padding: 10pt 12pt; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        table.measures th { background: #f3f4f6; color: #374151; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; border-top: 1px solid #e5e7eb; }
+        table.measures td.val { text-align: right; font-weight: bold; font-size: 11pt; color: #1f3a5f; }
+
+        .notes { background: #fffbeb; border: 1px solid #fde68a; padding: 12pt; border-radius: 4pt; font-size: 9.5pt; margin-top: 10pt; }
+        .notes strong { color: #92400e; display: block; margin-bottom: 4pt; }
     </style>
 </head>
 <body>
 
-    <!-- EN-TÊTE -->
-    <div class="header">
-        <div class="header-left">
-            {% if tenant.tenant_settings.logo %}
-                <img src="{{ tenant.tenant_settings.logo.url }}" class="header-logo" alt="Logo">
-            {% else %}
-                <div class="header-logo-placeholder">AP</div>
-            {% endif %}
-            <div class="header-info">
+    <table class="header-table">
+        <tr>
+            <td class="header-logo-cell">
+                {% if tenant.tenant_settings.logo %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{{ tenant.tenant_settings.logo.url }}" class="logo" alt="Logo">
+                {% else %}
+                    <div class="logo-fallback">AP</div>
+                {% endif %}
+            </td>
+            <td class="header-info-cell">
                 <h1>{{ tenant.name }}</h1>
                 {% if tenant.tenant_settings.phone %}<p>Tél : {{ tenant.tenant_settings.phone }}</p>{% endif %}
                 {% if tenant.tenant_settings.address %}<p>{{ tenant.tenant_settings.address|linebreaksbr }}</p>{% endif %}
-            </div>
-        </div>
-        <div class="header-right">
-            <strong>Fiche de mesures</strong><br>
-            Réf : {{ measurement.garment_type.name }} v{{ measurement.version }}
-        </div>
-    </div>
+            </td>
+            <td class="header-meta-cell">
+                <strong>Fiche de mesures</strong><br>
+                Réf : {{ measurement.garment_type.name }} v{{ measurement.version }}
+            </td>
+        </tr>
+    </table>
 
-    <!-- TITRE -->
     <div class="doc-title">
         <h2>{{ measurement.garment_type.name }}</h2>
     </div>
 
-    <!-- CLIENT -->
     <div class="info-box">
         <div class="info-col">
             <span>Client</span>
@@ -195,8 +89,7 @@
         </div>
     </div>
 
-    <!-- TABLEAU DES MESURES -->
-    <table>
+    <table class="measures">
         <thead>
             <tr>
                 <th>Désignation</th>
@@ -216,7 +109,6 @@
         </tbody>
     </table>
 
-    <!-- NOTES -->
     {% if measurement.notes %}
     <div class="notes">
         <strong>Notes :</strong>

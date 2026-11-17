@@ -1,46 +1,63 @@
 {% extends "base.html" %}
-{% block title %}{{ page_title }} — AtelierPro{% endblock %}
-{% block page_title %}{{ page_title }}{% endblock %}
+{% block title %}Étapes de production — AtelierPro{% endblock %}
+{% block page_title %}Étapes de production{% endblock %}
 
 {% block content %}
 {% include "settings/_settings_tabs.html" with active_tab="stages" %}
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <a href="{% url 'production:list' %}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Retour production
-    </a>
-    <a href="{% url 'production:stage_create' %}" class="btn btn-ap-primary">
-        <i class="bi bi-plus-lg me-1"></i> Nouvelle étape
-    </a>
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <div>
+            <h2 class="ap-page-title">Étapes de production</h2>
+            <p class="ap-page-subtitle">Définissez les étapes par lesquelles passe chaque commande.</p>
+        </div>
+    </div>
+    <div class="ap-page-header-right">
+        <a href="{% url 'production:list' %}" class="btn btn-outline-secondary me-2">
+            <i class="bi bi-arrow-left me-1"></i> Retour production
+        </a>
+        <a href="{% url 'production:stage_create' %}" class="btn btn-ap-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nouvelle étape
+        </a>
+    </div>
 </div>
 
 <div class="ap-card p-0">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <thead>
                 <tr>
-                    <th>Ordre</th>
-                    <th>Nom</th>
+                    <th style="width: 80px;">Ordre</th>
+                    <th>Nom de l'étape</th>
                     <th>Active</th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
-            {% for s in stages %}
+                {% for s in stages %}
                 <tr>
-                    <td>{{ s.order }}</td>
+                    <td class="ap-mono text-muted">{{ s.order }}</td>
                     <td class="fw-semibold">{{ s.name }}</td>
                     <td>
-                        {% if s.is_active %}<span class="ap-badge ap-badge-success">Oui</span>{% else %}<span class="ap-badge ap-badge-neutral">Non</span>{% endif %}
+                        {% if s.is_active %}<span class="ap-badge ap-badge-success">Oui</span>
+                        {% else %}<span class="ap-badge ap-badge-neutral">Non</span>{% endif %}
                     </td>
                     <td class="text-end text-nowrap">
-                        <a href="{% url 'production:stage_update' s.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
-                        <a href="{% url 'production:stage_delete' s.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                        <a href="{% url 'production:stage_update' s.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{% url 'production:stage_delete' s.pk %}" class="btn btn-sm btn-outline-danger" title="Archiver">
+                            <i class="bi bi-trash"></i>
+                        </a>
                     </td>
                 </tr>
-            {% empty %}
-                <tr><td colspan="4" class="text-center ap-text-muted py-4">Aucune étape configurée.</td></tr>
-            {% endfor %}
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center ap-text-muted py-4">
+                        Aucune étape configurée.
+                    </td>
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
