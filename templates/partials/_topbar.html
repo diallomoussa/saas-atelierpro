@@ -5,28 +5,28 @@
         <i class="bi bi-list"></i>
     </button>
 
-    <h1 class="topbar-title">{{ page_title|default:"AtelierPro" }}</h1>
+    <div class="topbar-title-wrapper">
+        <h1 class="topbar-title">{{ page_title|default:"AtelierPro" }}</h1>
+    </div>
 
     <div class="topbar-spacer"></div>
 
     <div class="dropdown">
-        <button class="topbar-action position-relative" type="button"
+        <button class="topbar-action" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
             <i class="bi bi-bell"></i>
             {% if unread_notifications_count %}
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem;">
-                {{ unread_notifications_count }}
-            </span>
+            <span class="topbar-badge">{{ unread_notifications_count }}</span>
             {% endif %}
         </button>
-        <ul class="dropdown-menu dropdown-menu-end" style="min-width:340px;">
-            <li><h6 class="dropdown-header d-flex justify-content-between">
+        <ul class="dropdown-menu dropdown-menu-end ap-dropdown">
+            <li><h6 class="dropdown-header d-flex justify-content-between align-items-center">
                 <span>Notifications</span>
-                {% if unread_notifications_count %}<span class="badge bg-danger">{{ unread_notifications_count }}</span>{% endif %}
+                {% if unread_notifications_count %}<span class="ap-badge ap-badge-danger">{{ unread_notifications_count }}</span>{% endif %}
             </h6></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="{% url 'notifications:list' %}">
-                <i class="bi bi-list-ul me-2"></i>Voir toutes les notifications
+                <i class="bi bi-list-ul me-2"></i>Toutes les notifications
             </a></li>
             <li><a class="dropdown-item" href="{% url 'notifications:list' %}?mode=unread">
                 <i class="bi bi-bell me-2"></i>Non lues uniquement
@@ -37,15 +37,22 @@
     <div class="dropdown">
         <button class="user-menu" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             <span class="user-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
-            <span class="user-name d-none d-sm-inline">{{ user.first_name }} {{ user.last_name }}</span>
-            <i class="bi bi-chevron-down small"></i>
+            <span class="user-name d-none d-md-inline">{{ user.first_name }} {{ user.last_name }}</span>
+            <i class="bi bi-chevron-down user-chevron"></i>
         </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-            <li><h6 class="dropdown-header">{{ user.email }}</h6></li>
+        <ul class="dropdown-menu dropdown-menu-end ap-dropdown">
+            <li class="dropdown-header-custom">
+                <div class="dropdown-user-info">
+                    <div class="dropdown-user-name">{{ user.first_name }} {{ user.last_name }}</div>
+                    <div class="dropdown-user-email">{{ user.email }}</div>
+                </div>
+            </li>
+            <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>Mon profil</a></li>
             {% if user.is_saas_admin %}
-            <li><a class="dropdown-item" href="/admin/"><i class="bi bi-shield-lock me-2"></i>Back-office</a></li>
+            <li><a class="dropdown-item" href="{% url 'saas_admin:dashboard' %}"><i class="bi bi-shield-lock me-2"></i>Console SaaS</a></li>
             {% endif %}
+            <li><a class="dropdown-item" href="{% url 'tenants:settings_general' %}"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
             <li><hr class="dropdown-divider"></li>
             <li>
                 <form method="post" action="{% url 'accounts:logout' %}" class="m-0">

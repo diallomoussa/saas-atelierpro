@@ -1,55 +1,118 @@
 /* ============================================================
-   AtelierPro — Design system global
+   AtelierPro — Design System Premium
+   Version: 1.0 (Phase 1 — Fondations)
+   Méthode: tokens → base → composants → pages → responsive → print
    ============================================================ */
 
-:root {
-    /* Couleurs de marque */
-    --ap-primary: #1f3a5f;
-    --ap-primary-hover: #2d5080;
-    --ap-primary-light: #e8eef7;
-    --ap-accent: #d97706;
-    --ap-accent-light: #fef3c7;
-
-    /* Couleurs neutres */
-    --ap-bg: #f5f7fa;
-    --ap-surface: #ffffff;
-    --ap-border: #e5e7eb;
-    --ap-border-strong: #d1d5db;
-
-    /* Texte */
-    --ap-text: #1f2937;
-    --ap-text-muted: #6b7280;
-    --ap-text-light: #9ca3af;
-    --ap-text-inverse: #ffffff;
-
-    /* États */
-    --ap-success: #059669;
-    --ap-success-bg: #d1fae5;
-    --ap-warning: #d97706;
-    --ap-warning-bg: #fef3c7;
-    --ap-danger: #dc2626;
-    --ap-danger-bg: #fee2e2;
-    --ap-info: #2563eb;
-    --ap-info-bg: #dbeafe;
-
-    /* Layout */
-    --ap-sidebar-width: 260px;
-    --ap-topbar-height: 64px;
-    --ap-radius: 8px;
-    --ap-radius-lg: 12px;
-
-    /* Ombres */
-    --ap-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --ap-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-    --ap-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
-
-    /* Typographie */
-    --ap-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+/* ============================================================
+   1. FONTS
+   ============================================================ */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../vendor/fonts/inter.woff2') format('woff2-variations');
+}
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../vendor/fonts/jetbrains-mono-400.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../vendor/fonts/jetbrains-mono-500.woff2') format('woff2');
 }
 
-/* ------------------------------------------------------------------
-   Base
-   ------------------------------------------------------------------ */
+/* ============================================================
+   2. DESIGN TOKENS
+   ============================================================ */
+:root {
+    /* Ink — surfaces sombres */
+    --ap-ink-900: #0b1428;
+    --ap-ink-800: #131f3d;
+    --ap-ink-700: #1e2d52;
+    --ap-ink-600: #2a3d6e;
+
+    /* Indigo — primaire */
+    --ap-indigo-700: #2f4bc4;
+    --ap-indigo-600: #3b5bdb;
+    --ap-indigo-500: #4c6ef5;
+    --ap-indigo-100: #e7ecfb;
+    --ap-indigo-50:  #f0f4fd;
+
+    /* Brass — accent premium */
+    --ap-brass-600: #a88a47;
+    --ap-brass-500: #c9a961;
+    --ap-brass-100: #f6efdc;
+
+    /* Stone — neutres chauds */
+    --ap-bg:           #f8f7f4;
+    --ap-surface:      #ffffff;
+    --ap-surface-alt:  #faf9f7;
+    --ap-border:       #e7e5e0;
+    --ap-border-strong:#d6d3cd;
+    --ap-text:         #1c1917;
+    --ap-text-muted:   #78716c;
+    --ap-text-light:   #a8a29e;
+
+    /* Sémantiques */
+    --ap-success:    #059669;
+    --ap-success-bg: #d1fae5;
+    --ap-warning:    #d97706;
+    --ap-warning-bg: #fef3c7;
+    --ap-danger:     #dc2626;
+    --ap-danger-bg:  #fee2e2;
+    --ap-info:       #0284c7;
+    --ap-info-bg:    #e0f2fe;
+
+    /* Typographie */
+    --ap-font:      'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --ap-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+    /* Rayons */
+    --ap-radius-sm: 6px;
+    --ap-radius:    8px;
+    --ap-radius-lg: 12px;
+    --ap-radius-xl: 16px;
+    --ap-radius-full: 999px;
+
+    /* Layout */
+    --ap-sidebar-width:  268px;
+    --ap-topbar-height:  64px;
+
+    /* Ombres (teinte indigo) */
+    --ap-shadow-xs: 0 1px 2px rgba(11, 20, 40, 0.04);
+    --ap-shadow-sm: 0 2px 4px rgba(11, 20, 40, 0.06);
+    --ap-shadow-md: 0 4px 12px rgba(11, 20, 40, 0.08);
+    --ap-shadow-lg: 0 12px 32px rgba(11, 20, 40, 0.12);
+    --ap-shadow-xl: 0 24px 48px rgba(11, 20, 40, 0.16);
+
+    /* Transitions */
+    --ap-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --ap-duration-fast: 150ms;
+    --ap-duration:      200ms;
+    --ap-duration-slow: 300ms;
+
+    /* Legacy (compat) */
+    --ap-primary:        var(--ap-indigo-600);
+    --ap-primary-hover:  var(--ap-indigo-700);
+    --ap-primary-light:  var(--ap-indigo-100);
+    --ap-accent:         var(--ap-brass-500);
+    --ap-accent-light:   var(--ap-brass-100);
+    --ap-text-inverse:   #ffffff;
+}
+
+/* ============================================================
+   3. BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
 html, body {
     height: 100%;
     margin: 0;
@@ -58,452 +121,1018 @@ html, body {
 
 body {
     font-family: var(--ap-font);
-    background: var(--ap-bg);
+    font-size: 15px;
+    line-height: 1.55;
     color: var(--ap-text);
-    line-height: 1.5;
+    background: var(--ap-bg);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
 a {
-    color: var(--ap-primary);
+    color: var(--ap-indigo-600);
     text-decoration: none;
+    transition: color var(--ap-duration-fast) var(--ap-ease);
 }
-a:hover {
-    color: var(--ap-primary-hover);
-    text-decoration: underline;
+a:hover { color: var(--ap-indigo-700); text-decoration: none; }
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ap-text);
+    line-height: 1.25;
 }
 
-/* ------------------------------------------------------------------
-   App shell (layout authentifié)
-   ------------------------------------------------------------------ */
-.app-shell {
-    min-height: 100vh;
+:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.25);
+    border-radius: var(--ap-radius-sm);
 }
+
+.ap-mono { font-family: var(--ap-font-mono); font-feature-settings: 'zero' 1; }
+
+/* ============================================================
+   4. APP SHELL
+   ============================================================ */
+.app-shell { min-height: 100vh; }
 
 .app-main {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    margin-left: 0;
+    transition: margin-left var(--ap-duration) var(--ap-ease);
+}
+
+@media (min-width: 992px) {
+    .app-main { margin-left: var(--ap-sidebar-width); }
 }
 
 .app-content {
     flex: 1;
-    padding: 1.5rem;
+    padding: 24px;
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+    animation: ap-fadein var(--ap-duration) var(--ap-ease);
+}
+
+@media (min-width: 1200px) {
+    .app-content { padding: 32px; }
 }
 
 .app-footer {
     border-top: 1px solid var(--ap-border);
-    padding: 0.75rem 1.5rem;
+    padding: 18px 24px;
     color: var(--ap-text-muted);
-    font-size: 0.8rem;
+    font-size: 12px;
     background: var(--ap-surface);
     text-align: center;
 }
 
-@media (min-width: 992px) {
-    .app-main {
-        margin-left: var(--ap-sidebar-width);
-    }
+@keyframes ap-fadein {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ------------------------------------------------------------------
-   Sidebar
-   ------------------------------------------------------------------ */
+/* ============================================================
+   5. SIDEBAR
+   ============================================================ */
 .app-sidebar {
-    background-color: var(--ap-primary) !important; /* Force le fond bleu face à Bootstrap */
-    color: var(--ap-text-inverse);
     width: var(--ap-sidebar-width);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    background-color: var(--ap-ink-900) !important;
+    background-image:
+        radial-gradient(ellipse at top left, rgba(59, 91, 219, 0.12) 0%, transparent 55%),
+        radial-gradient(ellipse at bottom right, rgba(201, 169, 97, 0.06) 0%, transparent 55%);
+    color: rgba(255, 255, 255, 0.85);
+    border-right: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 @media (min-width: 992px) {
     .app-sidebar {
         position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
+        top: 0; bottom: 0; left: 0;
         z-index: 1030;
         overflow-y: auto;
     }
+    .app-sidebar::-webkit-scrollbar { width: 6px; }
+    .app-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
 }
 
-.app-sidebar .sidebar-brand {
+.app-sidebar .offcanvas-header {
+    color: #fff;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Brand */
+.sidebar-brand {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 1.25rem 1.25rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    gap: 12px;
+    padding: 22px 20px;
     text-decoration: none;
-    color: var(--ap-text-inverse);
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: background var(--ap-duration-fast) var(--ap-ease);
 }
-.app-sidebar .sidebar-brand:hover {
+.sidebar-brand:hover {
+    background: rgba(255, 255, 255, 0.03);
+    color: #fff;
     text-decoration: none;
-    color: var(--ap-text-inverse);
-    background: rgba(255, 255, 255, 0.05);
 }
-.app-sidebar .sidebar-brand img {
-    width: 36px;
-    height: 36px;
+.brand-logo {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: var(--ap-radius-lg);
+    flex-shrink: 0;
 }
-.app-sidebar .sidebar-brand .brand-text {
+.brand-logo img {
+    width: 32px;
+    height: 32px;
+    display: block;
+}
+.brand-text {
     display: flex;
     flex-direction: column;
     line-height: 1.2;
+    min-width: 0;
 }
-.app-sidebar .sidebar-brand .brand-name {
+.brand-name {
     font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: 0.02em;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    color: #fff;
 }
-.app-sidebar .sidebar-brand .brand-sub {
-    font-size: 0.7rem;
-    opacity: 0.7;
+.brand-sub {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.45);
+    margin-top: 2px;
 }
 
-.app-sidebar .sidebar-nav {
-    padding: 1rem 0.75rem;
+/* Nav */
+.sidebar-nav {
     flex: 1;
+    padding: 16px 12px;
 }
-.app-sidebar .sidebar-section {
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 0.7rem;
+.sidebar-section {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 0.75rem 0.75rem 0.35rem;
+    padding: 18px 12px 8px;
 }
-.app-sidebar .sidebar-link {
+.sidebar-section:first-child { padding-top: 4px; }
+
+.sidebar-link {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.55rem 0.75rem;
+    gap: 12px;
+    padding: 10px 12px;
     border-radius: var(--ap-radius);
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 0.9rem;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 14px;
+    font-weight: 450;
     text-decoration: none;
-    margin-bottom: 0.15rem;
+    margin-bottom: 2px;
+    transition: background var(--ap-duration-fast) var(--ap-ease),
+                color var(--ap-duration-fast) var(--ap-ease);
 }
-.app-sidebar .sidebar-link:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--ap-text-inverse);
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
     text-decoration: none;
 }
-.app-sidebar .sidebar-link.active {
-    background: rgba(255, 255, 255, 0.15);
-    color: var(--ap-text-inverse);
+.sidebar-link.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
     font-weight: 500;
 }
-.app-sidebar .sidebar-link.disabled {
-    color: rgba(255, 255, 255, 0.4);
+.sidebar-link.active::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    background: var(--ap-brass-500);
+    border-radius: 0 3px 3px 0;
+}
+.sidebar-link.disabled {
+    color: rgba(255, 255, 255, 0.3);
     cursor: not-allowed;
     pointer-events: none;
 }
-.app-sidebar .sidebar-link i {
-    font-size: 1.1rem;
-    width: 1.25rem;
+.sidebar-link i {
+    font-size: 17px;
+    width: 20px;
     text-align: center;
+    flex-shrink: 0;
 }
-.app-sidebar .sidebar-badge {
+.sidebar-badge {
     margin-left: auto;
-    font-size: 0.65rem;
-    padding: 0.15rem 0.4rem;
-    background: rgba(255, 255, 255, 0.1);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    background: rgba(255, 255, 255, 0.08);
     border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Sidebar footer */
+.sidebar-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 14px 16px 18px;
+}
+.sidebar-tenant {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--ap-radius);
+    background: rgba(255, 255, 255, 0.04);
+}
+.sidebar-tenant-avatar {
+    width: 34px; height: 34px;
+    border-radius: var(--ap-radius);
+    background: linear-gradient(135deg, var(--ap-indigo-600), var(--ap-indigo-500));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.sidebar-tenant-info { min-width: 0; flex: 1; }
+.sidebar-tenant-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sidebar-tenant-plan {
+    font-size: 11px;
+    color: var(--ap-brass-500);
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
 
-.app-sidebar .sidebar-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 0.75rem 0.75rem 1rem;
-}
-.app-sidebar .sidebar-footer .tenant-info {
-    font-size: 0.75rem;
+/* Compat ancien sélecteur */
+.sidebar-footer .tenant-info {
+    font-size: 12px;
     color: rgba(255, 255, 255, 0.6);
-    padding: 0 0.75rem;
+    padding: 0 12px;
 }
 
-/* ------------------------------------------------------------------
-   Topbar
-   ------------------------------------------------------------------ */
+/* ============================================================
+   6. TOPBAR
+   ============================================================ */
 .app-topbar {
     height: var(--ap-topbar-height);
-    background: var(--ap-surface);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
     border-bottom: 1px solid var(--ap-border);
     display: flex;
     align-items: center;
-    padding: 0 1.5rem;
-    gap: 1rem;
+    padding: 0 24px;
+    gap: 16px;
     position: sticky;
     top: 0;
     z-index: 1020;
-    box-shadow: var(--ap-shadow-sm);
 }
-
-.app-topbar .topbar-toggle {
+.topbar-toggle {
     background: none;
     border: none;
     color: var(--ap-text);
-    font-size: 1.5rem;
-    padding: 0.25rem;
-    cursor: pointer;
+    font-size: 22px;
+    padding: 6px 8px;
     border-radius: var(--ap-radius);
+    cursor: pointer;
+    transition: background var(--ap-duration-fast) var(--ap-ease);
 }
-.app-topbar .topbar-toggle:hover {
-    background: var(--ap-primary-light);
-}
+.topbar-toggle:hover { background: var(--ap-indigo-50); }
 
-.app-topbar .topbar-title {
-    font-size: 1rem;
+.topbar-title-wrapper { min-width: 0; }
+.topbar-title {
+    font-size: 16px;
     font-weight: 600;
     color: var(--ap-text);
     margin: 0;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
+.topbar-spacer { flex: 1; }
 
-.app-topbar .topbar-spacer {
-    flex: 1;
-}
-
-.app-topbar .topbar-action {
+.topbar-action {
     background: none;
     border: none;
     color: var(--ap-text-muted);
-    font-size: 1.15rem;
-    padding: 0.4rem 0.5rem;
+    font-size: 18px;
+    padding: 8px 10px;
     border-radius: var(--ap-radius);
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: all var(--ap-duration-fast) var(--ap-ease);
+    position: relative;
 }
-.app-topbar .topbar-action:hover {
-    background: var(--ap-primary-light);
-    color: var(--ap-primary);
+.topbar-action:hover {
+    background: var(--ap-indigo-50);
+    color: var(--ap-indigo-600);
     text-decoration: none;
 }
 
-.app-topbar .user-menu {
+.topbar-badge {
+    position: absolute;
+    top: 2px; right: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--ap-danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    line-height: 1;
+}
+
+/* User menu */
+.user-menu {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.35rem 0.6rem;
-    border-radius: var(--ap-radius);
-    background: none;
-    border: none;
+    gap: 10px;
+    padding: 6px 10px 6px 6px;
+    border-radius: var(--ap-radius-full);
+    background: transparent;
+    border: 1px solid transparent;
     cursor: pointer;
     color: var(--ap-text);
     text-decoration: none;
+    transition: all var(--ap-duration-fast) var(--ap-ease);
 }
-.app-topbar .user-menu:hover {
-    background: var(--ap-primary-light);
+.user-menu:hover,
+.user-menu[aria-expanded="true"] {
+    background: var(--ap-indigo-50);
+    border-color: var(--ap-indigo-100);
     text-decoration: none;
     color: var(--ap-text);
 }
-.app-topbar .user-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--ap-primary);
-    color: var(--ap-text-inverse);
+.user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--ap-radius-full);
+    background: linear-gradient(135deg, var(--ap-indigo-600), var(--ap-indigo-500));
+    color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
 }
-.app-topbar .user-name {
-    font-size: 0.875rem;
+.user-name {
+    font-size: 13.5px;
     font-weight: 500;
+    color: var(--ap-text);
+}
+.user-chevron { color: var(--ap-text-light); font-size: 12px !important; }
+
+/* Dropdown premium */
+.ap-dropdown {
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    box-shadow: var(--ap-shadow-lg);
+    padding: 6px;
+    min-width: 240px;
+    margin-top: 8px !important;
+    animation: ap-dropdown-in var(--ap-duration-fast) var(--ap-ease);
+}
+@keyframes ap-dropdown-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.ap-dropdown .dropdown-item {
+    border-radius: var(--ap-radius-sm);
+    padding: 8px 12px;
+    font-size: 14px;
+    color: var(--ap-text);
+    transition: background var(--ap-duration-fast) var(--ap-ease);
+}
+.ap-dropdown .dropdown-item:hover {
+    background: var(--ap-indigo-50);
+    color: var(--ap-indigo-700);
+}
+.ap-dropdown .dropdown-header {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ap-text-muted);
+}
+.ap-dropdown .dropdown-divider {
+    margin: 4px 0;
+    border-color: var(--ap-border);
+}
+.dropdown-header-custom {
+    padding: 8px 12px 6px;
+    list-style: none;
+}
+.dropdown-user-info { line-height: 1.3; }
+.dropdown-user-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ap-text);
+}
+.dropdown-user-email {
+    font-size: 12px;
+    color: var(--ap-text-muted);
 }
 
-/* ------------------------------------------------------------------
-   Cartes (cards)
-   ------------------------------------------------------------------ */
+/* ============================================================
+   7. CARTES (cards)
+   ============================================================ */
 .ap-card {
     background: var(--ap-surface);
     border: 1px solid var(--ap-border);
-    border-radius: var(--ap-radius-lg);
-    box-shadow: var(--ap-shadow-sm);
-    padding: 1.25rem 1.5rem;
+    border-radius: var(--ap-radius-xl);
+    box-shadow: var(--ap-shadow-xs);
+    padding: 24px;
+    transition: box-shadow var(--ap-duration) var(--ap-ease),
+                border-color var(--ap-duration) var(--ap-ease);
 }
-.ap-card + .ap-card {
-    margin-top: 1rem;
-}
+.ap-card:hover { box-shadow: var(--ap-shadow-sm); }
+.ap-card + .ap-card { margin-top: 16px; }
+
 .ap-card-title {
-    font-size: 1rem;
+    font-size: 15px;
     font-weight: 600;
     color: var(--ap-text);
-    margin: 0 0 0.75rem;
+    margin: 0 0 4px;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
+    letter-spacing: -0.005em;
 }
-.ap-card-title i {
-    color: var(--ap-primary);
-    font-size: 1.1rem;
-}
+.ap-card-title i { color: var(--ap-indigo-600); font-size: 18px; }
 .ap-card-subtitle {
-    font-size: 0.85rem;
+    font-size: 13px;
     color: var(--ap-text-muted);
-    margin: -0.5rem 0 1rem;
+    margin: 0;
 }
 
-/* Cartes statistiques */
+.ap-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.ap-card-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ap-indigo-600);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.ap-card-link:hover { color: var(--ap-indigo-700); text-decoration: none; }
+
+/* ============================================================
+   8. KPI / STAT
+   ============================================================ */
 .ap-stat {
     background: var(--ap-surface);
     border: 1px solid var(--ap-border);
-    border-radius: var(--ap-radius-lg);
-    padding: 1.15rem 1.25rem;
+    border-radius: var(--ap-radius-xl);
+    padding: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    box-shadow: var(--ap-shadow-xs);
+    transition: all var(--ap-duration) var(--ap-ease);
     height: 100%;
-    box-shadow: var(--ap-shadow-sm);
-    transition: box-shadow 0.15s ease;
 }
 .ap-stat:hover {
     box-shadow: var(--ap-shadow-md);
+    border-color: var(--ap-border-strong);
+    transform: translateY(-1px);
 }
-.ap-stat .stat-label {
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--ap-text-muted);
-    font-weight: 600;
-    display: flex;
+
+.ap-stat-icon {
+    width: 44px; height: 44px;
+    border-radius: var(--ap-radius-lg);
+    display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.5rem;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
 }
-.ap-stat .stat-label i {
-    font-size: 1rem;
-    color: var(--ap-primary);
+.ap-stat-icon-indigo { background: var(--ap-indigo-100); color: var(--ap-indigo-600); }
+.ap-stat-icon-cyan   { background: #e0f2fe; color: #0284c7; }
+.ap-stat-icon-emerald{ background: #d1fae5; color: #059669; }
+.ap-stat-icon-amber  { background: #fef3c7; color: #d97706; }
+.ap-stat-icon-red    { background: #fee2e2; color: #dc2626; }
+.ap-stat-icon-brass  { background: var(--ap-brass-100); color: var(--ap-brass-600); }
+
+.ap-stat-body { min-width: 0; flex: 1; }
+.ap-stat .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    margin-bottom: 4px;
+    display: block;
 }
 .ap-stat .stat-value {
-    font-size: 1.75rem;
+    font-size: 26px;
     font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--ap-text);
     line-height: 1.1;
+    font-feature-settings: 'tnum' 1;
 }
-.ap-stat .stat-hint {
-    font-size: 0.78rem;
-    color: var(--ap-text-light);
-    margin-top: 0.35rem;
+.ap-stat .stat-value small {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ap-text-muted);
+    margin-left: 2px;
 }
 .ap-stat .stat-value.placeholder {
     color: var(--ap-text-light);
     font-weight: 500;
 }
+.ap-stat .stat-hint {
+    font-size: 12px;
+    color: var(--ap-text-light);
+    margin-top: 6px;
+}
 
-/* ------------------------------------------------------------------
-   Boutons (compléments Bootstrap)
-   ------------------------------------------------------------------ */
+/* Ancien format (sans icône) — compat pages non refondues */
+.ap-stat:not(:has(.ap-stat-icon)) {
+    display: block;
+    padding: 20px;
+}
+
+/* ============================================================
+   9. HERO (banner premium)
+   ============================================================ */
+.ap-hero {
+    position: relative;
+    background: linear-gradient(135deg, var(--ap-ink-900) 0%, var(--ap-ink-700) 100%);
+    color: #fff;
+    border-radius: var(--ap-radius-xl);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    overflow: hidden;
+    box-shadow: var(--ap-shadow-md);
+}
+.ap-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at top right, rgba(201, 169, 97, 0.18) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom left, rgba(59, 91, 219, 0.22) 0%, transparent 50%);
+    pointer-events: none;
+}
+.ap-hero-content { position: relative; z-index: 1; min-width: 0; flex: 1; }
+.ap-hero-greeting {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.65);
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+}
+.ap-hero-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+.ap-hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+.ap-hero-meta-text {
+    color: rgba(255, 255, 255, 0.7);
+}
+.ap-hero-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* ============================================================
+   10. BOUTONS
+   ============================================================ */
+/* Base Bootstrap override — gap, radius, weight */
+.btn {
+    font-family: var(--ap-font);
+    font-weight: 500;
+    border-radius: var(--ap-radius);
+    transition: all var(--ap-duration-fast) var(--ap-ease);
+    letter-spacing: -0.005em;
+}
+.btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.3) !important;
+}
+
+/* Bouton primaire premium */
 .btn-ap-primary {
-    background: var(--ap-primary);
-    border-color: var(--ap-primary);
-    color: var(--ap-text-inverse);
+    background: var(--ap-indigo-600);
+    border: 1px solid var(--ap-indigo-600);
+    color: #fff;
+    padding: 9px 16px;
+    box-shadow: 0 1px 2px rgba(59, 91, 219, 0.18);
 }
-.btn-ap-primary:hover, .btn-ap-primary:focus {
-    background: var(--ap-primary-hover);
-    border-color: var(--ap-primary-hover);
-    color: var(--ap-text-inverse);
+.btn-ap-primary:hover,
+.btn-ap-primary:focus {
+    background: var(--ap-indigo-700);
+    border-color: var(--ap-indigo-700);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(59, 91, 219, 0.25);
 }
+.btn-ap-primary:active {
+    transform: translateY(0);
+    box-shadow: var(--ap-shadow-xs);
+}
+
+/* Bouton outline premium */
 .btn-ap-outline {
     background: transparent;
-    border-color: var(--ap-primary);
-    color: var(--ap-primary);
+    border: 1px solid var(--ap-border-strong);
+    color: var(--ap-text);
+    padding: 9px 16px;
 }
 .btn-ap-outline:hover {
-    background: var(--ap-primary);
-    color: var(--ap-text-inverse);
+    background: var(--ap-indigo-50);
+    border-color: var(--ap-indigo-600);
+    color: var(--ap-indigo-700);
 }
 
-/* ------------------------------------------------------------------
-   Alertes / messages
-   ------------------------------------------------------------------ */
-.ap-messages {
+/* Bouton brass (accent premium — hero) */
+.btn-ap-brass {
+    background: var(--ap-brass-500);
+    border: 1px solid var(--ap-brass-500);
+    color: var(--ap-ink-900);
+    padding: 9px 16px;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+.btn-ap-brass:hover,
+.btn-ap-brass:focus {
+    background: var(--ap-brass-600);
+    border-color: var(--ap-brass-600);
+    color: var(--ap-ink-900);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(201, 169, 97, 0.35);
+}
+
+/* Bouton ghost light (sur fond sombre) */
+.btn-ap-ghost-light {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 9px 16px;
+}
+.btn-ap-ghost-light:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #fff;
+}
+
+/* btn-sm ajustement */
+.btn.btn-sm {
+    padding: 5px 10px;
+    font-size: 13px;
+    border-radius: var(--ap-radius-sm);
+}
+.btn.btn-lg {
+    padding: 12px 22px;
+    font-size: 15px;
+    border-radius: var(--ap-radius-lg);
+}
+
+/* ============================================================
+   11. FORMULAIRES
+   ============================================================ */
+.form-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ap-text);
+    margin-bottom: 6px;
+}
+.form-label.fw-semibold { font-weight: 600; }
+
+.form-control,
+.form-select {
+    font-family: var(--ap-font);
+    font-size: 14px;
+    color: var(--ap-text);
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border-strong);
+    border-radius: var(--ap-radius);
+    padding: 9px 12px;
+    transition: border-color var(--ap-duration-fast) var(--ap-ease),
+                box-shadow var(--ap-duration-fast) var(--ap-ease);
+}
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--ap-indigo-600);
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.15);
+    outline: none;
+}
+.form-control::placeholder { color: var(--ap-text-light); }
+
+.form-control-sm, .form-select-sm {
+    padding: 6px 10px;
+    font-size: 13px;
+    border-radius: var(--ap-radius-sm);
+}
+
+.form-text {
+    font-size: 12px;
+    color: var(--ap-text-muted);
+    margin-top: 4px;
+}
+.help-text { font-size: 12px; color: var(--ap-text-muted); margin-top: 4px; }
+
+/* Erreurs */
+.errorlist {
     list-style: none;
     padding: 0;
-    margin: 0 0 1rem 0;
+    margin: 4px 0 0;
+    color: var(--ap-danger);
+    font-size: 12px;
 }
-.ap-alert {
-    padding: 0.75rem 1rem;
-    border-radius: var(--ap-radius);
-    margin-bottom: 0.5rem;
-    border-left: 4px solid;
-    font-size: 0.9rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-}
-.ap-alert i {
-    font-size: 1.05rem;
-    flex-shrink: 0;
-}
-.ap-alert-success { background: var(--ap-success-bg); border-color: var(--ap-success); color: #065f46; }
-.ap-alert-info    { background: var(--ap-info-bg); border-color: var(--ap-info); color: #1e3a8a; }
-.ap-alert-warning { background: var(--ap-warning-bg); border-color: var(--ap-warning); color: #92400e; }
-.ap-alert-error,
-.ap-alert-danger  { background: var(--ap-danger-bg); border-color: var(--ap-danger); color: #991b1b; }
+.errorlist li { margin-bottom: 2px; }
 
-/* ------------------------------------------------------------------
-   Badges & tags
-   ------------------------------------------------------------------ */
+/* Checkbox / radio */
+.form-check-input:checked {
+    background-color: var(--ap-indigo-600);
+    border-color: var(--ap-indigo-600);
+}
+.form-check-input:focus {
+    border-color: var(--ap-indigo-600);
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.15);
+}
+
+/* ============================================================
+   12. TABLES
+   ============================================================ */
+.table {
+    color: var(--ap-text);
+    font-size: 14px;
+    margin-bottom: 0;
+}
+.table thead th,
+.table-light th {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    background: var(--ap-surface-alt) !important;
+    border-bottom: 1px solid var(--ap-border);
+    padding: 12px 16px;
+    white-space: nowrap;
+}
+.table tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--ap-border);
+    vertical-align: middle;
+}
+.table tbody tr:last-child td { border-bottom: 0; }
+
+.table-hover tbody tr { transition: background var(--ap-duration-fast) var(--ap-ease); }
+.table-hover tbody tr:hover { background: var(--ap-indigo-50); }
+
+.table-sm thead th { padding: 10px 12px; }
+.table-sm tbody td { padding: 10px 12px; font-size: 13px; }
+
+/* ============================================================
+   13. BADGES
+   ============================================================ */
 .ap-badge {
     display: inline-flex;
     align-items: center;
-    padding: 0.2rem 0.55rem;
-    font-size: 0.72rem;
+    gap: 4px;
+    padding: 3px 9px;
+    font-size: 11px;
     font-weight: 600;
-    border-radius: 999px;
+    border-radius: var(--ap-radius-full);
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    line-height: 1.4;
+    white-space: nowrap;
 }
-.ap-badge-success { background: var(--ap-success-bg); color: #065f46; }
-.ap-badge-warning { background: var(--ap-warning-bg); color: #92400e; }
-.ap-badge-danger  { background: var(--ap-danger-bg); color: #991b1b; }
-.ap-badge-info    { background: var(--ap-info-bg); color: #1e3a8a; }
-.ap-badge-neutral { background: var(--ap-border); color: var(--ap-text); }
+.ap-badge-success { background: var(--ap-success-bg); color: var(--ap-success); }
+.ap-badge-warning { background: var(--ap-warning-bg); color: var(--ap-warning); }
+.ap-badge-danger  { background: var(--ap-danger-bg);  color: var(--ap-danger); }
+.ap-badge-info    { background: var(--ap-info-bg);    color: var(--ap-info); }
+.ap-badge-neutral { background: #f3f1ed; color: var(--ap-text-muted); }
+.ap-badge-brass   { background: var(--ap-brass-100);  color: var(--ap-brass-600); }
 
-/* ------------------------------------------------------------------
-   Placeholder pour contenu à venir
-   ------------------------------------------------------------------ */
+/* Compat ancien format (classes multiples) */
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   14. ALERTES (flash messages)
+   ============================================================ */
+.ap-messages { list-style: none; padding: 0; margin: 0 0 20px; }
+
+.ap-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    border-radius: var(--ap-radius-lg);
+    font-size: 14px;
+    border: 1px solid;
+    animation: ap-fadein var(--ap-duration) var(--ap-ease);
+}
+.ap-alert-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+.ap-alert-text { flex: 1; line-height: 1.5; }
+.ap-alert-close {
+    background: none;
+    border: none;
+    color: inherit;
+    opacity: 0.5;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 4px;
+    margin-left: auto;
+    transition: opacity var(--ap-duration-fast) var(--ap-ease);
+}
+.ap-alert-close:hover { opacity: 1; }
+
+.ap-alert-success { background: var(--ap-success-bg); border-color: #a7f3d0; color: #065f46; }
+.ap-alert-info    { background: var(--ap-info-bg);    border-color: #bae6fd; color: #075985; }
+.ap-alert-warning { background: var(--ap-warning-bg); border-color: #fde68a; color: #92400e; }
+.ap-alert-error,
+.ap-alert-danger  { background: var(--ap-danger-bg);  border-color: #fecaca; color: #991b1b; }
+
+/* Banners (dashboard action alerts) */
+.ap-alert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+a.ap-alert {
+    text-decoration: none;
+    transition: all var(--ap-duration-fast) var(--ap-ease);
+}
+a.ap-alert:hover {
+    transform: translateY(-1px);
+    text-decoration: none;
+    box-shadow: var(--ap-shadow-sm);
+}
+.ap-alert-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ap-alert-body strong { font-weight: 600; font-size: 14px; }
+.ap-alert-body span { font-size: 12px; opacity: 0.8; }
+.ap-alert-arrow { color: currentColor; opacity: 0.4; align-self: center; }
+
+/* ============================================================
+   15. PLACEHOLDER (empty state simple)
+   ============================================================ */
 .ap-placeholder {
     text-align: center;
-    padding: 3rem 1rem;
+    padding: 40px 20px;
     color: var(--ap-text-muted);
 }
 .ap-placeholder i {
-    font-size: 2.5rem;
+    font-size: 40px;
     color: var(--ap-text-light);
-    margin-bottom: 0.75rem;
+    margin-bottom: 12px;
     display: block;
 }
 .ap-placeholder h3 {
-    font-size: 1rem;
+    font-size: 15px;
     font-weight: 600;
     color: var(--ap-text);
-    margin: 0 0 0.25rem;
+    margin: 0 0 4px;
 }
-.ap-placeholder p {
-    font-size: 0.85rem;
-    margin: 0;
+.ap-placeholder p { font-size: 13px; margin: 0; }
+
+/* Nouvel empty state */
+.ap-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--ap-text-muted);
+}
+.ap-empty i {
+    font-size: 32px;
+    color: var(--ap-text-light);
+    display: block;
+    margin-bottom: 8px;
+}
+.ap-empty p { font-size: 13px; margin: 0; }
+.ap-empty-sm { padding: 24px 16px; }
+.ap-empty-sm i { font-size: 24px; }
+
+/* ============================================================
+   16. CHARTS
+   ============================================================ */
+.ap-charts-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+@media (max-width: 991px) {
+    .ap-charts-grid { grid-template-columns: 1fr; }
+}
+.ap-card-chart { padding: 24px; }
+.ap-chart-container {
+    position: relative;
+    height: 260px;
+    margin-top: 8px;
 }
 
-/* ------------------------------------------------------------------
-   Utilitaires
-   ------------------------------------------------------------------ */
-.ap-text-muted { color: var(--ap-text-muted); }
-.ap-text-light { color: var(--ap-text-light); }
-.ap-mt-0 { margin-top: 0; }
-.ap-mt-1 { margin-top: 0.5rem; }
-.ap-mt-2 { margin-top: 1rem; }
-.ap-mb-2 { margin-bottom: 1rem; }
+/* ============================================================
+   17. ACTIVITY GRID
+   ============================================================ */
+.ap-activity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+@media (max-width: 767px) {
+    .ap-activity-grid { grid-template-columns: 1fr; }
+}
+.ap-activity-list { list-style: none; margin: 0; padding: 0; }
+.ap-activity-item { border-bottom: 1px solid var(--ap-border); }
+.ap-activity-item:last-child { border-bottom: 0; }
+.ap-activity-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    text-decoration: none;
+    color: var(--ap-text);
+    transition: color var(--ap-duration-fast) var(--ap-ease);
+}
+.ap-activity-link:hover { color: var(--ap-indigo-700); text-decoration: none; }
+.ap-activity-body { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.ap-activity-title { font-weight: 600; font-size: 14px; color: inherit; }
+.ap-activity-meta  { font-size: 12px; color: var(--ap-text-muted); }
 
-/* ------------------------------------------------------------------
-   Page publique (landing anonyme)
-   ------------------------------------------------------------------ */
+/* ============================================================
+   18. PUBLIC (landing anonyme)
+   ============================================================ */
 .public-shell {
     min-height: 100vh;
     display: flex;
@@ -511,85 +1140,92 @@ a:hover {
     background: var(--ap-bg);
 }
 .public-header {
-    background: var(--ap-primary);
-    color: var(--ap-text-inverse);
-    padding: 1rem 1.5rem;
+    background: var(--ap-ink-900);
+    color: #fff;
+    padding: 16px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 .public-header .public-brand {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    color: var(--ap-text-inverse);
+    gap: 10px;
+    color: #fff;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 15px;
     text-decoration: none;
 }
-.public-header .public-brand:hover {
-    color: var(--ap-text-inverse);
-    text-decoration: none;
-}
-.public-header .public-brand img {
-    width: 32px;
-    height: 32px;
-}
-.public-header .public-nav {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-}
-.public-header .public-nav .btn {
-    padding: 0.4rem 0.9rem;
-    font-size: 0.85rem;
-}
-.public-main {
-    flex: 1;
-    padding: 3rem 1.5rem;
-}
-.public-hero {
-    max-width: 960px;
-    margin: 0 auto;
-    text-align: center;
-}
+.public-header .public-brand:hover { color: #fff; text-decoration: none; }
+.public-header .public-brand img { width: 32px; height: 32px; }
+.public-header .public-nav { display: flex; gap: 8px; align-items: center; }
+.public-main { flex: 1; padding: 60px 24px; }
+.public-hero { max-width: 900px; margin: 0 auto; text-align: center; }
 .public-hero h1 {
-    font-size: 2.25rem;
-    font-weight: 700;
-    color: var(--ap-primary);
-    margin: 0 0 1rem;
-    line-height: 1.15;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ap-ink-900);
+    margin: 0 0 16px;
+    line-height: 1.1;
 }
 .public-hero .lead {
-    font-size: 1.1rem;
+    font-size: 17px;
     color: var(--ap-text-muted);
-    margin: 0 auto 2rem;
+    margin: 0 auto 32px;
     max-width: 640px;
 }
 .public-hero .cta {
     display: inline-flex;
-    gap: 0.75rem;
+    gap: 12px;
     flex-wrap: wrap;
     justify-content: center;
 }
 .public-footer {
     text-align: center;
-    padding: 1.5rem;
+    padding: 24px;
     color: var(--ap-text-muted);
-    font-size: 0.8rem;
+    font-size: 12px;
     border-top: 1px solid var(--ap-border);
     background: var(--ap-surface);
 }
 
+/* ============================================================
+   19. UTILITAIRES
+   ============================================================ */
+.ap-text-muted { color: var(--ap-text-muted) !important; }
+.ap-text-light { color: var(--ap-text-light) !important; }
+.ap-mono { font-family: var(--ap-font-mono); font-feature-settings: 'zero' 1; }
+
+/* ============================================================
+   20. RESPONSIVE
+   ============================================================ */
+@media (max-width: 991px) {
+    .app-content { padding: 16px; }
+    .ap-hero { padding: 20px 20px; flex-direction: column; align-items: stretch; }
+    .ap-hero-title { font-size: 20px; }
+    .ap-hero-actions { width: 100%; }
+    .ap-hero-actions .btn { flex: 1; }
+    .ap-card { padding: 18px; }
+    .ap-stat { padding: 16px; }
+    .ap-stat .stat-value { font-size: 22px; }
+}
+
 @media (max-width: 640px) {
-    .public-hero h1 {
-        font-size: 1.6rem;
-    }
-    .public-hero .lead {
-        font-size: 1rem;
-    }
-    .app-content {
-        padding: 1rem;
-    }
+    .public-hero h1 { font-size: 28px; }
+    .public-hero .lead { font-size: 15px; }
+    .topbar-title { font-size: 15px; }
+}
+
+/* ============================================================
+   21. PRINT
+   ============================================================ */
+@media print {
+    .app-sidebar, .app-topbar, .app-footer, .no-print { display: none !important; }
+    .app-main { margin-left: 0 !important; }
+    .app-content { padding: 0 !important; }
+    .ap-card { box-shadow: none; border-color: #ccc; page-break-inside: avoid; }
+    a[href]::after { content: ''; }
 }
