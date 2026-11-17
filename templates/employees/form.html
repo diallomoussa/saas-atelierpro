@@ -22,7 +22,7 @@
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
         <div class="ap-card">
-            <form method="post" novalidate>
+            <form method="post" novalidate id="employeeForm">
                 {% csrf_token %}
                 
                 <div class="ap-form-section">
@@ -48,16 +48,32 @@
                 </div>
 
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-cash"></i> Contrat</h4>
+                    <h4 class="ap-form-section-title"><i class="bi bi-cash"></i> Contrat et Rémunération</h4>
                     <div class="row g-3">
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="{{ form.hire_date.id_for_label }}">{{ form.hire_date.label }}</label>
                             {{ form.hire_date }}{{ form.hire_date.errors }}
                         </div>
+                        
+                        <!-- NOUVEAU : Mode de rémunération -->
                         <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.salary_type.id_for_label }}">{{ form.salary_type.label }}</label>
+                            {{ form.salary_type }}{{ form.salary_type.errors }}
+                        </div>
+
+                        <!-- Champ mensuel (affiché par défaut) -->
+                        <div class="col-12 col-md-6" id="monthly-salary-group">
                             <label class="form-label" for="{{ form.monthly_salary.id_for_label }}">{{ form.monthly_salary.label }}</label>
                             {{ form.monthly_salary }}{{ form.monthly_salary.errors }}
                         </div>
+
+                        <!-- Champ par complet (caché par défaut) -->
+                        <div class="col-12 col-md-6 d-none" id="per-complete-group">
+                            <label class="form-label" for="{{ form.price_per_complet.id_for_label }}">{{ form.price_per_complet.label }}</label>
+                            {{ form.price_per_complet }}{{ form.price_per_complet.errors }}
+                            <div class="form-text">Montant payé par vêtement cousu.</div>
+                        </div>
+
                         <div class="col-12 mt-3">
                             <div class="form-check">
                                 {{ form.is_active }}
@@ -85,4 +101,29 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const salaryTypeSelect = document.getElementById("id_salary_type");
+        const monthlyGroup = document.getElementById("monthly-salary-group");
+        const perCompleteGroup = document.getElementById("per-complete-group");
+
+        function toggleSalaryFields() {
+            if (salaryTypeSelect.value === "per_complete") {
+                monthlyGroup.classList.add("d-none");
+                perCompleteGroup.classList.remove("d-none");
+            } else {
+                monthlyGroup.classList.remove("d-none");
+                perCompleteGroup.classList.add("d-none");
+            }
+        }
+
+        // Écouter le changement
+        salaryTypeSelect.addEventListener("change", toggleSalaryFields);
+        // Exécuter au chargement
+        toggleSalaryFields();
+    });
+</script>
 {% endblock %}

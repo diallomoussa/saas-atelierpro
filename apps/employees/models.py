@@ -10,11 +10,7 @@ from apps.core.models import TenantAwareModel
 
 
 class Employee(TenantAwareModel):
-    """Fiche employé d'un atelier.
-
-    Un employé peut être lié (optionnellement) à un compte utilisateur
-    (pour ceux qui se connectent) mais existe indépendamment.
-    """
+    """Fiche employé d'un atelier."""
 
     class Function(models.TextChoices):
         COUTURIER = "couturier", "Couturier / Couturière"
@@ -24,6 +20,10 @@ class Employee(TenantAwareModel):
         MANAGER = "manager", "Manager d'atelier"
         CAISSIER = "caissier", "Caissier / Caissière"
         OTHER = "other", "Autre"
+
+    class SalaryType(models.TextChoices):
+        MONTHLY = "monthly", "Salaire mensuel"
+        PER_COMPLETE = "per_complete", "Par complet (à la pièce)"
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -41,6 +41,14 @@ class Employee(TenantAwareModel):
     )
     phone = models.CharField("téléphone", max_length=30, blank=True)
     hire_date = models.DateField("date d'embauche", null=True, blank=True)
+    
+    # NOUVEAU : Mode de rémunération
+    salary_type = models.CharField(
+        "mode de rémunération",
+        max_length=20,
+        choices=SalaryType.choices,
+        default=SalaryType.MONTHLY,
+    )
     monthly_salary = models.DecimalField(
         "salaire mensuel (FCFA)",
         max_digits=12,
@@ -48,6 +56,15 @@ class Employee(TenantAwareModel):
         null=True,
         blank=True,
     )
+    price_per_complet = models.DecimalField(
+        "prix par complet (FCFA)",
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Montant payé pour un vêtement / complet cousu.",
+    )
+
     is_active = models.BooleanField("actif", default=True, db_index=True)
     notes = models.TextField("notes", blank=True)
 

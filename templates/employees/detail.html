@@ -35,7 +35,7 @@
     <div class="col-12 col-lg-5">
         <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-person-vcard"></i> Informations</h3>
-            <dl class="row small mb-0 mt-3">
+                        <dl class="row small mb-0 mt-3">
                 <dt class="col-5 ap-text-muted">Fonction</dt>
                 <dd class="col-7">{{ employee.get_function_display }}</dd>
                 
@@ -45,10 +45,20 @@
                 <dt class="col-5 ap-text-muted">Date d'embauche</dt>
                 <dd class="col-7">{{ employee.hire_date|date:"d/m/Y"|default:"—" }}</dd>
                 
+                <dt class="col-5 ap-text-muted">Mode de rémunération</dt>
+                <dd class="col-7">{{ employee.get_salary_type_display }}</dd>
+                
+                {% if employee.salary_type == 'monthly' %}
                 <dt class="col-5 ap-text-muted">Salaire mensuel</dt>
-                <dd class="col-7 ap-mono">
+                <dd class="col-7 ap-mono fw-semibold">
                     {% if employee.monthly_salary %}{{ employee.monthly_salary|floatformat:0 }} FCFA{% else %}—{% endif %}
                 </dd>
+                {% else %}
+                <dt class="col-5 ap-text-muted">Prix par complet</dt>
+                <dd class="col-7 ap-mono fw-semibold">
+                    {% if employee.price_per_complet %}{{ employee.price_per_complet|floatformat:0 }} FCFA{% else %}—{% endif %}
+                </dd>
+                {% endif %}
                 
                 <dt class="col-5 ap-text-muted">Statut</dt>
                 <dd class="col-7">
