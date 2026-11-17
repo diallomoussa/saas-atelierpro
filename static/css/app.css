@@ -1555,3 +1555,24 @@ label.form-label.required::after {
     font-size: 1.4em;
     opacity: 0.9;
 }
+/* ============================================================
+   27. FIX UPLOAD DE FICHIERS (Phase 4)
+   ============================================================ */
+
+/* Cache le texte par défaut de Django "Actuellement: ..." */
+input[type="file"] + a {
+    display: none !important;
+}
+
+/* Améliore l'espacement de la case "Effacer" */
+input[type="checkbox"][name$="-clear"] {
+    margin-left: 12px;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+
+/* Ajuste la taille de l'input file */
+input[type="file"].form-control {
+    padding: 8px 12px;
+    line-height: 1.5;
+}

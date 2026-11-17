@@ -3,63 +3,83 @@
 {% block page_title %}Notifications{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <div class="d-flex gap-2">
-        <a href="?mode=all" class="btn btn-sm {% if mode != 'unread' %}btn-ap-primary{% else %}btn-outline-secondary{% endif %}">Toutes</a>
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <div>
+            <h2 class="ap-page-title">Notifications</h2>
+            <p class="ap-page-subtitle">Alertes et rappels de votre atelier.</p>
+        </div>
+    </div>
+    <div class="ap-page-header-right">
+        {% if unread_count %}
+        <form method="post" action="{% url 'notifications:mark_all_read' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ap-outline">
+                <i class="bi bi-check2-all me-1"></i> Tout marquer comme lu
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="ap-toolbar">
+    <div class="btn-group" role="group">
+        <a href="?mode=all" class="btn btn-sm {% if mode != 'unread' %}btn-ap-primary{% else %}btn-outline-secondary{% endif %}">
+            Toutes
+        </a>
         <a href="?mode=unread" class="btn btn-sm {% if mode == 'unread' %}btn-ap-primary{% else %}btn-outline-secondary{% endif %}">
-            Non lues {% if unread_count %}<span class="badge bg-danger ms-1">{{ unread_count }}</span>{% endif %}
+            Non lues
+            {% if unread_count %}<span class="ap-badge ap-badge-danger ms-2">{{ unread_count }}</span>{% endif %}
         </a>
     </div>
-    {% if unread_count %}
-    <form method="post" action="{% url 'notifications:mark_all_read' %}" class="m-0">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-check2-all me-1"></i> Tout marquer comme lu
-        </button>
-    </form>
-    {% endif %}
 </div>
 
 {% if notifications %}
 <div class="ap-card p-0">
     <ul class="list-unstyled mb-0">
-    {% for n in notifications %}
-        <li class="border-bottom d-flex align-items-start gap-3 p-3 {% if not n.is_read %}bg-light{% endif %}">
-            <div class="flex-shrink-0">
-                {% if n.priority == 'danger' %}<i class="bi bi-exclamation-octagon-fill fs-5 text-danger"></i>
-                {% elif n.priority == 'warning' %}<i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
-                {% else %}<i class="bi bi-info-circle-fill fs-5 text-primary"></i>{% endif %}
+        {% for n in notifications %}
+        <li class="ap-list-item" style="{% if not n.is_read %}background: var(--ap-indigo-50);{% endif %}">
+            <div class="ap-stat-icon {% if n.priority == 'danger' %}ap-stat-icon-red{% elif n.priority == 'warning' %}ap-stat-icon-amber{% else %}ap-stat-icon-indigo{% endif %}">
+                {% if n.priority == 'danger' %}<i class="bi bi-exclamation-octagon-fill"></i>
+                {% elif n.priority == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+                {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
             </div>
-            <div class="flex-grow-1">
-                <div class="d-flex justify-content-between align-items-baseline">
-                    <strong class="{% if n.is_read %}text-muted{% endif %}">{{ n.title }}</strong>
-                    <small class="ap-text-muted">{{ n.created_at|date:"d/m/Y H:i" }}</small>
+            <div class="ap-list-item-body">
+                <div class="ap-list-item-title {% if n.is_read %}ap-text-muted{% endif %}">
+                    {{ n.title }}
                 </div>
-                {% if n.message %}<p class="small mb-1">{{ n.message }}</p>{% endif %}
-                <div class="small">
+                {% if n.message %}
+                <div class="ap-list-item-meta">
+                    {{ n.message }}
+                </div>
+                {% endif %}
+                <div class="ap-list-item-meta mt-1">
                     <span class="ap-badge ap-badge-neutral">{{ n.get_notification_type_display }}</span>
+                    <span class="ap-text-light">·</span>
+                    <span>{{ n.created_at|date:"d/m/Y H:i" }}</span>
                 </div>
             </div>
-            {% if not n.is_read or n.link %}
-            <div class="flex-shrink-0">
+            <div class="ap-list-item-actions">
                 <form method="post" action="{% url 'notifications:mark_read' n.pk %}" class="m-0">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-sm {% if n.link %}btn-ap-outline{% else %}btn-outline-secondary{% endif %}">
-                        {% if n.link %}Voir{% else %}Lu{% endif %}
+                        {% if n.link %}<i class="bi bi-arrow-right me-1"></i> Voir{% else %}Lu{% endif %}
                     </button>
                 </form>
             </div>
-            {% endif %}
         </li>
-    {% endfor %}
+        {% endfor %}
     </ul>
 </div>
 {% include "partials/_pagination.html" %}
+
 {% else %}
-<div class="ap-card"><div class="ap-placeholder">
-    <i class="bi bi-bell-slash"></i>
-    <h3>Aucune notification</h3>
-    <p>Vous êtes à jour.</p>
-</div></div>
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-bell-slash"></i>
+        <h3>{% if mode == 'unread' %}Aucune notification non lue{% else %}Aucune notification{% endif %}</h3>
+        <p>Vous êtes à jour.</p>
+    </div>
+</div>
 {% endif %}
 {% endblock %}

@@ -3,77 +3,120 @@
 {% block page_title %}Paramètres{% endblock %}
 
 {% block content %}
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <div>
+            <h2 class="ap-page-title">Paramètres</h2>
+            <p class="ap-page-subtitle">Identité, coordonnées et documents imprimés de votre atelier.</p>
+        </div>
+    </div>
+</div>
+
 {% include "settings/_settings_tabs.html" with active_tab="general" %}
 
 <div class="row g-3">
     <div class="col-12 col-lg-8">
         <div class="ap-card">
-            <h3 class="ap-card-title"><i class="bi bi-shop"></i> Identité de l'atelier</h3>
+            {% if name_form.non_field_errors or settings_form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
+                <div class="ap-alert-text">
+                    {% for e in name_form.non_field_errors %}{{ e }}<br>{% endfor %}
+                    {% for e in settings_form.non_field_errors %}{{ e }}<br>{% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
             <form method="post" enctype="multipart/form-data" novalidate>
                 {% csrf_token %}
-                <div class="row g-3">
-                    <div class="col-12 col-md-8">
-                        <label class="form-label fw-semibold">{{ name_form.name.label }} *</label>
-                        {{ name_form.name }}{{ name_form.name.errors }}
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <label class="form-label fw-semibold">Identifiant</label>
-                        <input class="form-control" value="{{ current_tenant.slug }}" readonly>
-                        <div class="form-text small">Non modifiable.</div>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label fw-semibold">{{ settings_form.logo.label }}</label>
-                        {{ settings_form.logo }}{{ settings_form.logo.errors }}
-                        {% if current_tenant.tenant_settings.logo %}
-                        <div class="mt-2">
-                            <img src="{{ current_tenant.tenant_settings.logo.url }}" alt="Logo" style="max-height:60px;border-radius:6px;">
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-shop"></i> Identité de l'atelier</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-8">
+                            <label class="form-label required" for="{{ name_form.name.id_for_label }}">{{ name_form.name.label }}</label>
+                            {{ name_form.name }}{{ name_form.name.errors }}
                         </div>
-                        {% endif %}
-                        <div class="form-text small">PNG, JPG ou SVG. 2 Mo maximum.</div>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">{{ settings_form.phone.label }}</label>
-                        {{ settings_form.phone }}{{ settings_form.phone.errors }}
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">{{ settings_form.email.label }}</label>
-                        {{ settings_form.email }}{{ settings_form.email.errors }}
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label fw-semibold">{{ settings_form.address.label }}</label>
-                        {{ settings_form.address }}{{ settings_form.address.errors }}
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <label class="form-label fw-semibold">{{ settings_form.currency.label }}</label>
-                        {{ settings_form.currency }}
-                    </div>
-                    <div class="col-12 col-md-8">
-                        <label class="form-label fw-semibold">{{ settings_form.timezone.label }}</label>
-                        {{ settings_form.timezone }}{{ settings_form.timezone.errors }}
-                    </div>
-                </div>
-
-                <hr class="my-4">
-                <h4 class="h6 mb-3">Documents imprimés</h4>
-                <div class="row g-3">
-                    <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">{{ settings_form.default_reference_prefix.label }}</label>
-                        {{ settings_form.default_reference_prefix }}{{ settings_form.default_reference_prefix.errors }}
-                        <div class="form-text small">Ex. CMD-2026-0001</div>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">{{ settings_form.receipt_prefix.label }}</label>
-                        {{ settings_form.receipt_prefix }}{{ settings_form.receipt_prefix.errors }}
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label fw-semibold">{{ settings_form.payment_terms.label }}</label>
-                        {{ settings_form.payment_terms }}{{ settings_form.payment_terms.errors }}
-                        <div class="form-text small">Mentions imprimées sur les reçus et factures.</div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label">Identifiant (slug)</label>
+                            <input class="form-control" value="{{ current_tenant.slug }}" readonly>
+                            <div class="form-text">Non modifiable.</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="ap-avatar ap-avatar-lg" style="width: 72px; height: 72px; font-size: 24px; background: var(--ap-surface); border: 1px solid var(--ap-border);">
+                                    {% if current_tenant.tenant_settings.logo %}
+                                        <img src="{{ current_tenant.tenant_settings.logo.url }}" alt="Logo">
+                                    {% else %}
+                                        <i class="bi bi-image" style="color: var(--ap-text-light);"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <label class="form-label" for="{{ settings_form.logo.id_for_label }}">Logo de l'atelier</label>
+                                    {{ settings_form.logo }}{{ settings_form.logo.errors }}
+                                    <div class="form-text">Optionnel. PNG, JPG ou SVG. 2 Mo maximum. Ce logo apparaît sur les PDF.</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end mt-4">
-                    <button type="submit" class="btn btn-ap-primary">Enregistrer les paramètres</button>
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-telephone"></i> Coordonnées</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ settings_form.phone.id_for_label }}">{{ settings_form.phone.label }}</label>
+                            {{ settings_form.phone }}{{ settings_form.phone.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ settings_form.email.id_for_label }}">{{ settings_form.email.label }}</label>
+                            {{ settings_form.email }}{{ settings_form.email.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ settings_form.address.id_for_label }}">{{ settings_form.address.label }}</label>
+                            {{ settings_form.address }}{{ settings_form.address.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-globe2"></i> Paramètres régionaux</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="{{ settings_form.currency.id_for_label }}">{{ settings_form.currency.label }}</label>
+                            {{ settings_form.currency }}{{ settings_form.currency.errors }}
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label class="form-label" for="{{ settings_form.timezone.id_for_label }}">{{ settings_form.timezone.label }}</label>
+                            {{ settings_form.timezone }}{{ settings_form.timezone.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-file-earmark-text"></i> Documents imprimés</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ settings_form.default_reference_prefix.id_for_label }}">{{ settings_form.default_reference_prefix.label }}</label>
+                            {{ settings_form.default_reference_prefix }}{{ settings_form.default_reference_prefix.errors }}
+                            <div class="form-text">Ex. CMD → CMD-2026-0001</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ settings_form.receipt_prefix.id_for_label }}">{{ settings_form.receipt_prefix.label }}</label>
+                            {{ settings_form.receipt_prefix }}{{ settings_form.receipt_prefix.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ settings_form.payment_terms.id_for_label }}">{{ settings_form.payment_terms.label }}</label>
+                            {{ settings_form.payment_terms }}{{ settings_form.payment_terms.errors }}
+                            <div class="form-text">Mentions imprimées sur les reçus et factures.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
+                    <button type="submit" class="btn btn-ap-primary">
+                        <i class="bi bi-check-lg me-1"></i> Enregistrer les paramètres
+                    </button>
                 </div>
             </form>
         </div>
@@ -82,21 +125,29 @@
     <div class="col-12 col-lg-4">
         <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-info-circle"></i> Informations</h3>
-            <dl class="row mb-0 small">
+            <dl class="row mb-0 mt-3 small">
                 <dt class="col-5 ap-text-muted">Statut</dt>
                 <dd class="col-7"><span class="ap-badge ap-badge-info">{{ current_tenant.get_status_display }}</span></dd>
                 <dt class="col-5 ap-text-muted">Créé le</dt>
                 <dd class="col-7">{{ current_tenant.created_at|date:"d/m/Y" }}</dd>
+                <dt class="col-5 ap-text-muted">Formule</dt>
+                <dd class="col-7">
+                    {% with sub=current_tenant.current_subscription %}
+                        {% if sub %}{{ sub.plan.name }}{% else %}—{% endif %}
+                    {% endwith %}
+                </dd>
             </dl>
         </div>
         <div class="ap-card mt-3">
-            <h3 class="ap-card-title"><i class="bi bi-lightning-charge"></i> Configuration avancée</h3>
-            <a href="{% url 'measurements:garment_type_list' %}" class="btn btn-sm btn-ap-outline w-100 mb-2">
-                <i class="bi bi-rulers me-1"></i> Types de vêtements
-            </a>
-            <a href="{% url 'production:stage_list' %}" class="btn btn-sm btn-ap-outline w-100">
-                <i class="bi bi-gear-wide-connected me-1"></i> Étapes de production
-            </a>
+            <h3 class="ap-card-title"><i class="bi bi-lightning-charge"></i> Accès rapides</h3>
+            <div class="d-flex flex-column gap-2 mt-3">
+                <a href="{% url 'measurements:garment_type_list' %}" class="btn btn-sm btn-ap-outline w-100">
+                    <i class="bi bi-rulers me-1"></i> Types de vêtements
+                </a>
+                <a href="{% url 'production:stage_list' %}" class="btn btn-sm btn-ap-outline w-100">
+                    <i class="bi bi-gear-wide-connected me-1"></i> Étapes de production
+                </a>
+            </div>
         </div>
     </div>
 </div>
