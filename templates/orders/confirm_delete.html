@@ -3,7 +3,9 @@
 {% block page_title %}Archiver la commande{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
+{% include "partials/_page_hero.html" with hero_greeting="Commande" hero_title="Archiver la commande" hero_meta=object.reference hero_action_url="/orders/" hero_action_icon="arrow-left" hero_action_label="Retour aux commandes" %}
+
+<div class="row justify-content-center mt-4">
     <div class="col-12 col-lg-6">
         <div class="ap-danger-card">
             <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>

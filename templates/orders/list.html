@@ -3,13 +3,12 @@
 {% block page_title %}Commandes{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Gestion" hero_title="Commandes" hero_meta="Suivi de votre production" hero_action_url="/orders/nouveau/" hero_action_icon="plus-lg" hero_action_label="Nouvelle commande" %}
+{% include "partials/_page_hero.html" with hero_greeting="Gestion" hero_title="Commandes" hero_meta="Suivi de la production et des livraisons" hero_action_url="/orders/nouveau/" hero_action_icon="plus-lg" hero_action_label="Nouvelle commande" %}
 
 <div class="ap-toolbar">
     <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
         <div class="flex-grow-1" style="min-width: 220px; max-width: 420px;">
-            <input type="text" name="q" value="{{ search_query }}"
-                   class="form-control" placeholder="Référence ou nom du client…">
+            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Référence ou nom du client…">
         </div>
         <div>
             <select name="status" class="form-select" style="min-width: 180px;">
@@ -48,12 +47,8 @@
             <tbody>
                 {% for o in orders %}
                 <tr>
-                    <td>
-                        <a href="{% url 'orders:detail' o.pk %}" class="fw-semibold ap-mono">{{ o.reference }}</a>
-                    </td>
-                    <td>
-                        <a href="{% url 'clients:detail' o.client.pk %}" class="text-dark">{{ o.client.get_full_name }}</a>
-                    </td>
+                    <td><a href="{% url 'orders:detail' o.pk %}" class="fw-semibold ap-mono">{{ o.reference }}</a></td>
+                    <td><a href="{% url 'clients:detail' o.client.pk %}" class="text-dark">{{ o.client.get_full_name }}</a></td>
                     <td>
                         {% if o.status == 'delivered' %}<span class="ap-badge ap-badge-success">{{ o.get_status_display }}</span>
                         {% elif o.status == 'cancelled' %}<span class="ap-badge ap-badge-danger">{{ o.get_status_display }}</span>
@@ -88,7 +83,6 @@
         </table>
     </div>
 </div>
-
 {% include "partials/_pagination.html" %}
 
 {% else %}

@@ -3,42 +3,8 @@
 {% block page_title %}Commande {{ order.reference }}{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'orders:list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div>
-            <nav class="ap-breadcrumb">
-                <a href="{% url 'orders:list' %}">Commandes</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <span class="ap-mono">{{ order.reference }}</span>
-            </nav>
-            <h2 class="ap-page-title">
-                {{ order.reference }}
-                {% if order.status == 'delivered' %}<span class="ap-badge ap-badge-success ms-2">{{ order.get_status_display }}</span>
-                {% elif order.status == 'cancelled' %}<span class="ap-badge ap-badge-danger ms-2">{{ order.get_status_display }}</span>
-                {% elif order.status == 'in_production' %}<span class="ap-badge ap-badge-warning ms-2">{{ order.get_status_display }}</span>
-                {% elif order.status == 'completed' %}<span class="ap-badge ap-badge-info ms-2">{{ order.get_status_display }}</span>
-                {% else %}<span class="ap-badge ap-badge-neutral ms-2">{{ order.get_status_display }}</span>{% endif %}
-            </h2>
-            <p class="ap-page-subtitle">
-                Client : <a href="{% url 'clients:detail' order.client.pk %}" class="fw-semibold">{{ order.client.get_full_name }}</a>
-                · Commandée le {{ order.order_date|date:"d/m/Y" }}
-            </p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'orders:pdf' order.pk %}" target="_blank" class="btn btn-ap-outline">
-            <i class="bi bi-file-earmark-pdf me-1"></i> Bon de commande
-        </a>
-        <a href="{% url 'orders:update' order.pk %}" class="btn btn-ap-primary">
-            <i class="bi bi-pencil me-1"></i> Modifier
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Commande" hero_title=order.reference hero_meta=order.client.get_full_name hero_action_url="/orders/pdf/"|add:order.pk|add:"/" hero_action_icon="file-earmark-pdf" hero_action_label="Imprimer PDF" hero_action_url_2="/orders/"|add:order.pk|add:"/modifier/" hero_action_icon_2="pencil" hero_action_label_2="Modifier" %}
 
-<!-- Ligne 1 : Client + Informations -->
 <div class="row g-3 mb-3">
     <div class="col-12 col-lg-6">
         <div class="ap-card h-100">
@@ -66,12 +32,10 @@
         <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-info-circle"></i> Informations</h3>
             <dl class="row small mb-0 mt-3">
+                <dt class="col-5 ap-text-muted">Statut</dt>
+                <dd class="col-7"><span class="ap-badge ap-badge-neutral">{{ order.get_status_display }}</span></dd>
                 <dt class="col-5 ap-text-muted">Priorité</dt>
-                <dd class="col-7">
-                    {% if order.priority == 'urgent' %}<span class="text-danger fw-semibold">{{ order.get_priority_display }}</span>
-                    {% elif order.priority == 'high' %}<span class="text-warning fw-semibold">{{ order.get_priority_display }}</span>
-                    {% else %}{{ order.get_priority_display }}{% endif %}
-                </dd>
+                <dd class="col-7">{{ order.get_priority_display }}</dd>
                 <dt class="col-5 ap-text-muted">Commandée le</dt>
                 <dd class="col-7">{{ order.order_date|date:"d/m/Y" }}</dd>
                 <dt class="col-5 ap-text-muted">Livraison prévue</dt>
@@ -86,7 +50,6 @@
     </div>
 </div>
 
-<!-- Ligne 2 : Articles -->
 <div class="row g-3 mb-3">
     <div class="col-12">
         <div class="ap-card">
@@ -112,9 +75,7 @@
                         <td class="text-end fw-semibold ap-mono">{{ item.line_total|floatformat:0 }}</td>
                         <td class="small">
                             {% if item.measurement %}
-                            <a href="{% url 'measurements:detail' item.measurement.pk %}">
-                                {{ item.measurement.garment_type.name }} v{{ item.measurement.version }}
-                            </a>
+                            <a href="{% url 'measurements:detail' item.measurement.pk %}">{{ item.measurement.garment_type.name }} v{{ item.measurement.version }}</a>
                             {% else %}<span class="ap-text-light">—</span>{% endif %}
                         </td>
                     </tr>
@@ -134,70 +95,31 @@
     </div>
 </div>
 
-<!-- Ligne 3 : Paiements -->
 <div class="row g-3 mb-3">
     <div class="col-12">
         <div class="ap-card">
             <div class="ap-card-header">
                 <h3 class="ap-card-title"><i class="bi bi-cash-coin"></i> Paiements</h3>
                 {% if order.balance_due > 0 and order.status != 'cancelled' %}
-                <a href="{% url 'payments:payment_create' order.pk %}" class="btn btn-sm btn-ap-primary">
-                    <i class="bi bi-plus-lg me-1"></i> Enregistrer un paiement
-                </a>
+                <a href="{% url 'payments:payment_create' order.pk %}" class="btn btn-sm btn-ap-primary"><i class="bi bi-plus-lg me-1"></i> Enregistrer un paiement</a>
                 {% endif %}
             </div>
-
             <div class="row g-2 mb-3">
-                <div class="col-4">
-                    <div class="ap-stat">
-                        <div class="ap-stat-body">
-                            <div class="stat-label">Total</div>
-                            <div class="stat-value ap-mono">{{ order.total_amount|floatformat:0 }}</div>
-                            <div class="stat-hint">FCFA</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-4">
-                    <div class="ap-stat">
-                        <div class="ap-stat-icon ap-stat-icon-emerald"><i class="bi bi-check-circle"></i></div>
-                        <div class="ap-stat-body">
-                            <div class="stat-label">Payé</div>
-                            <div class="stat-value text-success ap-mono">{{ order.advance_amount|floatformat:0 }}</div>
-                            <div class="stat-hint">FCFA</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-4">
-                    <div class="ap-stat">
-                        <div class="ap-stat-icon {% if order.balance_due > 0 %}ap-stat-icon-red{% else %}ap-stat-icon-emerald{% endif %}">
-                            <i class="bi bi-wallet2"></i>
-                        </div>
-                        <div class="ap-stat-body">
-                            <div class="stat-label">Solde</div>
-                            <div class="stat-value {% if order.balance_due > 0 %}text-danger{% else %}text-success{% endif %} ap-mono">{{ order.balance_due|floatformat:0 }}</div>
-                            <div class="stat-hint">FCFA</div>
-                        </div>
-                    </div>
-                </div>
+                <div class="col-4"><div class="ap-stat"><div class="ap-stat-body"><div class="stat-label">Total</div><div class="stat-value ap-mono">{{ order.total_amount|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div></div>
+                <div class="col-4"><div class="ap-stat"><div class="ap-stat-icon ap-stat-icon-emerald"><i class="bi bi-check-circle"></i></div><div class="ap-stat-body"><div class="stat-label">Payé</div><div class="stat-value text-success ap-mono">{{ order.advance_amount|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div></div>
+                <div class="col-4"><div class="ap-stat"><div class="ap-stat-icon {% if order.balance_due > 0 %}ap-stat-icon-red{% else %}ap-stat-icon-emerald{% endif %}"><i class="bi bi-wallet2"></i></div><div class="ap-stat-body"><div class="stat-label">Solde</div><div class="stat-value {% if order.balance_due > 0 %}text-danger{% else %}text-success{% endif %} ap-mono">{{ order.balance_due|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div></div>
             </div>
-
             {% with payments=order.payments.all %}
             {% if payments %}
             <table class="table table-sm align-middle mb-0">
-                <thead>
-                    <tr><th>Date</th><th class="text-end">Montant</th><th>Mode</th><th class="text-end">Reçu</th></tr>
-                </thead>
+                <thead><tr><th>Date</th><th class="text-end">Montant</th><th>Mode</th><th class="text-end">Reçu</th></tr></thead>
                 <tbody>
                     {% for p in payments %}
                     <tr>
                         <td class="small">{{ p.payment_date|date:"d/m/Y" }}</td>
                         <td class="text-end fw-semibold ap-mono">{{ p.amount|floatformat:0 }} FCFA</td>
                         <td><span class="ap-badge ap-badge-info">{{ p.get_method_display }}</span></td>
-                        <td class="text-end">
-                            <a href="{% url 'payments:receipt' p.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Reçu">
-                                <i class="bi bi-file-earmark-pdf"></i>
-                            </a>
-                        </td>
+                        <td class="text-end"><a href="{% url 'payments:receipt' p.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-pdf"></i></a></td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -210,36 +132,24 @@
     </div>
 </div>
 
-<!-- Ligne 4 : Production -->
 <div class="row g-3">
     <div class="col-12">
         <div class="ap-card">
             <div class="ap-card-header">
                 <h3 class="ap-card-title"><i class="bi bi-gear-wide-connected"></i> Production</h3>
-                <a href="{% url 'production:stage_list' %}" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-sliders me-1"></i> Étapes
-                </a>
+                <a href="{% url 'production:stage_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-sliders me-1"></i> Étapes</a>
             </div>
             {% if order.status == 'draft' %}
-            <div class="ap-empty ap-empty-sm">
-                <i class="bi bi-hourglass-split"></i>
-                <p>Confirmez la commande pour démarrer la production.</p>
-            </div>
+            <div class="ap-empty ap-empty-sm"><i class="bi bi-hourglass-split"></i><p>Confirmez la commande pour démarrer la production.</p></div>
             {% else %}
             <table class="table table-sm align-middle mb-0">
-                <thead>
-                    <tr><th>Étape</th><th>Statut</th><th>Assignée à</th><th>Démarrée</th><th>Terminée</th><th class="text-end">Actions</th></tr>
-                </thead>
+                <thead><tr><th>Étape</th><th>Statut</th><th>Assignée à</th><th>Démarrée</th><th>Terminée</th><th class="text-end">Actions</th></tr></thead>
                 <tbody>
                     {% for prog in order.production_progress.all %}
                     {% if not prog.is_deleted %}
                     <tr>
                         <td class="fw-semibold">{{ prog.stage.name }}</td>
-                        <td>
-                            {% if prog.status == 'done' %}<span class="ap-badge ap-badge-success">Terminée</span>
-                            {% elif prog.status == 'in_progress' %}<span class="ap-badge ap-badge-warning">En cours</span>
-                            {% else %}<span class="ap-badge ap-badge-neutral">En attente</span>{% endif %}
-                        </td>
+                        <td>{% if prog.status == 'done' %}<span class="ap-badge ap-badge-success">Terminée</span>{% elif prog.status == 'in_progress' %}<span class="ap-badge ap-badge-warning">En cours</span>{% else %}<span class="ap-badge ap-badge-neutral">En attente</span>{% endif %}</td>
                         <td class="small">
                             <form method="post" action="{% url 'production:progress_assign' prog.pk %}" class="d-inline-flex">
                                 {% csrf_token %}
@@ -255,15 +165,9 @@
                         <td class="small ap-text-muted">{{ prog.completed_at|date:"d/m/Y H:i"|default:"—" }}</td>
                         <td class="text-end text-nowrap">
                             {% if prog.status == 'pending' %}
-                            <form method="post" action="{% url 'production:progress_action' prog.pk 'start' %}" class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-ap-outline">Démarrer</button>
-                            </form>
+                            <form method="post" action="{% url 'production:progress_action' prog.pk 'start' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-ap-outline">Démarrer</button></form>
                             {% elif prog.status == 'in_progress' %}
-                            <form method="post" action="{% url 'production:progress_action' prog.pk 'complete' %}" class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-ap-primary">Terminer</button>
-                            </form>
+                            <form method="post" action="{% url 'production:progress_action' prog.pk 'complete' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-ap-primary">Terminer</button></form>
                             {% endif %}
                         </td>
                     </tr>
