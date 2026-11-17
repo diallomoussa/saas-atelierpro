@@ -16,36 +16,21 @@
         }
         body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.5; }
 
-        /* EN-TÊTE */
         .header-table { width: 100%; border-bottom: 2px solid #1f3a5f; margin-bottom: 20pt; padding-bottom: 10pt; }
         .header-table td { vertical-align: middle; }
-        
         .header-logo-cell { width: 90pt; }
         .logo { max-width: 80pt; max-height: 80pt; width: auto; height: auto; display: block; }
-        .logo-fallback {
-            width: 50pt; height: 50pt; background: #1f3a5f; color: white; font-weight: bold;
-            font-size: 18pt; text-align: center; line-height: 50pt; border-radius: 8pt;
-        }
-
+        .logo-fallback { width: 50pt; height: 50pt; background: #1f3a5f; color: white; font-weight: bold; font-size: 18pt; text-align: center; line-height: 50pt; border-radius: 8pt; }
         .header-info-cell h1 { margin: 0; font-size: 16pt; color: #1f3a5f; font-weight: bold; }
         .header-info-cell p { margin: 2pt 0 0 0; font-size: 9pt; color: #6b7280; }
-        
         .header-meta-cell { text-align: right; font-size: 9pt; color: #6b7280; }
         .header-meta-cell strong { color: #1f3a5f; font-size: 10pt; }
 
-        /* TITRE */
         .doc-title { text-align: center; margin-bottom: 20pt; }
         .doc-title h2 { font-size: 14pt; color: #1f2937; margin: 0; text-transform: uppercase; letter-spacing: 1pt; }
 
-        /* KPI (Synthèse) */
         .kpi-grid { width: 100%; border-collapse: collapse; margin-bottom: 20pt; }
-        .kpi-grid td {
-            width: 33.33%;
-            background: #f9fafb;
-            padding: 12pt 15pt;
-            vertical-align: top;
-            border: 1px solid #e5e7eb;
-        }
+        .kpi-grid td { width: 33.33%; background: #f9fafb; padding: 12pt 15pt; vertical-align: top; border: 1px solid #e5e7eb; }
         .kpi-label { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.5pt; color: #6b7280; display: block; margin-bottom: 4pt; font-weight: bold; }
         .kpi-value { font-size: 15pt; font-weight: bold; color: #1f2937; }
         .kpi-value.mono { font-family: "DejaVu Sans Mono", monospace; font-feature-settings: 'tnum' 1; }
@@ -53,32 +38,19 @@
         .kpi-value.danger { color: #dc2626; }
         .kpi-hint { font-size: 8pt; color: #9ca3af; margin-top: 2pt; }
 
-        /* SECTIONS */
-        h2.section-title {
-            font-size: 12pt; color: #1f3a5f; margin: 20pt 0 8pt;
-            padding-bottom: 4pt; border-bottom: 1px solid #e5e7eb;
-        }
+        h2.section-title { font-size: 12pt; color: #1f3a5f; margin: 20pt 0 8pt; padding-bottom: 4pt; border-bottom: 1px solid #e5e7eb; }
 
-        /* TABLEAUX */
         table.data { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 15pt; }
         table.data th, table.data td { padding: 9pt 12pt; text-align: left; border-bottom: 1px solid #e5e7eb; }
         table.data th { background: #f3f4f6; color: #374151; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; border-top: 1px solid #e5e7eb; }
         table.data td.num { text-align: right; font-family: "DejaVu Sans Mono", monospace; }
         table.data td.num-strong { text-align: right; font-family: "DejaVu Sans Mono", monospace; font-weight: bold; color: #1f3a5f; }
 
-        /* MESSAGE VIDE */
         .empty { color: #9ca3af; font-style: italic; font-size: 9.5pt; margin-bottom: 15pt; }
-
-        /* FOOTER */
-        .footer-note {
-            text-align: center; font-size: 8pt; color: #9ca3af;
-            margin-top: 30pt; padding-top: 10pt; border-top: 1px solid #e5e7eb;
-        }
+        .footer-note { text-align: center; font-size: 8pt; color: #9ca3af; margin-top: 30pt; padding-top: 10pt; border-top: 1px solid #e5e7eb; }
     </style>
 </head>
 <body>
-
-    <!-- EN-TÊTE AVEC LOGO -->
     <table class="header-table">
         <tr>
             <td class="header-logo-cell">
@@ -101,12 +73,8 @@
         </tr>
     </table>
 
-    <!-- TITRE -->
-    <div class="doc-title">
-        <h2>Rapport d'activité</h2>
-    </div>
+    <div class="doc-title"><h2>Rapport d'activité</h2></div>
 
-    <!-- SYNTHÈSE EN 5 KPI -->
     <h2 class="section-title">Synthèse</h2>
     <table class="kpi-grid">
         <tr>
@@ -130,89 +98,49 @@
                 <div class="kpi-hint">Montant total : {{ data.orders_total_amount|floatformat:0 }} FCFA</div>
             </td>
             <td>
-                <span class="kpi-label">Panier moyen</span>
-                <div class="kpi-value mono">
-                    {% if data.orders_count > 0 %}
-                        {{ data.orders_total_amount|floatformat:0|add:"0" }}
-                    {% else %}0{% endif %} F
-                </div>
-                <div class="kpi-hint">Montant moyen par commande</div>
+                <span class="kpi-label">Montant total commandes</span>
+                <div class="kpi-value mono">{{ data.orders_total_amount|floatformat:0 }} F</div>
+                <div class="kpi-hint">Sur la période</div>
             </td>
         </tr>
     </table>
 
-    <!-- COMMANDES PAR STATUT -->
     <h2 class="section-title">Commandes par statut</h2>
     {% if data.orders_by_status %}
     <table class="data">
-        <thead>
-            <tr>
-                <th>Statut</th>
-                <th class="num">Nombre</th>
-            </tr>
-        </thead>
+        <thead><tr><th>Statut</th><th class="num">Nombre</th></tr></thead>
         <tbody>
             {% for row in data.orders_by_status %}
-            <tr>
-                <td>{{ row.label }}</td>
-                <td class="num-strong">{{ row.total }}</td>
-            </tr>
+            <tr><td>{{ row.label }}</td><td class="num-strong">{{ row.total }}</td></tr>
             {% endfor %}
         </tbody>
     </table>
-    {% else %}
-    <p class="empty">Aucune commande sur la période.</p>
-    {% endif %}
+    {% else %}<p class="empty">Aucune commande sur la période.</p>{% endif %}
 
-    <!-- DÉPENSES PAR CATÉGORIE -->
     <h2 class="section-title">Dépenses par catégorie</h2>
     {% if data.expenses_by_category %}
     <table class="data">
-        <thead>
-            <tr>
-                <th>Catégorie</th>
-                <th class="num">Montant</th>
-            </tr>
-        </thead>
+        <thead><tr><th>Catégorie</th><th class="num">Montant</th></tr></thead>
         <tbody>
             {% for row in data.expenses_by_category %}
-            <tr>
-                <td>{{ row.label }}</td>
-                <td class="num-strong">{{ row.total|floatformat:0 }} FCFA</td>
-            </tr>
+            <tr><td>{{ row.label }}</td><td class="num-strong">{{ row.total|floatformat:0 }} FCFA</td></tr>
             {% endfor %}
         </tbody>
     </table>
-    {% else %}
-    <p class="empty">Aucune dépense sur la période.</p>
-    {% endif %}
+    {% else %}<p class="empty">Aucune dépense sur la période.</p>{% endif %}
 
-    <!-- TOP EMPLOYÉS -->
     <h2 class="section-title">Top employés (tâches terminées)</h2>
     {% if data.top_employees %}
     <table class="data">
-        <thead>
-            <tr>
-                <th>Employé</th>
-                <th class="num">Tâches terminées</th>
-            </tr>
-        </thead>
+        <thead><tr><th>Employé</th><th class="num">Tâches terminées</th></tr></thead>
         <tbody>
             {% for row in data.top_employees %}
-            <tr>
-                <td>{{ row.name }}</td>
-                <td class="num-strong">{{ row.tasks }}</td>
-            </tr>
+            <tr><td>{{ row.name }}</td><td class="num-strong">{{ row.tasks }}</td></tr>
             {% endfor %}
         </tbody>
     </table>
-    {% else %}
-    <p class="empty">Aucune tâche terminée sur la période.</p>
-    {% endif %}
+    {% else %}<p class="empty">Aucune tâche terminée sur la période.</p>{% endif %}
 
-    <div class="footer-note">
-        AtelierPro — Rapport généré automatiquement le {% now "d/m/Y à H:i" %}
-    </div>
-
+    <div class="footer-note">AtelierPro — Rapport généré automatiquement le {% now "d/m/Y à H:i" %}</div>
 </body>
 </html>
