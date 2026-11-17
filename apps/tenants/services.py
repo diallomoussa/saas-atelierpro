@@ -156,6 +156,9 @@ def subscribe_tenant(
     if period == SubscriptionPayment.Period.MONTHLY:
         amount = plan.price_monthly
         duration = timedelta(days=30)
+    elif period == SubscriptionPayment.Period.SEMESTER:
+        amount = plan.price_monthly * 6
+        duration = timedelta(days=180)
     elif period == SubscriptionPayment.Period.YEARLY:
         amount = plan.price_yearly
         duration = timedelta(days=365)

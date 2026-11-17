@@ -262,22 +262,32 @@ class SubscriptionActivateView(SaaSAdminRequiredMixin, View):
     def get(self, request, *args, **kwargs):
         tenant = get_object_or_404(Tenant.objects.all(), pk=kwargs["tenant_pk"])
         form = SubscriptionActivationForm(tenant=tenant)
+        
+        # Préparation des données pour le JS
+        plans = Plan.objects.filter(is_active=True).order_by("sort_order", "price_monthly")
+        plans_data = {str(p.pk): {"monthly": float(p.price_monthly), "yearly": float(p.price_yearly)} for p in plans}
+        
         return render(request, "saas_admin/subscription_activate.html", {
             "tenant": tenant,
             "form": form,
             "page_title": "Activer un abonnement",
+            "plans_data": plans_data,
         })
 
     def post(self, request, *args, **kwargs):
         tenant = get_object_or_404(Tenant.objects.all(), pk=kwargs["tenant_pk"])
         form = SubscriptionActivationForm(request.POST, tenant=tenant)
         if not form.is_valid():
+            plans = Plan.objects.filter(is_active=True).order_by("sort_order", "price_monthly")
+            plans_data = {str(p.pk): {"monthly": float(p.price_monthly), "yearly": float(p.price_yearly)} for p in plans}
             return render(request, "saas_admin/subscription_activate.html", {
                 "tenant": tenant,
                 "form": form,
                 "page_title": "Activer un abonnement",
+                "plans_data": plans_data,
             })
 
+        # ... le reste de la méthode post reste inchangé ...
         subscription = subscribe_tenant(
             tenant=tenant,
             plan=form.cleaned_data["plan"],

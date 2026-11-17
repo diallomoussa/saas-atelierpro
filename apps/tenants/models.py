@@ -275,6 +275,7 @@ class SubscriptionPayment(models.Model):
 
     class Period(models.TextChoices):
         MONTHLY = "monthly", "1 mois"
+        SEMESTER = "semester", "6 mois"
         YEARLY = "yearly", "1 an"
 
     subscription = models.ForeignKey(

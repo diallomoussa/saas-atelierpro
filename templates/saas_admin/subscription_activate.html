@@ -22,7 +22,7 @@
             </div>
             {% endif %}
 
-            <form method="post" novalidate>
+            <form method="post" novalidate id="activationForm">
                 {% csrf_token %}
 
                 <div class="ap-form-section">
@@ -39,8 +39,20 @@
                     </div>
                 </div>
 
+                <!-- NOUVEAU : Récapitulatif dynamique -->
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-cash-coin"></i> Paiement</h4>
+                    <div class="ap-stat" style="background: var(--ap-indigo-50); border: 1px solid var(--ap-indigo-100);">
+                        <div class="ap-stat-icon ap-stat-icon-indigo"><i class="bi bi-cash-stack"></i></div>
+                        <div class="ap-stat-body">
+                            <div class="stat-label">Total à payer</div>
+                            <div class="stat-value text-indigo-700" id="total-display" style="font-size: 28px;">0 FCFA</div>
+                            <div class="stat-hint">Calculé automatiquement selon la formule et la durée</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-credit-card"></i> Paiement</h4>
                     <div class="row g-3">
                         <div class="col-12 col-md-6">
                             <label class="form-label required" for="{{ form.method.id_for_label }}">{{ form.method.label }}</label>
@@ -67,4 +79,41 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+{{ plans_data|json_script:"plansData" }}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const plansData = JSON.parse(document.getElementById('plansData').textContent);
+        const planSelect = document.getElementById('id_plan');
+        const periodSelect = document.getElementById('id_period');
+        const totalDisplay = document.getElementById('total-display');
+
+        function updateTotal() {
+            const planId = planSelect.value;
+            const period = periodSelect.value;
+            
+            if (!planId || !plansData[planId]) {
+                totalDisplay.textContent = "0 FCFA";
+                return;
+            }
+
+            const plan = plansData[planId];
+            let total = 0;
+            if (period === 'monthly') total = plan.monthly;
+            else if (period === 'semester') total = plan.monthly * 6;
+            else if (period === 'yearly') total = plan.yearly;
+
+            // Formatage en français avec espaces pour les milliers
+            totalDisplay.textContent = new Intl.NumberFormat('fr-FR').format(total) + " FCFA";
+        }
+
+        planSelect.addEventListener('change', updateTotal);
+        periodSelect.addEventListener('change', updateTotal);
+        
+        // Calcul initial au chargement
+        updateTotal();
+    });
+</script>
 {% endblock %}
