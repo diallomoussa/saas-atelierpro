@@ -1,22 +1,24 @@
 {% extends "base_auth.html" %}
 
 {% block title %}Créer un compte atelier — AtelierPro{% endblock %}
-{% block subtitle %}Créez votre espace atelier en 2 minutes{% endblock %}
+{% block auth_title %}Créer votre atelier{% endblock %}
+{% block auth_subtitle %}Essai gratuit de 14 jours, sans carte bancaire.{% endblock %}
 
-{% block content %}
+{% block auth_content %}
 <form method="post" novalidate>
     {% csrf_token %}
 
     {% if form.non_field_errors %}
-        <ul class="messages">
-            {% for error in form.non_field_errors %}
-            <li class="error">{{ error }}</li>
-            {% endfor %}
-        </ul>
+        <div class="ap-alert ap-alert-error mb-3">
+            <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
+            <div class="ap-alert-text">
+                {% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}
+            </div>
+        </div>
     {% endif %}
 
     <p>
-        <label for="{{ form.atelier_name.id_for_label }}">{{ form.atelier_name.label }}</label>
+        <label for="{{ form.atelier_name.id_for_label }}">{{ form.atelier_name.label }} *</label>
         {{ form.atelier_name }}
         {{ form.atelier_name.errors }}
     </p>
@@ -27,41 +29,51 @@
         {{ form.atelier_phone.errors }}
     </p>
 
-    <p>
-        <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
-        {{ form.first_name }}
-        {{ form.first_name.errors }}
-    </p>
+    <div class="row g-2">
+        <div class="col-6">
+            <p>
+                <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} *</label>
+                {{ form.first_name }}
+                {{ form.first_name.errors }}
+            </p>
+        </div>
+        <div class="col-6">
+            <p>
+                <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }} *</label>
+                {{ form.last_name }}
+                {{ form.last_name.errors }}
+            </p>
+        </div>
+    </div>
 
     <p>
-        <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
-        {{ form.last_name }}
-        {{ form.last_name.errors }}
-    </p>
-
-    <p>
-        <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
         {{ form.email }}
         {{ form.email.errors }}
     </p>
 
     <p>
-        <label for="{{ form.password1.id_for_label }}">Mot de passe</label>
+        <label for="{{ form.password1.id_for_label }}">Mot de passe *</label>
         {{ form.password1 }}
         {{ form.password1.errors }}
         <span class="help-text">8 caractères minimum, pas uniquement numérique.</span>
     </p>
 
     <p>
-        <label for="{{ form.password2.id_for_label }}">Confirmer le mot de passe</label>
+        <label for="{{ form.password2.id_for_label }}">Confirmer le mot de passe *</label>
         {{ form.password2 }}
         {{ form.password2.errors }}
     </p>
 
-    <button type="submit">Créer mon atelier</button>
+    <button type="submit" class="btn-submit">
+        <i class="bi bi-shop me-2"></i> Créer mon atelier
+    </button>
 </form>
+{% endblock %}
 
-<div class="auth-links">
-    Déjà un compte ? <a href="{% url 'accounts:login' %}">Se connecter</a>
+{% block auth_footer %}
+<div class="auth-back">
+    Déjà un compte ?
+    <a href="{% url 'accounts:login' %}" class="fw-semibold">Se connecter →</a>
 </div>
 {% endblock %}

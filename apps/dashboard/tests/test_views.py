@@ -40,7 +40,10 @@ def saas_admin(db):
 def test_root_anonymous_shows_landing(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Cr\u00e9er mon atelier" in response.content.decode()
+    content = response.content.decode()
+    # La landing premium utilise un nouveau CTA navbar.
+    assert "Créer un atelier" in content
+    assert "AtelierPro" in content
 
 
 @pytest.mark.django_db
@@ -65,7 +68,6 @@ def test_dashboard_accessible(client, owner):
     content = response.content.decode()
     assert "Tableau de bord" in content
     assert "Bonjour, Fatou" in content
-
 
 @pytest.mark.django_db
 def test_dashboard_saas_admin_redirected(client, saas_admin):

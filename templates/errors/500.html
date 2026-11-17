@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Erreur serveur — AtelierPro</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body style="background: var(--ap-bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;">
+<div style="max-width: 480px; text-align: center;">
+    <div style="font-size: 80px; font-weight: 800; color: var(--ap-danger-bg); line-height: 1; letter-spacing: -0.05em;">500</div>
+    <h1 style="font-size: 24px; font-weight: 700; color: var(--ap-text); margin: 12px 0 8px;">Une erreur est survenue</h1>
+    <p style="font-size: 14px; color: var(--ap-text-muted); margin: 0 0 24px;">
+        Nos équipes ont été notifiées. Merci de réessayer dans un instant.
+    </p>
+    <a href="/" class="btn btn-ap-primary">
+        <i class="bi bi-house me-2"></i> Retour à l'accueil
+    </a>
+</div>
+</body>
+</html>

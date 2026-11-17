@@ -75,10 +75,9 @@ def test_profile_requires_login(client):
     assert response.status_code == 302
     assert "/accounts/login/" in response.url
 
-
 @pytest.mark.django_db
 def test_profile_accessible_when_logged_in(client, owner):
     client.force_login(owner)
     response = client.get(reverse("accounts:profile"))
     assert response.status_code == 200
-    assert b"owner@example.com" in response.content
+    assert "owner@example.com" in response.content.decode()

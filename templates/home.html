@@ -1,24 +1,422 @@
-{% extends "base_public.html" %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1428">
+    <title>AtelierPro — La gestion d'atelier enfin simplifiée</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    <link rel="preload" href="{% static 'vendor/fonts/inter.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <style>
+        .landing {
+            background: var(--ap-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
 
-{% block title %}AtelierPro — Gérez votre atelier de couture{% endblock %}
+        /* Navbar */
+        .landing-nav {
+            background: rgba(11, 20, 40, 0.95);
+            backdrop-filter: saturate(180%) blur(12px);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            position: sticky;
+            top: 0; z-index: 100;
+        }
+        .landing-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 17px;
+            color: #fff;
+            text-decoration: none;
+        }
+        .landing-brand img {
+            width: 34px; height: 34px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 3px;
+        }
+        .landing-nav-actions { display: flex; gap: 10px; align-items: center; }
+        .landing-nav-link {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: var(--ap-radius);
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .landing-nav-link:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.06);
+            text-decoration: none;
+        }
 
-{% block content %}
-<section class="public-hero">
-    <h1>La gestion complète de votre atelier de couture, enfin simplifiée.</h1>
-    <p class="lead">
-        Clients, mesures, commandes, production, paiements, stocks : pilotez toute votre activité
-        depuis un seul tableau de bord, conçu pour les réalités des ateliers d'Afrique de l'Ouest.
-    </p>
-    <div class="cta">
-        <a href="{% url 'accounts:signup' %}" class="btn btn-ap-primary btn-lg">
-            <i class="bi bi-shop-window me-2"></i>Créer mon atelier
+        /* Hero */
+        .landing-hero {
+            padding: 80px 24px 60px;
+            text-align: center;
+            background:
+                radial-gradient(ellipse at top, rgba(59, 91, 219, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 30%, rgba(201, 169, 97, 0.06) 0%, transparent 40%);
+        }
+        .landing-hero-content {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+        .landing-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--ap-indigo-50);
+            color: var(--ap-indigo-700);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            letter-spacing: 0.02em;
+        }
+        .landing-badge i { font-size: 13px; }
+        .landing-h1 {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+            color: var(--ap-ink-900);
+            margin: 0 0 20px;
+        }
+        .landing-h1-accent {
+            color: var(--ap-indigo-600);
+            display: block;
+        }
+        @media (min-width: 992px) {
+            .landing-h1 { font-size: 56px; }
+        }
+        .landing-lead {
+            font-size: 18px;
+            color: var(--ap-text-muted);
+            max-width: 640px;
+            margin: 0 auto 36px;
+            line-height: 1.6;
+        }
+        .landing-cta {
+            display: inline-flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .landing-cta .btn {
+            padding: 13px 26px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: var(--ap-radius-lg);
+        }
+        .landing-hint {
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--ap-text-light);
+        }
+        .landing-hint i { color: var(--ap-success); margin-right: 4px; }
+
+        /* Features */
+        .landing-section {
+            padding: 60px 24px;
+        }
+        .landing-section-header {
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto 48px;
+        }
+        .landing-section-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--ap-text);
+            margin: 0 0 12px;
+        }
+        .landing-section-header p {
+            font-size: 16px;
+            color: var(--ap-text-muted);
+            margin: 0;
+        }
+        .landing-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+        .landing-feature {
+            background: var(--ap-surface);
+            border: 1px solid var(--ap-border);
+            border-radius: var(--ap-radius-xl);
+            padding: 28px;
+            transition: all 0.2s ease;
+        }
+        .landing-feature:hover {
+            border-color: var(--ap-border-strong);
+            box-shadow: var(--ap-shadow-md);
+            transform: translateY(-2px);
+        }
+        .landing-feature-icon {
+            width: 48px; height: 48px;
+            border-radius: var(--ap-radius-lg);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 16px;
+        }
+        .landing-feature h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--ap-text);
+            margin: 0 0 8px;
+        }
+        .landing-feature p {
+            font-size: 14px;
+            color: var(--ap-text-muted);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Pricing */
+        .landing-pricing {
+            background: var(--ap-surface-alt);
+            padding: 80px 24px;
+        }
+        .landing-pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+        .landing-plan {
+            background: var(--ap-surface);
+            border: 1px solid var(--ap-border);
+            border-radius: var(--ap-radius-xl);
+            padding: 32px 28px;
+            display: flex;
+            flex-direction: column;
+        }
+        .landing-plan.popular {
+            border-color: var(--ap-indigo-600);
+            box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.1);
+            position: relative;
+        }
+        .landing-plan-popular-badge {
+            position: absolute;
+            top: -10px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--ap-indigo-600);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 12px;
+            border-radius: 999px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .landing-plan h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ap-text);
+            margin: 0 0 4px;
+        }
+        .landing-plan-price {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--ap-ink-900);
+            letter-spacing: -0.02em;
+            margin: 8px 0 4px;
+            font-feature-settings: 'tnum' 1;
+        }
+        .landing-plan-price small {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ap-text-muted);
+        }
+        .landing-plan-desc {
+            font-size: 13px;
+            color: var(--ap-text-muted);
+            margin: 0 0 20px;
+        }
+        .landing-plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--ap-text);
+        }
+        .landing-plan-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .landing-plan-features i {
+            color: var(--ap-success);
+            font-size: 14px;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        /* Footer */
+        .landing-footer {
+            background: var(--ap-ink-900);
+            color: rgba(255,255,255,0.5);
+            padding: 32px 24px;
+            text-align: center;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="landing">
+    <!-- Navbar -->
+    <nav class="landing-nav">
+        <a href="/" class="landing-brand">
+            <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+            AtelierPro
         </a>
-        <a href="{% url 'accounts:login' %}" class="btn btn-ap-outline btn-lg">
-            Se connecter
-        </a>
-    </div>
-    <p class="mt-4 ap-text-muted small">
-        <i class="bi bi-check2-circle me-1"></i> Essai gratuit de 14 jours, aucune carte bancaire requise.
-    </p>
-</section>
-{% endblock %}
+        <div class="landing-nav-actions">
+            <a href="{% url 'accounts:login' %}" class="landing-nav-link">Se connecter</a>
+            <a href="{% url 'accounts:signup' %}" class="btn btn-ap-brass btn-sm">Créer un atelier</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="landing-hero">
+        <div class="landing-hero-content">
+            <span class="landing-badge">
+                <i class="bi bi-stars"></i> Nouveau · Essai gratuit 14 jours
+            </span>
+            <h1 class="landing-h1">
+                La gestion de votre atelier,
+                <span class="landing-h1-accent">enfin simplifiée.</span>
+            </h1>
+            <p class="landing-lead">
+                Clients, mesures, commandes, paiements, production, stocks — pilotez toute votre activité depuis un seul tableau de bord, conçu pour les ateliers de couture d'Afrique de l'Ouest.
+            </p>
+            <div class="landing-cta">
+                <a href="{% url 'accounts:signup' %}" class="btn btn-ap-primary">
+                    <i class="bi bi-shop-window me-2"></i> Commencer gratuitement
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-ap-outline">
+                    J'ai déjà un compte
+                </a>
+            </div>
+            <p class="landing-hint">
+                <i class="bi bi-check2-circle"></i> Aucune carte bancaire requise
+            </p>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="landing-section">
+        <div class="landing-section-header">
+            <h2>Tout ce dont votre atelier a besoin</h2>
+            <p>Un outil complet, simple et adapté à la réalité de votre métier.</p>
+        </div>
+        <div class="landing-features">
+            <div class="landing-feature">
+                <div class="landing-feature-icon ap-stat-icon-indigo"><i class="bi bi-people"></i></div>
+                <h3>Clients & mesures</h3>
+                <p>Fiche client centralisée, historique de mesures versionné, impression PDF professionnelle.</p>
+            </div>
+            <div class="landing-feature">
+                <div class="landing-feature-icon ap-stat-icon-cyan"><i class="bi bi-receipt"></i></div>
+                <h3>Commandes & production</h3>
+                <p>Suivi des commandes de A à Z, étapes de production configurables, assignation aux employés.</p>
+            </div>
+            <div class="landing-feature">
+                <div class="landing-feature-icon ap-stat-icon-emerald"><i class="bi bi-cash-coin"></i></div>
+                <h3>Paiements & comptabilité</h3>
+                <p>Paiements partiels, soldes automatiques, journal de caisse, reçus PDF conformes.</p>
+            </div>
+            <div class="landing-feature">
+                <div class="landing-feature-icon ap-stat-icon-amber"><i class="bi bi-box-seam"></i></div>
+                <h3>Stocks & fournisseurs</h3>
+                <p>Suivi des matières premières, alertes automatiques de stock bas, historique des mouvements.</p>
+            </div>
+            <div class="landing-feature">
+                <div class="landing-feature-icon ap-stat-icon-brass"><i class="bi bi-graph-up"></i></div>
+                <h3>Rapports & analyses</h3>
+                <p>Chiffre d'affaires, dépenses, bénéfices, exports PDF et Excel en un clic.</p>
+            </div>
+            <div class="landing-feature">
+                <div class="landing-feature-icon ap-stat-icon-red"><i class="bi bi-shield-check"></i></div>
+                <h3>Sécurité & isolation</h3>
+                <p>Vos données sont strictement isolées. Sauvegardes automatiques et sécurité renforcée.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="landing-pricing">
+        <div class="landing-section-header">
+            <h2>Des tarifs adaptés à votre atelier</h2>
+            <p>Commencez gratuitement, évoluez à votre rythme.</p>
+        </div>
+        <div class="landing-pricing-grid">
+            <div class="landing-plan">
+                <h3>Essentiel</h3>
+                <div class="landing-plan-price">5 000 <small>FCFA/mois</small></div>
+                <p class="landing-plan-desc">Pour les petits ateliers qui démarrent.</p>
+                <ul class="landing-plan-features">
+                    <li><i class="bi bi-check-circle-fill"></i> Jusqu'à 3 utilisateurs</li>
+                    <li><i class="bi bi-check-circle-fill"></i> 100 commandes/mois</li>
+                    <li><i class="bi bi-check-circle-fill"></i> 200 clients</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Rapports PDF</li>
+                </ul>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-ap-outline w-100">Commencer</a>
+            </div>
+            <div class="landing-plan popular">
+                <span class="landing-plan-popular-badge">Recommandé</span>
+                <h3>Pro</h3>
+                <div class="landing-plan-price">15 000 <small>FCFA/mois</small></div>
+                <p class="landing-plan-desc">Pour les ateliers établis.</p>
+                <ul class="landing-plan-features">
+                    <li><i class="bi bi-check-circle-fill"></i> Jusqu'à 10 utilisateurs</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Commandes illimitées</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Clients illimités</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Production & stocks</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Rapports PDF & Excel</li>
+                </ul>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-ap-primary w-100">Commencer</a>
+            </div>
+            <div class="landing-plan">
+                <h3>Premium</h3>
+                <div class="landing-plan-price">30 000 <small>FCFA/mois</small></div>
+                <p class="landing-plan-desc">Pour les chaînes et multi-sites.</p>
+                <ul class="landing-plan-features">
+                    <li><i class="bi bi-check-circle-fill"></i> Utilisateurs illimités</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Multi-sites</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Support prioritaire</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Toutes les fonctionnalités</li>
+                </ul>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-ap-outline w-100">Commencer</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="landing-footer">
+        &copy; 2025 AtelierPro — Tous droits réservés · Mali · Sénégal · Côte d'Ivoire
+    </footer>
+</div>
+</body>
+</html>

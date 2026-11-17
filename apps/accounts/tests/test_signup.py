@@ -86,7 +86,6 @@ def test_signup_creates_tenant_user_and_subscription(client):
     assert sub.is_trial is True
     assert sub.trial_ends_at is not None
 
-
 @pytest.mark.django_db
 def test_signup_auto_logs_in_user(client):
     response = client.post(reverse("accounts:signup"), VALID_PAYLOAD, follow=False)
@@ -95,8 +94,7 @@ def test_signup_auto_logs_in_user(client):
     # L'utilisateur est connecté : accès au profil directement
     profile_response = client.get(reverse("accounts:profile"))
     assert profile_response.status_code == 200
-    assert b"fatou@elegance.test" in profile_response.content
-
+    assert "fatou@elegance.test" in profile_response.content.decode()
 
 @pytest.mark.django_db
 def test_signup_uses_first_active_plan(client):

@@ -1,19 +1,30 @@
 {% extends "base_auth.html" %}
 
 {% block title %}Mon profil — AtelierPro{% endblock %}
-{% block subtitle %}Mon profil{% endblock %}
+{% block auth_title %}Mon profil{% endblock %}
+{% block auth_subtitle %}Informations de votre compte.{% endblock %}
 
-{% block content %}
-<p><strong>Nom :</strong> {{ user.full_name }}</p>
-<p><strong>Email :</strong> {{ user.email }}</p>
-<p><strong>Rôle :</strong> {{ user.get_role_display }}</p>
-{% if user.tenant %}
-<p><strong>Atelier :</strong> {{ user.tenant.name }}</p>
-{% else %}
-<p><strong>Atelier :</strong> <em>Administrateur SaaS</em></p>
-{% endif %}
+{% block auth_content %}
+<div class="ap-card">
+    <dl class="row mb-0 small">
+        <dt class="col-4 ap-text-muted">Nom complet</dt>
+        <dd class="col-8 fw-semibold">{{ user.full_name }}</dd>
+        <dt class="col-4 ap-text-muted">Email</dt>
+        <dd class="col-8">{{ user.email }}</dd>
+        <dt class="col-4 ap-text-muted">Rôle</dt>
+        <dd class="col-8"><span class="ap-badge ap-badge-info">{{ user.get_role_display }}</span></dd>
+        <dt class="col-4 ap-text-muted">Atelier</dt>
+        <dd class="col-8">
+            {% if user.tenant %}{{ user.tenant.name }}{% else %}<em>Administrateur SaaS</em>{% endif %}
+        </dd>
+        <dt class="col-4 ap-text-muted">Inscrit le</dt>
+        <dd class="col-8">{{ user.date_joined|date:"d/m/Y" }}</dd>
+    </dl>
+</div>
+{% endblock %}
 
-<div class="auth-links">
-    <a href="{% url 'home' %}">Accueil</a>
+{% block auth_footer %}
+<div class="auth-back">
+    <a href="{% url 'dashboard:home' %}">← Retour au tableau de bord</a>
 </div>
 {% endblock %}
