@@ -1,16 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Archiver un fournisseur — AtelierPro{% endblock %}
 {% block page_title %}Archiver le fournisseur{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center"><div class="col-12 col-lg-6">
-<div class="ap-card">
-    <h3 class="ap-card-title text-danger"><i class="bi bi-exclamation-triangle"></i> Confirmer l'archivage</h3>
-    <p>Archiver le fournisseur <strong>{{ object.name }}</strong> ?</p>
-    <form method="post" class="d-flex justify-content-end gap-2">
-        {% csrf_token %}
-        <a href="{% url 'inventory:supplier_list' %}" class="btn btn-outline-secondary">Annuler</a>
-        <button type="submit" class="btn btn-danger">Archiver</button>
-    </form>
+<div class="row justify-content-center mt-4">
+    <div class="col-12 col-lg-6">
+        <div class="ap-danger-card">
+            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
+            <p class="ap-text-muted small mb-4">
+                Vous êtes sur le point d'archiver le fournisseur <strong class="text-dark">{{ object.name }}</strong>.
+            </p>
+            <form method="post" class="d-flex justify-content-end gap-2">
+                {% csrf_token %}
+                <a href="{% url 'inventory:supplier_list' %}" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn btn-danger">Archiver</button>
+            </form>
+        </div>
+    </div>
 </div>
-</div></div>
 {% endblock %}

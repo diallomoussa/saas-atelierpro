@@ -1,25 +1,83 @@
 {% extends "base.html" %}
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center"><div class="col-12 col-lg-7">
-<div class="ap-card">
-    <form method="post" novalidate>
-        {% csrf_token %}
-        <div class="row g-3">
-            <div class="col-12 col-md-8"><label class="form-label fw-semibold">{{ form.name.label }} *</label>{{ form.name }}{{ form.name.errors }}</div>
-            <div class="col-12 col-md-4"><label class="form-label fw-semibold">{{ form.category.label }}</label>{{ form.category }}</div>
-            <div class="col-12 col-md-4"><label class="form-label fw-semibold">{{ form.unit.label }}</label>{{ form.unit }}</div>
-            <div class="col-12 col-md-4"><label class="form-label fw-semibold">{{ form.threshold_alert.label }}</label>{{ form.threshold_alert }}<div class="form-text small">Alerte si quantité ≤ seuil.</div></div>
-            <div class="col-12 col-md-4"><label class="form-label fw-semibold">{{ form.purchase_price.label }}</label>{{ form.purchase_price }}</div>
-            <div class="col-12"><label class="form-label fw-semibold">{{ form.supplier.label }}</label>{{ form.supplier }}</div>
-            <div class="col-12"><label class="form-label fw-semibold">{{ form.notes.label }}</label>{{ form.notes }}</div>
+<div class="ap-page-header">
+    <div class="ap-page-header-left">
+        <a href="{% url 'inventory:item_list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <nav class="ap-breadcrumb">
+                <a href="{% url 'inventory:item_list' %}">Stocks</a>
+                <span class="ap-breadcrumb-sep">›</span>
+                <span>{% if object %}Modifier{% else %}Nouveau{% endif %}</span>
+            </nav>
+            <h2 class="ap-page-title">{{ page_title }}</h2>
         </div>
-        <div class="d-flex justify-content-end gap-2 mt-4">
-            <a href="{% url 'inventory:item_list' %}" class="btn btn-outline-secondary">Annuler</a>
-            <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
-        </div>
-    </form>
+    </div>
 </div>
-</div></div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="ap-card">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-box"></i> Détails de l'article</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-8">
+                            <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                            {{ form.name }}
+                            {{ form.name.errors }}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                            {{ form.category }}
+                            {{ form.category.errors }}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="{{ form.unit.id_for_label }}">{{ form.unit.label }}</label>
+                            {{ form.unit }}
+                            {{ form.unit.errors }}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="{{ form.threshold_alert.id_for_label }}">{{ form.threshold_alert.label }}</label>
+                            {{ form.threshold_alert }}
+                            {{ form.threshold_alert.errors }}
+                            <div class="form-text">Alerte si quantité ≤ seuil.</div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="{{ form.purchase_price.id_for_label }}">{{ form.purchase_price.label }}</label>
+                            {{ form.purchase_price }}
+                            {{ form.purchase_price.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-truck"></i> Fournisseur & Notes</h4>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.supplier.id_for_label }}">{{ form.supplier.label }}</label>
+                            {{ form.supplier }}
+                            {{ form.supplier.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                            {{ form.notes }}
+                            {{ form.notes.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
+                    <a href="{% url 'inventory:item_list' %}" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}

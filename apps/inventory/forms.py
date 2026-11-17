@@ -4,17 +4,18 @@ from __future__ import annotations
 
 from django import forms
 
+from apps.core.forms import BootstrapFormMixin
 from apps.inventory.models import StockItem, StockMovement, Supplier
 
 
-class SupplierForm(forms.ModelForm):
+class SupplierForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Supplier
         fields = ("name", "phone", "email", "address", "notes")
         widgets = {"address": forms.Textarea(attrs={"rows": 2}), "notes": forms.Textarea(attrs={"rows": 2})}
 
 
-class StockItemForm(forms.ModelForm):
+class StockItemForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = StockItem
         fields = (
@@ -27,8 +28,8 @@ class StockItemForm(forms.ModelForm):
             "notes",
         )
         widgets = {
-            "threshold_alert": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
-            "purchase_price": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
+            "threshold_alert": forms.NumberInput(attrs={"step": "0.01", "min": 0}),
+            "purchase_price": forms.NumberInput(attrs={"step": "0.01", "min": 0}),
             "notes": forms.Textarea(attrs={"rows": 2}),
         }
         help_texts = {
@@ -36,14 +37,14 @@ class StockItemForm(forms.ModelForm):
         }
 
 
-class StockMovementForm(forms.Form):
+class StockMovementForm(BootstrapFormMixin, forms.Form):
     """Formulaire d'entrée/sortie/ajustement."""
 
     movement_type = forms.ChoiceField(
-        label="Type",
+        label="Type de mouvement",
         choices=[
-            (StockMovement.Type.IN, "Entrée"),
-            (StockMovement.Type.OUT, "Sortie"),
+            (StockMovement.Type.IN, "Entrée (Ajout)"),
+            (StockMovement.Type.OUT, "Sortie (Retrait)"),
             (StockMovement.Type.ADJUSTMENT, "Ajustement (+/-)"),
         ],
         initial=StockMovement.Type.IN,
@@ -53,10 +54,10 @@ class StockMovementForm(forms.Form):
         min_value=0.01,
         max_digits=12,
         decimal_places=2,
-        widget=forms.NumberInput(attrs={"min": 0.01, "step": "0.01"}),
+        widget=forms.NumberInput(attrs={"step": "0.01", "placeholder": "Ex. 10.5"}),
     )
     reason = forms.CharField(
-        label="Motif",
+        label="Motif (optionnel)",
         required=False,
         max_length=255,
         widget=forms.TextInput(attrs={"placeholder": "Ex. Achat fournisseur, perte, ajustement inventaire…"}),

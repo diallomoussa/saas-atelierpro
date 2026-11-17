@@ -39,17 +39,21 @@
                     </td>
                     <td>{{ o.client.get_full_name }}</td>
                     <td>
-                        {% if o.status == 'completed' %}<span class="ap-badge ap-badge-info">{{ o.get_status_display }}</span>
-                        {% elif o.status == 'delivered' %}<span class="ap-badge ap-badge-success">{{ o.get_status_display }}</span>
-                        {% else %}<span class="ap-badge ap-badge-warning">{{ o.get_status_display }}</span>{% endif %}
+                        {% if o.status == 'delivered' %}<span class="ap-badge ap-badge-success">{{ o.get_status_display }}</span>
+                        {% elif o.status == 'cancelled' %}<span class="ap-badge ap-badge-danger">{{ o.get_status_display }}</span>
+                        {% elif o.status == 'in_production' %}<span class="ap-badge ap-badge-warning">{{ o.get_status_display }}</span>
+                        {% elif o.status == 'completed' %}<span class="ap-badge ap-badge-info">{{ o.get_status_display }}</span>
+                        {% elif o.status == 'confirmed' %}<span class="ap-badge ap-badge-info">{{ o.get_status_display }}</span>
+                        {% else %}<span class="ap-badge ap-badge-neutral">{{ o.get_status_display }}</span>{% endif %}
                     </td>
                     <td style="min-width: 180px;">
                         <div class="d-flex align-items-center gap-2">
                             <div class="progress flex-grow-1" style="height: 8px; background-color: var(--ap-border);">
-                                <div class="progress-bar" role="progressbar" 
-                                     style="width: {{ o.progress_summary.percent }}%; background-color: {% if o.progress_summary.percent == 100 %}var(--ap-success){% else %}var(--ap-indigo-600){% endif %};" 
-                                     aria-valuenow="{{ o.progress_summary.percent }}" aria-valuemin="0" aria-valuemax="100">
-                                </div>
+                                {% if o.progress_summary.percent == 100 %}
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                {% else %}
+                                    <div class="progress-bar" role="progressbar" style="width: {{ o.progress_summary.percent }}%; background-color: var(--ap-indigo-600);" aria-valuenow="{{ o.progress_summary.percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                {% endif %}
                             </div>
                             <span class="small ap-text-muted ap-mono">{{ o.progress_summary.done }}/{{ o.progress_summary.total }}</span>
                         </div>
