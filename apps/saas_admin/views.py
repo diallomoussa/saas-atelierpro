@@ -19,7 +19,8 @@ from apps.saas_admin.services import (
     suspend_tenant,
 )
 from apps.tenants.models import Plan, Subscription, Tenant
-
+from django.db.models import Sum
+from django.utils import timezone
 
 # =====================================================================
 # Dashboard
@@ -189,8 +190,18 @@ class SubscriptionListView(SaaSAdminRequiredMixin, ListView):
         ctx["page_title"] = "Abonnements"
         ctx["status_choices"] = Subscription.Status.choices
         ctx["status"] = self.request.GET.get("status", "")
-        return ctx
 
+        # Agrégats pour les cartes KPI
+        base = Subscription.objects.all()
+        ctx["kpi_total"] = base.count()
+        ctx["kpi_active"] = base.filter(status=Subscription.Status.ACTIVE).count()
+        ctx["kpi_trial"] = base.filter(status=Subscription.Status.TRIAL).count()
+        ctx["kpi_past_due"] = base.filter(status=Subscription.Status.PAST_DUE).count()
+        ctx["kpi_mrr"] = (
+            base.filter(status=Subscription.Status.ACTIVE)
+            .aggregate(s=Sum("plan__price_monthly"))["s"] or 0
+        )
+        return ctx
 
 # =====================================================================
 # Journal d'audit
@@ -202,13 +213,26 @@ class AuditLogListView(SaaSAdminRequiredMixin, ListView):
     paginate_by = 50
 
     def get_queryset(self):
-        return AuditLog.objects.select_related("actor", "tenant").order_by("-created_at")
+        qs = AuditLog.objects.select_related("actor", "tenant").order_by("-created_at")
+        action = self.request.GET.get("action")
+        if action:
+            qs = qs.filter(action=action)
+        tenant = self.request.GET.get("tenant", "").strip()
+        if tenant:
+            qs = qs.filter(tenant__name__icontains=tenant) | qs.filter(tenant__slug__icontains=tenant)
+        return qs
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = "Journal d'audit"
+        ctx["action_choices"] = AuditLog.Action.choices
+        ctx["action_filter"] = self.request.GET.get("action", "")
+        ctx["tenant_filter"] = self.request.GET.get("tenant", "")
+        ctx["kpi_total"] = AuditLog.objects.count()
+        ctx["kpi_today"] = AuditLog.objects.filter(
+            created_at__date=timezone.localdate()
+        ).count()
         return ctx
-
 
 # =====================================================================
 # Helpers

@@ -1576,3 +1576,11 @@ input[type="file"].form-control {
     padding: 8px 12px;
     line-height: 1.5;
 }
+/* ============================================================
+   28. ALIGNEMENT DES KPI
+   ============================================================ */
+.ap-stat .stat-value {
+    white-space: nowrap; /* Empêche le FCFA de passer à la ligne */
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

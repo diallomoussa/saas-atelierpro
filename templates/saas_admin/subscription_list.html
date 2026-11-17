@@ -1,30 +1,137 @@
 {% extends "base_saas_admin.html" %}
+{% block title %}Abonnements — Console SaaS{% endblock %}
 {% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-1 fw-bold">Abonnements</h2>
+        <p class="text-muted small mb-0">Suivi des abonnements souscrits par vos ateliers.</p>
+    </div>
+</div>
+
+<!-- KPI -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="ap-card" style="border-left: 4px solid var(--ap-indigo-600);">
+            <div class="stat-label">Total abonnements</div>
+            <div class="stat-value">{{ kpi_total }}</div>
+            <div class="stat-hint">Depuis le lancement</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ap-card" style="border-left: 4px solid var(--ap-brass-500);">
+            <div class="stat-label">Actifs</div>
+            <div class="stat-value text-success">{{ kpi_active }}</div>
+            <div class="stat-hint">MRR : {{ kpi_mrr|floatformat:0 }} FCFA</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ap-card" style="border-left: 4px solid var(--ap-info);">
+            <div class="stat-label">En essai</div>
+            <div class="stat-value">{{ kpi_trial }}</div>
+            <div class="stat-hint">Période gratuite</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ap-card" style="border-left: 4px solid var(--ap-danger);">
+            <div class="stat-label">En retard</div>
+            <div class="stat-value {% if kpi_past_due %}text-danger{% endif %}">{{ kpi_past_due }}</div>
+            <div class="stat-hint">À relancer</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtres -->
 <div class="ap-card mb-3">
-    <form method="get" class="d-flex gap-2">
-        <select name="status" class="form-select form-select-sm" style="width:180px;">
+    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+        <select name="status" class="form-select form-select-sm" style="width: 200px;">
             <option value="">Tous les statuts</option>
-            {% for v, l in status_choices %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+            {% for v, l in status_choices %}
+            <option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>
+            {% endfor %}
         </select>
-        <button type="submit" class="btn btn-sm btn-ap-outline"><i class="bi bi-funnel"></i> Filtrer</button>
+        <button type="submit" class="btn btn-sm btn-ap-outline">
+            <i class="bi bi-funnel me-1"></i> Filtrer
+        </button>
+        {% if status %}
+        <a href="{% url 'saas_admin:subscription_list' %}" class="btn btn-sm btn-outline-secondary" title="Réinitialiser">
+            <i class="bi bi-x-lg"></i>
+        </a>
+        {% endif %}
     </form>
 </div>
-<div class="ap-card p-0"><div class="table-responsive">
-<table class="table table-hover align-middle mb-0">
-    <thead class="table-light"><tr><th>Atelier</th><th>Formule</th><th>Statut</th><th>Essai</th><th>Fin période</th><th>Créé le</th></tr></thead>
-    <tbody>
-    {% for s in subscriptions %}
-    <tr>
-        <td><a href="{% url 'saas_admin:tenant_detail' s.tenant.pk %}">{{ s.tenant.name }}</a></td>
-        <td>{{ s.plan.name }}</td>
-        <td><span class="ap-badge ap-badge-neutral">{{ s.get_status_display }}</span></td>
-        <td>{% if s.is_trial %}Oui{% else %}Non{% endif %}</td>
-        <td class="small">{{ s.current_period_end|date:"d/m/Y"|default:"—" }}</td>
-        <td class="small">{{ s.created_at|date:"d/m/Y" }}</td>
-    </tr>
-    {% empty %}<tr><td colspan="6" class="text-center ap-text-muted py-4">Aucun abonnement.</td></tr>
-    {% endfor %}
-    </tbody>
-</table></div></div>
+
+<!-- Tableau -->
+<div class="ap-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Atelier</th>
+                    <th>Formule</th>
+                    <th>Statut</th>
+                    <th>Essai</th>
+                    <th>Fin de période</th>
+                    <th>Créé le</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in subscriptions %}
+                <tr>
+                    <td>
+                        <a href="{% url 'saas_admin:tenant_detail' s.tenant.pk %}" class="fw-semibold text-decoration-none">
+                            {{ s.tenant.name }}
+                        </a>
+                        <br>
+                        <small class="ap-text-muted">{{ s.tenant.slug }}</small>
+                    </td>
+                    <td>
+                        <span class="ap-badge ap-badge-brass">{{ s.plan.name }}</span>
+                        <br>
+                        <small class="ap-text-muted">{{ s.plan.price_monthly|floatformat:0 }} FCFA / mois</small>
+                    </td>
+                    <td>
+                        {% if s.status == 'active' %}<span class="ap-badge ap-badge-success">Actif</span>
+                        {% elif s.status == 'trial' %}<span class="ap-badge ap-badge-info">Essai</span>
+                        {% elif s.status == 'past_due' %}<span class="ap-badge ap-badge-danger">En retard</span>
+                        {% elif s.status == 'cancelled' %}<span class="ap-badge ap-badge-neutral">Annulé</span>
+                        {% else %}<span class="ap-badge ap-badge-neutral">{{ s.get_status_display }}</span>{% endif %}
+                    </td>
+                    <td class="small">
+                        {% if s.is_trial and s.trial_ends_at %}
+                            <i class="bi bi-hourglass-split text-warning me-1"></i>
+                            {{ s.trial_ends_at|date:"d/m/Y" }}
+                        {% else %}
+                            <span class="ap-text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="small">
+                        {% if s.current_period_end %}
+                            {{ s.current_period_end|date:"d/m/Y" }}
+                        {% else %}
+                            <span class="ap-text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="small ap-text-muted">{{ s.created_at|date:"d/m/Y" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'saas_admin:tenant_detail' s.tenant.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir l'atelier">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center ap-text-muted py-5">
+                        <i class="bi bi-credit-card" style="font-size: 32px; display: block; margin-bottom: 8px;"></i>
+                        Aucun abonnement
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
 {% include "partials/_pagination.html" %}
 {% endblock %}
