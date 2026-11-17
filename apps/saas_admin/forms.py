@@ -6,7 +6,6 @@ from django import forms
 from apps.core.forms import BootstrapFormMixin
 from apps.tenants.models import Plan
 
-
 class PlanForm(BootstrapFormMixin, forms.ModelForm):
     """Création / édition d'une formule tarifaire."""
 
@@ -45,7 +44,7 @@ class PlanForm(BootstrapFormMixin, forms.ModelForm):
 from apps.tenants.models import SubscriptionPayment
 
 
-class SubscriptionActivationForm(forms.Form):
+class SubscriptionActivationForm(BootstrapFormMixin, forms.Form):
     """Formulaire d'activation / renouvellement d'un abonnement."""
 
     plan = forms.ModelChoiceField(
@@ -64,15 +63,15 @@ class SubscriptionActivationForm(forms.Form):
         initial=SubscriptionPayment.Method.MOBILE_MONEY,
     )
     reference = forms.CharField(
-        label="Référence (optionnel)",
+        label="Référence",
         required=False,
         max_length=100,
         widget=forms.TextInput(attrs={"placeholder": "Ex. N° de transaction Mobile Money"}),
     )
     notes = forms.CharField(
-        label="Notes (optionnel)",
+        label="Notes",
         required=False,
-        widget=forms.Textarea(attrs={"rows": 2}),
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Ex. Renouvellement annuel 2026"}),
     )
 
     def __init__(self, *args, tenant=None, **kwargs):

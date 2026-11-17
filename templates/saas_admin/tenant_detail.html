@@ -1,11 +1,14 @@
 {% extends "base_saas_admin.html" %}
+{% block title %}{{ tenant.name }} — Console SaaS{% endblock %}
 {% block content %}
+
+<!-- En-tête -->
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div class="d-flex align-items-center gap-3">
         <a href="{% url 'saas_admin:tenant_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
         <div>
             <h2 class="h3 mb-0 fw-bold">{{ tenant.name }}</h2>
-            <p class="text-muted small mb-0">Identifiant : {{ tenant.slug }}</p>
+            <p class="text-muted small mb-0">Identifiant : <span class="ap-mono">{{ tenant.slug }}</span></p>
         </div>
     </div>
     <div class="d-flex gap-2">
@@ -13,84 +16,144 @@
             <i class="bi bi-credit-card me-1"></i> Activer / Renouveler
         </a>
         {% if tenant.status != 'suspended' %}
-        <form method="post" action="{% url 'saas_admin:tenant_suspend' tenant.pk %}" class="d-inline" onsubmit="return confirm('Suspendre cet atelier ?');">
-            {% csrf_token %}<button class="btn btn-sm btn-danger"><i class="bi bi-slash-circle me-1"></i> Suspendre</button>
+        <form method="post" action="{% url 'saas_admin:tenant_suspend' tenant.pk %}" class="d-inline" onsubmit="return confirm('Suspendre cet atelier ? Les connexions seront bloquées.');">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-danger"><i class="bi bi-slash-circle me-1"></i> Suspendre</button>
         </form>
         {% else %}
         <form method="post" action="{% url 'saas_admin:tenant_reactivate' tenant.pk %}" class="d-inline">
-            {% csrf_token %}<button class="btn btn-sm btn-success"><i class="bi bi-check-circle me-1"></i> Réactiver</button>
+            {% csrf_token %}
+            <button class="btn btn-sm btn-success"><i class="bi bi-check-circle me-1"></i> Réactiver</button>
         </form>
         {% endif %}
     </div>
 </div>
 
 <div class="row g-3">
+    <!-- Colonne de gauche -->
     <div class="col-12 col-lg-5">
+        <!-- Carte Informations -->
         <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-shop"></i> Informations</h3>
             <dl class="row small mb-0 mt-3">
-                <dt class="col-5 ap-text-muted">Statut</dt><dd class="col-7"><span class="ap-badge ap-badge-neutral">{{ tenant.get_status_display }}</span></dd>
-                <dt class="col-5 ap-text-muted">Créé le</dt><dd class="col-7">{{ tenant.created_at|date:"d/m/Y" }}</dd>
-                <dt class="col-5 ap-text-muted">Téléphone</dt><dd class="col-7">{{ tenant.tenant_settings.phone|default:"—" }}</dd>
-                <dt class="col-5 ap-text-muted">Email</dt><dd class="col-7">{{ tenant.tenant_settings.email|default:"—" }}</dd>
+                <dt class="col-5 ap-text-muted">Statut</dt>
+                <dd class="col-7">
+                    <span class="ap-badge ap-badge-{% if tenant.status == 'active' %}success{% elif tenant.status == 'suspended' %}danger{% else %}info{% endif %}">
+                        {{ tenant.get_status_display }}
+                    </span>
+                </dd>
+                <dt class="col-5 ap-text-muted">Créé le</dt>
+                <dd class="col-7">{{ tenant.created_at|date:"d/m/Y" }}</dd>
+                <dt class="col-5 ap-text-muted">Téléphone</dt>
+                <dd class="col-7 ap-mono">{{ tenant.tenant_settings.phone|default:"—" }}</dd>
+                <dt class="col-5 ap-text-muted">Email</dt>
+                <dd class="col-7">{{ tenant.tenant_settings.email|default:"—" }}</dd>
             </dl>
         </div>
+
+        <!-- Carte Métriques -->
         <div class="ap-card mt-3">
             <h3 class="ap-card-title"><i class="bi bi-bar-chart"></i> Métriques agrégées</h3>
             <div class="row g-2 mt-2 text-center">
-                <div class="col-6"><div class="ap-stat"><div class="stat-label">Utilisateurs</div><div class="stat-value">{{ overview.users }}</div></div></div>
-                <div class="col-6"><div class="ap-stat"><div class="stat-label">Clients</div><div class="stat-value">{{ overview.clients }}</div></div></div>
-                <div class="col-6"><div class="ap-stat"><div class="stat-label">Commandes</div><div class="stat-value">{{ overview.orders }}</div></div></div>
-                <div class="col-6"><div class="ap-stat"><div class="stat-label">CA livré</div><div class="stat-value">{{ overview.revenue_total|floatformat:0 }}</div><div class="stat-hint">FCFA</div></div></div>
+                <div class="col-6">
+                    <div class="ap-stat" style="padding: 12px;">
+                        <div class="stat-label">Utilisateurs</div>
+                        <div class="stat-value" style="font-size: 20px;">{{ overview.users }}</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="ap-stat" style="padding: 12px;">
+                        <div class="stat-label">Clients</div>
+                        <div class="stat-value" style="font-size: 20px;">{{ overview.clients }}</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="ap-stat" style="padding: 12px;">
+                        <div class="stat-label">Commandes</div>
+                        <div class="stat-value" style="font-size: 20px;">{{ overview.orders }}</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="ap-stat" style="padding: 12px;">
+                        <div class="stat-label">CA livré</div>
+                        <div class="stat-value" style="font-size: 20px;">{{ overview.revenue_total|floatformat:0 }}</div>
+                        <div class="stat-hint">FCFA</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- Colonne de droite -->
     <div class="col-12 col-lg-7">
+        <!-- Carte Abonnements -->
         <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-credit-card"></i> Abonnements</h3>
             <table class="table table-sm mb-0 mt-3">
-                <thead><tr><th>Formule</th><th>Statut</th><th>Essai</th><th>Période</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Formule</th>
+                        <th>Statut</th>
+                        <th>Essai</th>
+                        <th>Période en cours</th>
+                    </tr>
+                </thead>
                 <tbody>
                     {% for s in subscriptions %}
                     <tr>
-                        <td>{{ s.plan.name }}</td>
+                        <td class="fw-semibold">{{ s.plan.name }}</td>
                         <td><span class="ap-badge ap-badge-neutral">{{ s.get_status_display }}</span></td>
                         <td>{% if s.is_trial %}Oui (fin {{ s.trial_ends_at|date:"d/m/Y" }}){% else %}—{% endif %}</td>
                         <td class="small">{{ s.current_period_start|date:"d/m/Y"|default:"—" }} → {{ s.current_period_end|date:"d/m/Y"|default:"—" }}</td>
                     </tr>
-                    {% empty %}<tr><td colspan="4" class="text-center ap-text-muted py-3">Aucun abonnement.</td></tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center ap-text-muted py-3">Aucun abonnement.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
+        <!-- Carte Historique des Paiements (CORRIGÉE) -->
         <div class="ap-card mt-3">
             <h3 class="ap-card-title"><i class="bi bi-receipt"></i> Historique des paiements</h3>
             <table class="table table-sm mb-0 mt-3">
-                <thead><tr><th>Date</th><th>Formule</th><th>Période</th><th class="text-end">Montant</th><th>Mode</th><th>Référence</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Formule</th>
+                        <th>Période</th>
+                        <th class="text-end">Montant</th>
+                        <th>Mode</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    {% for p in tenant.subscriptions.all.0.payments.all %}
+                    {% for p in all_payments %}
                     <tr>
                         <td class="small">{{ p.paid_at|date:"d/m/Y H:i" }}</td>
                         <td>{{ p.subscription.plan.name }}</td>
                         <td>{{ p.get_period_display }}</td>
-                        <td class="text-end fw-semibold">{{ p.amount|floatformat:0 }} FCFA</td>
-                        <td>{{ p.get_method_display }}</td>
-                        <td class="small ap-mono">{{ p.reference|default:"—" }}</td>
+                        <td class="text-end fw-semibold ap-mono">{{ p.amount|floatformat:0 }} FCFA</td>
+                        <td><span class="ap-badge ap-badge-neutral">{{ p.get_method_display }}</span></td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="6" class="text-center ap-text-muted py-4">Aucun paiement enregistré.</td></tr>
+                    <tr><td colspan="5" class="text-center ap-text-muted py-4">Aucun paiement enregistré.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
+        <!-- Carte Audit -->
         <div class="ap-card mt-3">
             <h3 class="ap-card-title"><i class="bi bi-shield-check"></i> Dernières actions</h3>
             <ul class="list-unstyled small mb-0 mt-2">
                 {% for log in logs %}
-                <li class="border-bottom py-2">{{ log.get_action_display }} — <span class="ap-text-muted">{{ log.created_at|date:"d/m/Y H:i" }} · {{ log.actor.email|default:"système" }}</span></li>
-                {% empty %}<li class="ap-text-muted py-3 text-center">Aucune action.</li>{% endfor %}
+                <li class="border-bottom py-2">
+                    {{ log.get_action_display }} — 
+                    <span class="ap-text-muted">{{ log.created_at|date:"d/m/Y H:i" }} · {{ log.actor.email|default:"système" }}</span>
+                </li>
+                {% empty %}
+                <li class="ap-text-muted py-3 text-center">Aucune action enregistrée.</li>
+                {% endfor %}
             </ul>
         </div>
     </div>

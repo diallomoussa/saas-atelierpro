@@ -76,8 +76,19 @@ class TenantDetailView(SaaSAdminRequiredMixin, DetailView):
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = self.object.name
         ctx["overview"] = get_tenant_overview(self.object)
+        
+        # Historique des abonnements
         ctx["subscriptions"] = self.object.subscriptions.select_related("plan").order_by("-created_at")
+        
+        # Historique complet des paiements d'abonnement (tous abonnements confondus)
+        from apps.tenants.models import SubscriptionPayment
+        ctx["all_payments"] = SubscriptionPayment.objects.filter(
+            subscription__tenant=self.object
+        ).select_related("subscription__plan").order_by("-paid_at")
+        
+        # Audit récent
         ctx["logs"] = self.object.audit_logs.select_related("actor")[:10]
+        
         return ctx
 
 
