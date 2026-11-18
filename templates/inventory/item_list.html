@@ -3,22 +3,7 @@
 {% block page_title %}Stocks{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Stocks</h2>
-            <p class="ap-page-subtitle">Gérez vos tissus, fils et accessoires.</p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'inventory:supplier_list' %}" class="btn btn-ap-outline">
-            <i class="bi bi-truck me-1"></i> Fournisseurs
-        </a>
-        <a href="{% url 'inventory:item_create' %}" class="btn btn-ap-primary">
-            <i class="bi bi-plus-lg me-1"></i> Nouvel article
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Ressources" hero_title="Stocks" hero_meta="Gérez vos tissus, fils et accessoires" hero_action_url="/inventory/articles/nouveau/" hero_action_icon="plus-lg" hero_action_label="Nouvel article" hero_action_url_2="/inventory/fournisseurs/" hero_action_icon_2="truck" hero_action_label_2="Fournisseurs" %}
 
 {% if low_count %}
 <div class="ap-alert ap-alert-warning mb-4">

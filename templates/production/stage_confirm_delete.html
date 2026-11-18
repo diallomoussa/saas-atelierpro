@@ -3,6 +3,8 @@
 {% block page_title %}Archiver l'étape{% endblock %}
 
 {% block content %}
+{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title="Archiver l'étape" hero_meta=object.name hero_action_url="/production/stages/" hero_action_icon="arrow-left" hero_action_label="Retour aux étapes" %}
+
 {% include "settings/_settings_tabs.html" with active_tab="stages" %}
 
 <div class="row justify-content-center mt-4">

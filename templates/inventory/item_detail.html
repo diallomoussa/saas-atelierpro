@@ -3,27 +3,7 @@
 {% block page_title %}{{ item.name }}{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'inventory:item_list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div>
-            <nav class="ap-breadcrumb">
-                <a href="{% url 'inventory:item_list' %}">Stocks</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <span>{{ item.name }}</span>
-            </nav>
-            <h2 class="ap-page-title">{{ item.name }}</h2>
-            <p class="ap-page-subtitle">{{ item.get_category_display }}</p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'inventory:item_update' item.pk %}" class="btn btn-ap-outline">
-            <i class="bi bi-pencil me-1"></i> Modifier l'article
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Article" hero_title=item.name hero_meta=item.get_category_display hero_action_url="/inventory/articles/"|add:item.pk|add:"/modifier/" hero_action_icon="pencil" hero_action_label="Modifier l'article" %}
 
 <div class="row g-3">
     <div class="col-12 col-lg-5">

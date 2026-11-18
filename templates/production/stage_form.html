@@ -3,24 +3,9 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "settings/_settings_tabs.html" with active_tab="stages" %}
+{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title=page_title hero_meta="Les étapes s'affichent dans l'ordre défini pour chaque commande" hero_action_url="/production/stages/" hero_action_icon="arrow-left" hero_action_label="Retour aux étapes" %}
 
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'production:stage_list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div>
-            <nav class="ap-breadcrumb">
-                <a href="{% url 'production:stage_list' %}">Étapes de production</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <span>{% if object %}Modifier{% else %}Nouvelle{% endif %}</span>
-            </nav>
-            <h2 class="ap-page-title">{{ page_title }}</h2>
-            <p class="ap-page-subtitle">Les étapes s'affichent dans l'ordre défini pour chaque commande.</p>
-        </div>
-    </div>
-</div>
+{% include "settings/_settings_tabs.html" with active_tab="stages" %}
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-7">

@@ -3,6 +3,8 @@
 {% block page_title %}Archiver l'article{% endblock %}
 
 {% block content %}
+{% include "partials/_page_hero.html" with hero_greeting="Article" hero_title="Archiver l'article" hero_meta=object.name hero_action_url="/inventory/articles/" hero_action_icon="arrow-left" hero_action_label="Retour aux articles" %}
+
 <div class="row justify-content-center mt-4">
     <div class="col-12 col-lg-6">
         <div class="ap-danger-card">

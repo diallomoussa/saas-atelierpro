@@ -3,19 +3,7 @@
 {% block page_title %}Production{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Production</h2>
-            <p class="ap-page-subtitle">Suivi des commandes en cours de fabrication.</p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'production:stage_list' %}" class="btn btn-ap-outline">
-            <i class="bi bi-sliders me-1"></i> Configurer les étapes
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Atelier" hero_title="Production" hero_meta="Suivi des commandes en cours de fabrication" hero_action_url="/production/stages/" hero_action_icon="sliders" hero_action_label="Configurer les étapes" %}
 
 {% if orders %}
 <div class="ap-card p-0">

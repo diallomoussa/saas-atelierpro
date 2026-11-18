@@ -3,6 +3,8 @@
 {% block page_title %}Archiver le fournisseur{% endblock %}
 
 {% block content %}
+{% include "partials/_page_hero.html" with hero_greeting="Fournisseur" hero_title="Archiver le fournisseur" hero_meta=object.name hero_action_url="/inventory/fournisseurs/" hero_action_icon="arrow-left" hero_action_label="Retour aux fournisseurs" %}
+
 <div class="row justify-content-center mt-4">
     <div class="col-12 col-lg-6">
         <div class="ap-danger-card">

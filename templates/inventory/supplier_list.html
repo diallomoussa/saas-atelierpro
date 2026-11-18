@@ -3,22 +3,7 @@
 {% block page_title %}Fournisseurs{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Fournisseurs</h2>
-            <p class="ap-page-subtitle">Vos partenaires d'approvisionnement.</p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'inventory:item_list' %}" class="btn btn-ap-outline">
-            <i class="bi bi-box-seam me-1"></i> Articles
-        </a>
-        <a href="{% url 'inventory:supplier_create' %}" class="btn btn-ap-primary">
-            <i class="bi bi-plus-lg me-1"></i> Nouveau fournisseur
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Stocks" hero_title="Fournisseurs" hero_meta="Vos partenaires d'approvisionnement" hero_action_url="/inventory/fournisseurs/nouveau/" hero_action_icon="plus-lg" hero_action_label="Nouveau fournisseur" hero_action_url_2="/inventory/" hero_action_icon_2="box-seam" hero_action_label_2="Articles" %}
 
 <div class="ap-toolbar">
     <form method="get" class="d-flex gap-2">

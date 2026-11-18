@@ -3,21 +3,7 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'inventory:supplier_list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div>
-            <nav class="ap-breadcrumb">
-                <a href="{% url 'inventory:supplier_list' %}">Fournisseurs</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <span>{% if object %}Modifier{% else %}Nouveau{% endif %}</span>
-            </nav>
-            <h2 class="ap-page-title">{{ page_title }}</h2>
-        </div>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Fournisseur" hero_title=page_title hero_meta="Coordonnées du fournisseur" hero_action_url="/inventory/fournisseurs/" hero_action_icon="arrow-left" hero_action_label="Retour aux fournisseurs" %}
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-6">

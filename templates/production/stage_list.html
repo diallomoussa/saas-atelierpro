@@ -3,24 +3,9 @@
 {% block page_title %}Étapes de production{% endblock %}
 
 {% block content %}
-{% include "settings/_settings_tabs.html" with active_tab="stages" %}
+{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title="Étapes de production" hero_meta="Définissez les étapes par lesquelles passe chaque commande" hero_action_url="/production/stages/nouveau/" hero_action_icon="plus-lg" hero_action_label="Nouvelle étape" %}
 
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Étapes de production</h2>
-            <p class="ap-page-subtitle">Définissez les étapes par lesquelles passe chaque commande.</p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'production:list' %}" class="btn btn-outline-secondary me-2">
-            <i class="bi bi-arrow-left me-1"></i> Retour production
-        </a>
-        <a href="{% url 'production:stage_create' %}" class="btn btn-ap-primary">
-            <i class="bi bi-plus-lg me-1"></i> Nouvelle étape
-        </a>
-    </div>
-</div>
+{% include "settings/_settings_tabs.html" with active_tab="stages" %}
 
 <div class="ap-card p-0">
     <div class="table-responsive">
