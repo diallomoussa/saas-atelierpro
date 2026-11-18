@@ -3,6 +3,8 @@
 {% block page_title %}Archiver l'employé{% endblock %}
 
 {% block content %}
+{% include "partials/_page_hero.html" with hero_greeting="Employés" hero_title="Archiver l'employé" hero_meta=object.get_full_name hero_action_url="/employees/" hero_action_icon="arrow-left" hero_action_label="Retour aux employés" %}
+
 <div class="row justify-content-center mt-4">
     <div class="col-12 col-lg-6">
         <div class="ap-danger-card">

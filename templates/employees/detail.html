@@ -3,46 +3,27 @@
 {% block page_title %}{{ employee.get_full_name }}{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'employees:list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div class="ap-avatar ap-avatar-lg">
-            {% if employee.photo %}
-                <img src="{{ employee.photo.url }}" alt="{{ employee.get_full_name }}">
-            {% else %}
-                {{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}
-            {% endif %}
-        </div>
-        <div>
-            <nav class="ap-breadcrumb">
-                <a href="{% url 'employees:list' %}">Employés</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <span>{{ employee.get_full_name }}</span>
-            </nav>
-            <h2 class="ap-page-title">
-                {{ employee.get_full_name }}
-                {% if not employee.is_active %}<span class="ap-badge ap-badge-neutral ms-2">Inactif</span>{% endif %}
-            </h2>
-            <p class="ap-page-subtitle">{{ employee.get_function_display }}</p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'employees:update' employee.pk %}" class="btn btn-ap-outline">
-            <i class="bi bi-pencil me-1"></i> Modifier
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Fiche employé" hero_title=employee.get_full_name hero_meta=employee.get_function_display hero_action_url="/employees/"|add:employee.pk|add:"/modifier/" hero_action_icon="pencil" hero_action_label="Modifier" %}
 
 <div class="row g-3">
     <div class="col-12 col-lg-5">
         <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-person-vcard"></i> Informations</h3>
-            <dl class="row small mb-0 mt-3">
-                <dt class="col-5 ap-text-muted">Fonction</dt>
-                <dd class="col-7">{{ employee.get_function_display }}</dd>
-                
+            <div class="d-flex align-items-center gap-3 mt-3 mb-3 pb-3" style="border-bottom: 1px solid var(--ap-border);">
+                <div class="ap-avatar ap-avatar-lg" style="width: 64px; height: 64px; font-size: 22px;">
+                    {% if employee.photo %}
+                        <img src="{{ employee.photo.url }}" alt="{{ employee.get_full_name }}">
+                    {% else %}
+                        {{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="fw-bold fs-5">{{ employee.get_full_name }}</div>
+                    <div class="ap-text-muted small">{{ employee.get_function_display }}</div>
+                </div>
+            </div>
+
+            <dl class="row small mb-0">
                 <dt class="col-5 ap-text-muted">Téléphone</dt>
                 <dd class="col-7 ap-mono">{{ employee.phone|default:"—" }}</dd>
                 
@@ -52,20 +33,14 @@
                 <dt class="col-5 ap-text-muted">Date d'embauche</dt>
                 <dd class="col-7">{{ employee.hire_date|date:"d/m/Y"|default:"—" }}</dd>
                 
-                <dt class="col-5 ap-text-muted">Mode de rémunération</dt>
-                <dd class="col-7">{{ employee.get_salary_type_display }}</dd>
-                
-                {% if employee.salary_type == 'monthly' %}
-                <dt class="col-5 ap-text-muted">Salaire mensuel</dt>
-                <dd class="col-7 ap-mono fw-semibold">
-                    {% if employee.monthly_salary %}{{ employee.monthly_salary|floatformat:0 }} FCFA{% else %}—{% endif %}
+                <dt class="col-5 ap-text-muted">Rémunération</dt>
+                <dd class="col-7">
+                    {% if employee.salary_type == 'monthly' %}
+                        {{ employee.monthly_salary|floatformat:0 }} FCFA / mois
+                    {% else %}
+                        {{ employee.price_per_complet|floatformat:0 }} FCFA / complet
+                    {% endif %}
                 </dd>
-                {% else %}
-                <dt class="col-5 ap-text-muted">Prix par complet</dt>
-                <dd class="col-7 ap-mono fw-semibold">
-                    {% if employee.price_per_complet %}{{ employee.price_per_complet|floatformat:0 }} FCFA{% else %}—{% endif %}
-                </dd>
-                {% endif %}
                 
                 <dt class="col-5 ap-text-muted">Statut</dt>
                 <dd class="col-7">

@@ -3,19 +3,7 @@
 {% block page_title %}Employés{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Employés</h2>
-            <p class="ap-page-subtitle">Gérez votre équipe et suivez les tâches assignées.</p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'employees:create' %}" class="btn btn-ap-primary">
-            <i class="bi bi-person-plus me-1"></i> Nouvel employé
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Équipe" hero_title="Employés" hero_meta="Gérez votre équipe et suivez les tâches assignées" hero_action_url="/employees/nouveau/" hero_action_icon="person-plus" hero_action_label="Nouvel employé" %}
 
 <div class="ap-toolbar">
     <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
