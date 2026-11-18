@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accès refusé — AtelierPro</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body style="background: var(--ap-bg); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;">
+    <div style="max-width: 520px; text-align: center;">
+        <div style="width: 96px; height: 96px; margin: 0 auto 24px; border-radius: 24px; background: linear-gradient(135deg, var(--ap-indigo-600), var(--ap-indigo-500)); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 32px rgba(59,91,219,0.3);">
+            <i class="bi bi-shield-lock-fill" style="font-size: 48px; color: white;"></i>
+        </div>
+        <h1 style="font-size: 32px; font-weight: 800; color: var(--ap-text); margin: 0 0 12px; letter-spacing: -0.03em;">Accès refusé</h1>
+        <p style="font-size: 16px; color: var(--ap-text-muted); margin: 0 0 32px; line-height: 1.6;">
+            Vous n'avez pas les permissions nécessaires pour accéder à cette page.
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="/dashboard/" class="btn btn-ap-primary">
+                <i class="bi bi-house me-1"></i> Tableau de bord
+            </a>
+            <a href="javascript:history.back()" class="btn btn-ap-outline">
+                <i class="bi bi-arrow-left me-1"></i> Page précédente
+            </a>
+        </div>
+        <p style="font-size: 12px; color: var(--ap-text-light); margin-top: 32px;">
+            Code d'erreur : 403
+        </p>
+    </div>
+</body>
+</html>
