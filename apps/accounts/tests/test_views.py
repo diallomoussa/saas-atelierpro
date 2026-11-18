@@ -83,11 +83,12 @@ def test_profile_accessible_when_logged_in(client, owner):
     content = response.content.decode()
     assert "owner@example.com" in content
     assert "Mon profil" in content
+    assert "Informations personnelles" in content
 
 @pytest.mark.django_db
 def test_profile_update_identity(client, owner):
     client.force_login(owner)
-    response = client.post(reverse("accounts:profile"), {
+    response = client.post(reverse("accounts:profile_edit"), {
         "first_name": "Fatoumata",
         "last_name": "Diallo",
         "phone": "+223 70 12 34 56",

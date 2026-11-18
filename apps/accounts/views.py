@@ -28,6 +28,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import UpdateView
 from apps.accounts.forms import AtelierProPasswordResetForm, AtelierSignupForm, LoginForm, ProfileForm
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+from django.views.generic import TemplateView, UpdateView
 
 class AtelierProLoginView(LoginView):
     """Connexion : email + mot de passe."""
@@ -65,12 +68,45 @@ class AtelierProPasswordResetCompleteView(PasswordResetCompleteView):
     template_name = "auth/password_reset_complete.html"
 
 
-class ProfileView(LoginRequiredMixin, UpdateView):
-    """Page de profil : affichage + édition (identité + avatar)."""
+class ProfileView(LoginRequiredMixin, TemplateView):
+    """Affichage premium du profil utilisateur (lecture seule)."""
+
+    template_name = "auth/profile.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Mon profil"
+        user = self.request.user
+
+        # Statistiques (uniquement pour les utilisateurs d'atelier)
+        if user.tenant:
+            from apps.clients.models import Client
+            from apps.notifications.models import Notification
+            from apps.orders.models import Order
+
+            ctx["stat_commandes"] = Order.objects.filter(is_deleted=False).count()
+            ctx["stat_clients"] = Client.objects.filter(is_deleted=False).count()
+            ctx["stat_notifications"] = Notification.objects.filter(
+                recipient=user, is_read=False, is_deleted=False
+            ).count()
+            ctx["recent_activity"] = Notification.objects.filter(
+                recipient=user, is_deleted=False
+            ).order_by("-created_at")[:5]
+        else:
+            ctx["stat_commandes"] = 0
+            ctx["stat_clients"] = 0
+            ctx["stat_notifications"] = 0
+            ctx["recent_activity"] = []
+
+        return ctx
+
+
+class ProfileEditView(LoginRequiredMixin, UpdateView):
+    """Édition du profil utilisateur (formulaire)."""
 
     model = User
     form_class = ProfileForm
-    template_name = "auth/profile.html"
+    template_name = "auth/profile_edit.html"
     success_url = reverse_lazy("accounts:profile")
 
     def get_object(self, queryset=None):
@@ -83,7 +119,7 @@ class ProfileView(LoginRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["page_title"] = "Mon profil"
+        ctx["page_title"] = "Modifier mon profil"
         return ctx
 
 class SignupView(FormView):

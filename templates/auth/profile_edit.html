@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Modifier mon profil — AtelierPro{% endblock %}
+{% block page_title %}Modifier mon profil{% endblock %}
+
+{% block content %}
+{% url 'accounts:profile' as url_profile %}
+{% include "partials/_page_hero.html" with hero_greeting="Mon compte" hero_title="Modifier mon profil" hero_meta="Mettez à jour vos informations personnelles" hero_action_url=url_profile hero_action_icon="arrow-left" hero_action_label="Retour au profil" %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="ap-card">
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
+                <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-person-circle"></i> Photo de profil</h4>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="ap-avatar ap-avatar-lg" style="width: 80px; height: 80px; font-size: 28px;">
+                            {% if user.photo %}
+                                <img src="{{ user.photo.url }}" alt="Avatar">
+                            {% else %}
+                                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <label class="form-label" for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
+                            {{ form.photo }}
+                            {{ form.photo.errors }}
+                            <div class="form-text">Optionnel. JPG, PNG (max 2 Mo). Apparaît dans la barre de navigation.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-person"></i> Identité</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+                            {{ form.first_name }}{{ form.first_name.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+                            {{ form.last_name }}{{ form.last_name.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                            {{ form.phone }}{{ form.phone.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-ap-primary">
+                        <i class="bi bi-check-lg me-1"></i> Enregistrer les modifications
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
