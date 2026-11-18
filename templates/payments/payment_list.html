@@ -3,19 +3,7 @@
 {% block page_title %}Paiements{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Paiements</h2>
-            <p class="ap-page-subtitle">Tous les paiements enregistrés sur vos commandes.</p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'payments:cash_journal' %}" class="btn btn-ap-outline">
-            <i class="bi bi-journal-text me-1"></i> Journal de caisse
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Finances" hero_title="Paiements" hero_meta="Tous les paiements enregistrés sur vos commandes" hero_action_url="/payments/journal/" hero_action_icon="journal-text" hero_action_label="Journal de caisse" %}
 
 {% if payments %}
 <div class="ap-card p-0">

@@ -3,7 +3,9 @@
 {% block page_title %}Archiver la dépense{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
+{% include "partials/_page_hero.html" with hero_greeting="Dépenses" hero_title="Archiver la dépense" hero_meta=object.description hero_action_url="/payments/depenses/" hero_action_icon="arrow-left" hero_action_label="Retour aux dépenses" %}
+
+<div class="row justify-content-center mt-4">
     <div class="col-12 col-lg-6">
         <div class="ap-danger-card">
             <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>

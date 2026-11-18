@@ -3,17 +3,7 @@
 {% block page_title %}Journal de caisse{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'payments:payment_list' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div>
-            <h2 class="ap-page-title">Journal de caisse</h2>
-            <p class="ap-page-subtitle">Mouvements consolidés (entrées et sorties).</p>
-        </div>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Finances" hero_title="Journal de caisse" hero_meta="Mouvements consolidés (entrées et sorties)" hero_action_url="/payments/" hero_action_icon="arrow-left" hero_action_label="Retour aux paiements" %}
 
 <div class="ap-toolbar mb-4">
     <form method="get" class="d-flex gap-2 flex-wrap align-items-center">

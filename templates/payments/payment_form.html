@@ -3,28 +3,11 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'orders:detail' order.pk %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div>
-            <nav class="ap-breadcrumb">
-                <a href="{% url 'orders:list' %}">Commandes</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <a href="{% url 'orders:detail' order.pk %}">{{ order.reference }}</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <span>Paiement</span>
-            </nav>
-            <h2 class="ap-page-title">Enregistrer un paiement</h2>
-            <p class="ap-page-subtitle">Commande <strong>{{ order.reference }}</strong> — {{ order.client.get_full_name }}</p>
-        </div>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Paiement" hero_title="Enregistrer un paiement" hero_meta="Commande "|add:order.reference hero_action_url="/orders/"|add:order.pk|add:"/" hero_action_icon="arrow-left" hero_action_label="Retour à la commande" %}
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-7">
-        
+
         <!-- Récapitulatif financier -->
         <div class="ap-card mb-3" style="background: var(--ap-surface-alt);">
             <div class="row text-center">

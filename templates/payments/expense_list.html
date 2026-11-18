@@ -3,19 +3,7 @@
 {% block page_title %}Dépenses{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Dépenses</h2>
-            <p class="ap-page-subtitle">Toutes les sorties d'argent de votre atelier.</p>
-        </div>
-    </div>
-    <div class="ap-page-header-right">
-        <a href="{% url 'payments:expense_create' %}" class="btn btn-ap-primary">
-            <i class="bi bi-plus-lg me-1"></i> Nouvelle dépense
-        </a>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Finances" hero_title="Dépenses" hero_meta="Toutes les sorties d'argent de votre atelier" hero_action_url="/payments/depenses/nouvelle/" hero_action_icon="plus-lg" hero_action_label="Nouvelle dépense" %}
 
 {% if expenses %}
 <div class="ap-card p-0">
