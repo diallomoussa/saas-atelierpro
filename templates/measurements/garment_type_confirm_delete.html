@@ -1,20 +1,35 @@
 {% extends "base.html" %}
 {% block title %}Archiver un type — AtelierPro{% endblock %}
-{% block page_title %}Archiver le type de vêtement{% endblock %}
+{% block page_title %}Archiver le type{% endblock %}
 
 {% block content %}
-{% include "settings/_settings_tabs.html" %}
+{% url 'measurements:garment_type_list' as url_garment_types %}
+{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title="Archiver le type de vêtement" hero_meta=object.name hero_action_url=url_garment_types hero_action_icon="arrow-left" hero_action_label="Retour aux types" %}
 
-<div class="row justify-content-center"><div class="col-12 col-lg-6">
-<div class="ap-card">
-    <h3 class="ap-card-title text-danger"><i class="bi bi-exclamation-triangle"></i> Confirmer l'archivage</h3>
-    <p>Archiver <strong>{{ object.name }}</strong> ?</p>
-    <p class="ap-text-muted small">Les fiches de mesures existantes liées à ce type sont conservées mais ne pourront plus être rattachées à de nouvelles prises tant que le type reste archivé.</p>
-    <form method="post" class="d-flex justify-content-end gap-2">
-        {% csrf_token %}
-        <a href="{% url 'measurements:garment_type_list' %}" class="btn btn-outline-secondary">Annuler</a>
-        <button type="submit" class="btn btn-danger">Archiver</button>
-    </form>
+{% include "settings/_settings_tabs.html" with active_tab="garments" %}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-12 col-lg-6">
+        <div class="ap-danger-card">
+            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
+            <p class="ap-text-muted small mb-4">
+                Vous êtes sur le point d'archiver le type de vêtement <strong class="text-dark">{{ object.name }}</strong>.
+            </p>
+            <div class="ap-alert ap-alert-info mb-4" style="font-size: 13px;">
+                <div class="ap-alert-icon"><i class="bi bi-info-circle-fill"></i></div>
+                <div class="ap-alert-text">
+                    L'archivage est <strong>logique</strong> : le type disparaît de la liste des types disponibles, mais les fiches de mesures existantes sont conservées.
+                </div>
+            </div>
+            <form method="post" class="d-flex justify-content-end gap-2">
+                {% csrf_token %}
+                <a href="{% url 'measurements:garment_type_list' %}" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i> Archiver le type
+                </button>
+            </form>
+        </div>
+    </div>
 </div>
-</div></div>
 {% endblock %}

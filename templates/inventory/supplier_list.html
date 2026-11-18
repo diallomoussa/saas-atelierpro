@@ -3,7 +3,9 @@
 {% block page_title %}Fournisseurs{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Stocks" hero_title="Fournisseurs" hero_meta="Vos partenaires d'approvisionnement" hero_action_url="/inventory/fournisseurs/nouveau/" hero_action_icon="plus-lg" hero_action_label="Nouveau fournisseur" hero_action_url_2="/inventory/" hero_action_icon_2="box-seam" hero_action_label_2="Articles" %}
+{% url 'inventory:item_list' as url_items %}
+{% url 'inventory:supplier_create' as url_new_supplier %}
+{% include "partials/_page_hero.html" with hero_greeting="Stocks" hero_title="Fournisseurs" hero_meta="Vos partenaires d'approvisionnement" hero_action_url=url_new_supplier hero_action_icon="plus-lg" hero_action_label="Nouveau fournisseur" hero_action_url_2=url_items hero_action_icon_2="box-seam" hero_action_label_2="Articles" %}
 
 <div class="ap-toolbar">
     <form method="get" class="d-flex gap-2">

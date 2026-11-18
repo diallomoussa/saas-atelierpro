@@ -3,14 +3,7 @@
 {% block page_title %}Paramètres{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <div>
-            <h2 class="ap-page-title">Paramètres</h2>
-            <p class="ap-page-subtitle">Identité, coordonnées et documents imprimés de votre atelier.</p>
-        </div>
-    </div>
-</div>
+{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title="Paramètres" hero_meta="Identité, coordonnées et documents imprimés de votre atelier" %}
 
 {% include "settings/_settings_tabs.html" with active_tab="general" %}
 

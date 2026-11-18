@@ -3,7 +3,8 @@
 {% block page_title %}Mesures{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Répertoire" hero_title="Toutes les mesures" hero_meta=total_count|stringformat:"%s fiche(s) de mesures" hero_action_url="/measurements/select_client/" hero_action_icon="plus-lg" hero_action_label="Nouvelle prise" %}
+{% url 'measurements:select_client' as url_new_measurement %}
+{% include "partials/_page_hero.html" with hero_greeting="Répertoire" hero_title="Toutes les mesures" hero_meta=total_count|stringformat:"%s fiche(s) de mesures" hero_action_url=url_new_measurement hero_action_icon="plus-lg" hero_action_label="Nouvelle prise" %}
 
 <div class="ap-toolbar">
     <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
