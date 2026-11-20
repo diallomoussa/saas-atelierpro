@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from django.db import models
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -19,6 +18,10 @@ class ReadyToWearItem(TenantAwareModel):
     Le slug est unique par tenant (pas globalement), auto-généré à partir
     du nom. Si deux articles ont le même nom dans le même atelier, un suffixe
     numérique est ajouté (article, article-2, article-3…).
+
+    Note : les méthodes `get_absolute_url()` et `get_dashboard_url()` sont
+    ajoutées respectivement dans les sous-étapes 2 et 3, quand les routes
+    correspondantes seront créées.
     """
 
     class Category(models.TextChoices):
@@ -102,17 +105,6 @@ class ReadyToWearItem(TenantAwareModel):
                 slug = f"{base}-{counter}"
             self.slug = slug
         super().save(*args, **kwargs)
-
-    def get_absolute_url(self) -> str:
-        """URL de la fiche publique de l'article."""
-        return reverse(
-            "catalog:public_item",
-            kwargs={"tenant_slug": self.tenant.slug, "item_slug": self.slug},
-        )
-
-    def get_dashboard_url(self) -> str:
-        """URL de la fiche côté dashboard (édition)."""
-        return reverse("catalog:item_update", kwargs={"pk": self.pk})
 
     @property
     def tags_list(self) -> list[str]:

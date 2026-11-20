@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
 from io import BytesIO
 
@@ -121,7 +122,7 @@ def test_is_new(item):
 
 @pytest.mark.django_db
 def test_is_new_old(item):
-    item.created_at = timezone.now() - timezone.timedelta(days=10)
+    item.created_at = timezone.now() - timedelta(days=10)
     item.save(update_fields=["created_at"])
     assert item.is_new is False
 
@@ -129,17 +130,6 @@ def test_is_new_old(item):
 @pytest.mark.django_db
 def test_str(item):
     assert str(item) == "Boubou Wax"
-
-
-# ----------------------------------------------------------------------
-# URLs
-# ----------------------------------------------------------------------
-@pytest.mark.django_db
-def test_get_absolute_url(item):
-    """L'URL publique doit contenir le slug du tenant et de l'article."""
-    url = item.get_absolute_url()
-    assert item.tenant.slug in url
-    assert item.slug in url
 
 
 # ----------------------------------------------------------------------
