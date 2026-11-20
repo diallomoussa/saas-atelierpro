@@ -106,6 +106,11 @@ class ReadyToWearItem(TenantAwareModel):
             self.slug = slug
         super().save(*args, **kwargs)
 
+    def get_dashboard_url(self) -> str:
+        """URL de la fiche côté dashboard (édition)."""
+        from django.urls import reverse
+        return reverse("catalog:item_update", kwargs={"pk": self.pk})
+
     @property
     def tags_list(self) -> list[str]:
         """Retourne la liste des tags (séparés par virgules)."""

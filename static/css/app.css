@@ -1635,3 +1635,174 @@ input[type="file"].form-control {
     box-shadow: 0 6px 16px rgba(59, 91, 219, 0.4);
     transform: translateY(-2px);
 }
+/* ============================================================
+   30. CATALOGUE PRÊT-À-PORTER (Cartes)
+   ============================================================ */
+
+.ap-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.ap-catalog-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-xl);
+    overflow: hidden;
+    transition: all var(--ap-duration) var(--ap-ease);
+    box-shadow: var(--ap-shadow-xs);
+    display: flex;
+    flex-direction: column;
+}
+
+.ap-catalog-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ap-shadow-md);
+    border-color: var(--ap-border-strong);
+}
+
+.ap-catalog-card-image {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--ap-surface-alt);
+}
+
+.ap-catalog-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--ap-duration-slow) var(--ap-ease);
+    display: block;
+}
+
+.ap-catalog-card:hover .ap-catalog-card-image img {
+    transform: scale(1.05);
+}
+
+.ap-catalog-card-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ap-text-light);
+    font-size: 48px;
+}
+
+.ap-catalog-card-featured {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    background: var(--ap-brass-500);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.ap-catalog-card-status {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ap-catalog-card-body {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ap-catalog-card-category {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    margin-bottom: 4px;
+}
+
+.ap-catalog-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0 0 8px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+}
+
+.ap-catalog-card-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ap-indigo-700);
+    font-family: var(--ap-font-mono);
+    font-feature-settings: 'tnum' 1;
+    margin-bottom: 12px;
+}
+
+.ap-catalog-card-price small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ap-text-muted);
+    font-family: var(--ap-font);
+}
+
+.ap-catalog-card-tags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.ap-catalog-card-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    background: var(--ap-indigo-50);
+    color: var(--ap-indigo-700);
+    border-radius: 999px;
+    font-weight: 500;
+}
+
+.ap-catalog-card-actions {
+    display: flex;
+    gap: 6px;
+    border-top: 1px solid var(--ap-border);
+    padding-top: 12px;
+    margin-top: auto;
+}
+
+.ap-catalog-card-actions .btn {
+    flex: 1;
+}
+
+.ap-catalog-card.is-unavailable .ap-catalog-card-image img {
+    opacity: 0.5;
+    filter: grayscale(0.6);
+}
+
+.ap-catalog-card.is-unavailable .ap-catalog-card-title {
+    color: var(--ap-text-muted);
+}
+
+.ap-catalog-card.is-inactive {
+    opacity: 0.7;
+    border-style: dashed;
+}

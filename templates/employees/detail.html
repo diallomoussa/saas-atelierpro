@@ -3,7 +3,8 @@
 {% block page_title %}{{ employee.get_full_name }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Fiche employé" hero_title=employee.get_full_name hero_meta=employee.get_function_display hero_action_url="/employees/"|add:employee.pk|add:"/modifier/" hero_action_icon="pencil" hero_action_label="Modifier" %}
+{% url 'employees:update' employee.pk as url_edit %}
+{% include "partials/_page_hero.html" with hero_greeting="Fiche employé" hero_title=employee.get_full_name hero_meta=employee.get_function_display hero_action_url=url_edit hero_action_icon="pencil" hero_action_label="Modifier" %}
 
 <div class="row g-3">
     <div class="col-12 col-lg-5">
@@ -26,13 +27,13 @@
             <dl class="row small mb-0">
                 <dt class="col-5 ap-text-muted">Téléphone</dt>
                 <dd class="col-7 ap-mono">{{ employee.phone|default:"—" }}</dd>
-                
+
                 <dt class="col-5 ap-text-muted">Adresse</dt>
                 <dd class="col-7">{{ employee.address|linebreaksbr|default:"—" }}</dd>
-                
+
                 <dt class="col-5 ap-text-muted">Date d'embauche</dt>
                 <dd class="col-7">{{ employee.hire_date|date:"d/m/Y"|default:"—" }}</dd>
-                
+
                 <dt class="col-5 ap-text-muted">Rémunération</dt>
                 <dd class="col-7">
                     {% if employee.salary_type == 'monthly' %}
@@ -41,7 +42,7 @@
                         {{ employee.price_per_complet|floatformat:0 }} FCFA / complet
                     {% endif %}
                 </dd>
-                
+
                 <dt class="col-5 ap-text-muted">Statut</dt>
                 <dd class="col-7">
                     {% if employee.is_active %}<span class="ap-badge ap-badge-success">Actif</span>
@@ -59,7 +60,7 @@
         <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-list-task"></i> Tâches assignées</h3>
             <p class="ap-card-subtitle">Commandes et étapes en cours.</p>
-            
+
             {% if assignments %}
             <ul class="ap-activity-list mt-3">
                 {% for p in assignments %}

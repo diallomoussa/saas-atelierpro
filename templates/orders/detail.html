@@ -3,7 +3,9 @@
 {% block page_title %}Commande {{ order.reference }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Commande" hero_title=order.reference hero_meta=order.client.get_full_name hero_action_url="/orders/pdf/"|add:order.pk|add:"/" hero_action_icon="file-earmark-pdf" hero_action_label="Imprimer PDF" hero_action_url_2="/orders/"|add:order.pk|add:"/modifier/" hero_action_icon_2="pencil" hero_action_label_2="Modifier" %}
+{% url 'orders:pdf' order.pk as url_pdf %}
+{% url 'orders:update' order.pk as url_edit %}
+{% include "partials/_page_hero.html" with hero_greeting="Commande" hero_title=order.reference hero_meta=order.client.get_full_name hero_action_url=url_pdf hero_action_icon="file-earmark-pdf" hero_action_label="Imprimer PDF" hero_action_url_2=url_edit hero_action_icon_2="pencil" hero_action_label_2="Modifier" %}
 
 <div class="row g-3 mb-3">
     <div class="col-12 col-lg-6">
