@@ -2,45 +2,40 @@
 
 Plateforme SaaS de gestion complète d'ateliers de couture (Mali · Sénégal · Côte d'Ivoire).
 
-## Statut du projet
+## 🎉 Version 1.0.0 — Prête pour la commercialisation
 
-**Version 1.0.0 (MVP validé)** — Prêt pour la commercialisation.
+AtelierPro est un SaaS multi-tenant professionnel conçu pour les ateliers de couture d'Afrique de l'Ouest. Interface premium, sécurité renforcée, isolation stricte des données.
 
-## Prérequis locaux (développement)
+## Fonctionnalités
 
-- Python 3.12+
-- PostgreSQL 16+
-- Git
-- WeasyPrint & GTK3 (pour la génération de PDF)
-- Windows 11 (ou Linux/Mac)
+- **Gestion clients** : fiches complètes, historique, recherche, filtres
+- **Mesures** : fiches versionnées, types de vêtements configurables, PDF professionnel
+- **Commandes** : références auto, multi-articles, statuts, priorités
+- **Production** : étapes configurables, assignation employés, suivi temps réel
+- **Paiements** : partiels, soldes, journal de caisse, reçus PDF
+- **Stocks** : matières premières, mouvements, alertes seuil
+- **Employés** : rémunération mensuelle ou par complet, assignation tâches
+- **Rapports** : CA, dépenses, bénéfices, exports PDF et Excel
+- **Notifications** : alertes internes automatiques
+- **Console SaaS** : gestion multi-ateliers, plans tarifaires, abonnements, journal d'audit
+
+## Stack technique
+
+- **Backend** : Python 3.12+, Django 5.2, PostgreSQL 16
+- **Frontend** : HTML5, CSS3, Bootstrap 5.3, JavaScript vanilla, Chart.js
+- **PDF** : WeasyPrint
+- **Tests** : pytest, pytest-django (230+ tests)
+- **Sécurité** : multi-tenant strict, HSTS, CSP, cookies sécurisés, RLS PostgreSQL optionnelle
 
 ## Installation locale (Windows 11)
 
 ```powershell
-# 1. Cloner le dépôt
-git clone <votre-repo-url> atelierpro
+git clone <repo-url> atelierpro
 cd atelierpro
-
-# 2. Créer et activer l'environnement virtuel
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-
-# 3. Installer les dépendances
-python -m pip install --upgrade pip
 python -m pip install -r requirements\dev.txt
-
-# 4. Copier le modèle .env et le compléter
 Copy-Item .env.example .env
-# Éditer .env : renseigner DJANGO_SECRET_KEY et DATABASE_URL
-
-# 5. Créer la base PostgreSQL
-# psql -U postgres
-# CREATE USER atelierpro_user WITH PASSWORD '...';
-# CREATE DATABASE atelierpro_dev OWNER atelierpro_user;
-# GRANT ALL PRIVILEGES ON DATABASE atelierpro_dev TO atelierpro_user;
-
-# 6. Appliquer les migrations
+# Éditer .env : DJANGO_SECRET_KEY + DATABASE_URL
 python manage.py migrate
-
-# 7. Lancer le serveur
 python manage.py runserver

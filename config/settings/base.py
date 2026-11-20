@@ -75,6 +75,7 @@ LOCAL_APPS = [
     "apps.inventory",
     "apps.notifications",
     "apps.saas_admin",
+    "apps.catalog",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
