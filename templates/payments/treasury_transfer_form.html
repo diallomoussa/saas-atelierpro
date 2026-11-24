@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+{% url 'payments:treasury_list' as url_back %}
+{% include "partials/_page_hero.html" with hero_greeting="Trésorerie" hero_title="Nouveau transfert" hero_meta="Déplacer des fonds entre vos comptes" hero_action_url=url_back hero_action_icon="arrow-left" hero_action_label="Retour" %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="ap-card">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="ap-alert ap-alert-error mb-3">
+                    <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
+                    <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+                </div>
+                {% endif %}
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-arrow-left-right"></i> Détails du transfert</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.from_account.id_for_label }}">Compte source</label>
+                            {{ form.from_account }}{{ form.from_account.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.to_account.id_for_label }}">Compte destination</label>
+                            {{ form.to_account }}{{ form.to_account.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+                            {{ form.amount }}{{ form.amount.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.transfer_date.id_for_label }}">Date</label>
+                            {{ form.transfer_date }}{{ form.transfer_date.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.notes.id_for_label }}">Notes (optionnel)</label>
+                            {{ form.notes }}{{ form.notes.errors }}
+                        </div>
+                    </div>
+                </div>
+                <div class="ap-form-actions">
+                    <a href="{% url 'payments:treasury_list' %}" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

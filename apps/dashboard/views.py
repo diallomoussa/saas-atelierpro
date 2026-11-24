@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-
+from apps.dashboard.services import get_accounting_report
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
@@ -129,4 +129,111 @@ class ReportExcelView(TenantRequiredMixin, TemplateView):
         response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         response["Content-Disposition"] = f'attachment; filename="rapport-{start_date.isoformat()}-{end_date.isoformat()}.xlsx"'
         wb.save(response)
+        return response
+
+class AccountingView(TenantRequiredMixin, TemplateView):
+    template_name = "dashboard/accounting.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        today = date.today()
+        start = self.request.GET.get("start") or (today - timedelta(days=90)).isoformat()
+        end = self.request.GET.get("end") or today.isoformat()
+        try:
+            start_date = date.fromisoformat(start)
+            end_date = date.fromisoformat(end)
+        except ValueError:
+            start_date, end_date = today - timedelta(days=90), today
+        ctx["page_title"] = "Comptabilité"
+        ctx["data"] = get_accounting_report(self.request.tenant, start_date, end_date)
+        return ctx
+
+
+class AccountingExcelView(TenantRequiredMixin, TemplateView):
+    def get(self, request, *args, **kwargs):
+        from openpyxl import Workbook
+        from openpyxl.styles import Font
+
+        today = date.today()
+        start = request.GET.get("start") or (today - timedelta(days=90)).isoformat()
+        end = request.GET.get("end") or today.isoformat()
+        try:
+            start_date = date.fromisoformat(start)
+            end_date = date.fromisoformat(end)
+        except ValueError:
+            start_date, end_date = today - timedelta(days=90), today
+
+        data = get_accounting_report(request.tenant, start_date, end_date)
+        wb = Workbook()
+
+        # Onglet 1 : Synthèse
+        ws = wb.active
+        ws.title = "Synthèse"
+        ws["A1"] = f"Rapport comptable — {request.tenant.name}"
+        ws["A1"].font = Font(bold=True, size=14)
+        ws["A2"] = f"Période : {start_date.isoformat()} → {end_date.isoformat()}"
+        ws.append([])
+        ws.append(["Indicateur", "Montant (FCFA)"])
+        ws.append(["Total recettes", data["total_income"]])
+        ws.append(["Total dépenses", data["total_expenses"]])
+        ws.append(["Bénéfice net", data["total_profit"]])
+
+        # Onglet 2 : Recettes par méthode
+        ws2 = wb.create_sheet("Recettes")
+        ws2.append(["Mode de paiement", "Montant (FCFA)"])
+        for row in data["income_by_method"]:
+            ws2.append([row["label"], float(row["total"])])
+
+        # Onglet 3 : Dépenses par catégorie
+        ws3 = wb.create_sheet("Dépenses")
+        ws3.append(["Catégorie", "Montant (FCFA)"])
+        for row in data["expenses_by_category"]:
+            ws3.append([row["label"], float(row["total"])])
+
+        # Onglet 4 : Vue mensuelle
+        ws4 = wb.create_sheet("Vue mensuelle")
+        ws4.append(["Mois", "Recettes", "Dépenses", "Bénéfice"])
+        for row in data["monthly"]:
+            ws4.append([
+                row["month"].strftime("%B %Y"),
+                row["income"],
+                row["expenses"],
+                row["profit"],
+            ])
+
+        response = HttpResponse(
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        response["Content-Disposition"] = (
+            f'attachment; filename="comptabilite-{start_date}-{end_date}.xlsx"'
+        )
+        wb.save(response)
+        return response
+
+
+class AccountingPDFView(TenantRequiredMixin, TemplateView):
+    def get(self, request, *args, **kwargs):
+        today = date.today()
+        start = request.GET.get("start") or (today - timedelta(days=90)).isoformat()
+        end = request.GET.get("end") or today.isoformat()
+        try:
+            start_date = date.fromisoformat(start)
+            end_date = date.fromisoformat(end)
+        except ValueError:
+            start_date, end_date = today - timedelta(days=90), today
+
+        html = render_to_string(
+            "dashboard/accounting_pdf.html",
+            {
+                "tenant": request.tenant,
+                "data": get_accounting_report(request.tenant, start_date, end_date),
+            },
+            request=request,
+        )
+        from weasyprint import HTML
+        pdf = HTML(string=html, base_url=request.build_absolute_uri("/")).write_pdf()
+        response = HttpResponse(pdf, content_type="application/pdf")
+        response["Content-Disposition"] = (
+            f'inline; filename="comptabilite-{start_date}-{end_date}.pdf"'
+        )
         return response

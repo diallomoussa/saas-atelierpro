@@ -57,6 +57,12 @@
                             {{ form.reference.errors }}
                             <div class="form-text">Optionnel. Ex : numéro de transaction, référence du chèque…</div>
                         </div>
+                                                <div class="col-12">
+                            <label class="form-label" for="{{ form.treasury_account.id_for_label }}">Compte de trésorerie</label>
+                            {{ form.treasury_account }}
+                            {{ form.treasury_account.errors }}
+                            <div class="form-text">Optionnel. Ex : Caisse principale, Orange Money…</div>
+                        </div>
                     </div>
                 </div>
 

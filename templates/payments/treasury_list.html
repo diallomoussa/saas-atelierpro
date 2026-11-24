@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Trésorerie — AtelierPro{% endblock %}
+{% block page_title %}Trésorerie{% endblock %}
+
+{% block content %}
+{% url 'payments:treasury_create' as url_new_account %}
+{% url 'payments:treasury_transfer_create' as url_new_transfer %}
+{% include "partials/_page_hero.html" with hero_greeting="Finances" hero_title="Trésorerie" hero_meta="Gérez vos comptes et vos transferts" hero_action_url=url_new_transfer hero_action_icon="arrow-left-right" hero_action_label="Nouveau transfert" hero_action_url_2=url_new_account hero_action_icon_2="plus-lg" hero_action_label_2="Nouveau compte" %}
+
+<!-- Solde total -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="ap-stat" style="background: var(--ap-indigo-50); border: 1px solid var(--ap-indigo-100);">
+            <div class="ap-stat-icon ap-stat-icon-indigo"><i class="bi bi-wallet2"></i></div>
+            <div class="ap-stat-body">
+                <div class="stat-label">Trésorerie totale</div>
+                <div class="stat-value ap-mono" style="font-size: 28px;">{{ total_balance|floatformat:0 }} <small>FCFA</small></div>
+                <div class="stat-hint">Somme des soldes de tous vos comptes actifs</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if accounts %}
+<div class="row g-3">
+    {% for acc in accounts %}
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="ap-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <h3 class="ap-card-title mb-1">{{ acc.name }}</h3>
+                    <p class="ap-card-subtitle mb-0">{{ acc.get_account_type_display }}</p>
+                </div>
+                {% if acc.is_active %}
+                <span class="ap-badge ap-badge-success">Actif</span>
+                {% else %}
+                <span class="ap-badge ap-badge-neutral">Inactif</span>
+                {% endif %}
+            </div>
+            <div class="mt-3 pt-3" style="border-top: 1px solid var(--ap-border);">
+                <div class="stat-label">Solde actuel</div>
+                <div class="stat-value ap-mono fw-bold {% if acc.balance < 0 %}text-danger{% else %}text-success{% endif %}" style="font-size: 24px;">{{ acc.balance|floatformat:0 }} <small>FCFA</small></div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <a href="{% url 'payments:treasury_update' acc.pk %}" class="btn btn-sm btn-ap-outline flex-grow-1">
+                    <i class="bi bi-pencil me-1"></i> Modifier
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div class="d-flex justify-content-end mt-4">
+    <a href="{% url 'payments:treasury_transfer_list' %}" class="btn btn-ap-outline">
+        <i class="bi bi-arrow-left-right me-1"></i> Voir tous les transferts
+    </a>
+</div>
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-wallet2"></i>
+        <h3>Aucun compte de trésorerie</h3>
+        <p>Créez votre premier compte (Caisse, Orange Money, Wave, Banque…).</p>
+        <a href="{% url 'payments:treasury_create' %}" class="btn btn-ap-primary mt-3">
+            <i class="bi bi-plus-lg me-1"></i> Créer un compte
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

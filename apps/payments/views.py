@@ -9,14 +9,15 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
-from django.views.generic import CreateView, DetailView, ListView, TemplateView, View
+from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView, View
 
 from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
 from apps.orders.models import Order
 from apps.payments.forms import ExpenseForm, PaymentForm
 from apps.payments.models import Expense, Payment
 from apps.payments.services import get_cash_journal, total_expenses, total_income
-
+from apps.payments.forms import TreasuryAccountForm, TreasuryTransferForm
+from apps.payments.models import Expense, Payment, TreasuryAccount, TreasuryTransfer
 
 # =====================================================================
 # Paiements
@@ -108,14 +109,14 @@ class ExpenseCreateView(TenantFormMixin, CreateView):
     success_url = reverse_lazy("payments:expense_list")
 
     def form_valid(self, form):
+        form.instance.tenant = self.request.tenant
         messages.success(self.request, "Dépense enregistrée.")
         return super().form_valid(form)
 
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        ctx["page_title"] = "Nouvelle dépense"
-        return ctx
-
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["tenant"] = self.request.tenant
+        return kwargs
 
 class ExpenseDeleteView(TenantSoftDeleteView):
     model = Expense
@@ -151,4 +152,99 @@ class CashJournalView(TenantRequiredMixin, TemplateView):
         ctx["total_expenses"] = total_expenses(self.request.tenant, start_date, end_date)
         ctx["balance"] = ctx["total_income"] - ctx["total_expenses"]
         ctx["page_title"] = "Journal de caisse"
+        return ctx
+
+# =====================================================================
+# Trésorerie
+# =====================================================================
+class TreasuryAccountListView(TenantRequiredMixin, ListView):
+    model = TreasuryAccount
+    template_name = "payments/treasury_list.html"
+    context_object_name = "accounts"
+
+    def get_queryset(self):
+        return TreasuryAccount.objects.all().order_by("name")
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Trésorerie"
+        # Solde total
+        total = sum((a.balance for a in ctx["accounts"]), 0)
+        ctx["total_balance"] = total
+        return ctx
+
+
+class TreasuryAccountCreateView(TenantFormMixin, CreateView):
+    model = TreasuryAccount
+    form_class = TreasuryAccountForm
+    template_name = "payments/treasury_form.html"
+    success_url = reverse_lazy("payments:treasury_list")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Compte créé.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Nouveau compte"
+        ctx["submit_label"] = "Créer"
+        return ctx
+
+
+class TreasuryAccountUpdateView(TenantFormMixin, UpdateView):
+    model = TreasuryAccount
+    form_class = TreasuryAccountForm
+    template_name = "payments/treasury_form.html"
+    success_url = reverse_lazy("payments:treasury_list")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Compte mis à jour.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = f"Modifier {self.object.name}"
+        ctx["submit_label"] = "Enregistrer"
+        return ctx
+
+
+class TreasuryTransferCreateView(TenantFormMixin, CreateView):
+    model = TreasuryTransfer
+    form_class = TreasuryTransferForm
+    template_name = "payments/treasury_transfer_form.html"
+    success_url = reverse_lazy("payments:treasury_list")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["tenant"] = self.request.tenant
+        return kwargs
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            f"Transfert de {form.instance.amount} FCFA enregistré.",
+        )
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Nouveau transfert"
+        ctx["submit_label"] = "Confirmer le transfert"
+        return ctx
+
+
+class TreasuryTransferListView(TenantRequiredMixin, ListView):
+    model = TreasuryTransfer
+    template_name = "payments/treasury_transfers.html"
+    context_object_name = "transfers"
+    paginate_by = 30
+
+    def get_queryset(self):
+        return TreasuryTransfer.objects.select_related(
+            "from_account", "to_account"
+        ).order_by("-transfer_date", "-id")
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Transferts internes"
         return ctx

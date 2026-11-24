@@ -252,3 +252,92 @@ def get_report_data(tenant, start_date: date, end_date: date) -> dict:
         "payments": list(payments_qs.select_related("order__client").order_by("-payment_date")),
         "expenses_list": list(expenses_qs.order_by("-expense_date")),
     }
+
+def get_accounting_report(tenant, start_date, end_date) -> dict:
+    """Rapport comptable détaillé : ventilation par catégorie + vue mensuelle."""
+
+    from apps.payments.models import Expense, Payment
+    from django.db.models.functions import TruncMonth
+
+    # Recettes par méthode de paiement
+    payments_by_method = (
+        Payment.all_objects.filter(
+            tenant=tenant, is_deleted=False,
+            payment_date__range=(start_date, end_date),
+        )
+        .values("method")
+        .annotate(total=Sum("amount"))
+        .order_by("-total")
+    )
+    method_labels = dict(Payment.Method.choices)
+    income_by_method = [
+        {"label": method_labels.get(p["method"], p["method"]), "total": p["total"]}
+        for p in payments_by_method
+    ]
+
+    # Dépenses par catégorie
+    expenses_by_cat = (
+        Expense.all_objects.filter(
+            tenant=tenant, is_deleted=False,
+            expense_date__range=(start_date, end_date),
+        )
+        .values("category")
+        .annotate(total=Sum("amount"))
+        .order_by("-total")
+    )
+    cat_labels = dict(Expense.Category.choices)
+    expenses_by_category = [
+        {"label": cat_labels.get(e["category"], e["category"]), "total": e["total"]}
+        for e in expenses_by_cat
+    ]
+
+    # Vue mensuelle
+    payments_by_month = (
+        Payment.all_objects.filter(
+            tenant=tenant, is_deleted=False,
+            payment_date__range=(start_date, end_date),
+        )
+        .annotate(month=TruncMonth("payment_date"))
+        .values("month")
+        .annotate(total=Sum("amount"))
+        .order_by("month")
+    )
+    expenses_by_month = (
+        Expense.all_objects.filter(
+            tenant=tenant, is_deleted=False,
+            expense_date__range=(start_date, end_date),
+        )
+        .annotate(month=TruncMonth("expense_date"))
+        .values("month")
+        .annotate(total=Sum("amount"))
+        .order_by("month")
+    )
+
+    # Fusion par mois
+    monthly_map = {}
+    for row in payments_by_month:
+        key = row["month"].strftime("%Y-%m")
+        monthly_map.setdefault(key, {"month": row["month"], "income": 0, "expenses": 0})
+        monthly_map[key]["income"] = float(row["total"] or 0)
+    for row in expenses_by_month:
+        key = row["month"].strftime("%Y-%m")
+        monthly_map.setdefault(key, {"month": row["month"], "income": 0, "expenses": 0})
+        monthly_map[key]["expenses"] = float(row["total"] or 0)
+
+    monthly = sorted(monthly_map.values(), key=lambda x: x["month"])
+    for row in monthly:
+        row["profit"] = row["income"] - row["expenses"]
+
+    total_income = sum(r["income"] for r in monthly)
+    total_expenses = sum(r["expenses"] for r in monthly)
+
+    return {
+        "start_date": start_date,
+        "end_date": end_date,
+        "income_by_method": income_by_method,
+        "expenses_by_category": expenses_by_category,
+        "monthly": monthly,
+        "total_income": total_income,
+        "total_expenses": total_expenses,
+        "total_profit": total_income - total_expenses,
+    }

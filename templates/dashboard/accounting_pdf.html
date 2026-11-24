@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport comptable — {{ tenant.name }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm;
+            @bottom-center {
+                content: "AtelierPro — Rapport comptable généré le {{ "now"|date:"d/m/Y à H:i" }}";
+                font-family: "DejaVu Sans", Arial, sans-serif;
+                font-size: 8pt;
+                color: #9ca3af;
+            }
+        }
+        body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.5; }
+
+        .header-table { width: 100%; border-bottom: 2px solid #1f3a5f; margin-bottom: 20pt; padding-bottom: 10pt; }
+        .header-table td { vertical-align: middle; }
+        .header-logo-cell { width: 90pt; }
+        .logo { max-width: 80pt; max-height: 80pt; width: auto; height: auto; display: block; }
+        .logo-fallback { width: 50pt; height: 50pt; background: #1f3a5f; color: white; font-weight: bold; font-size: 18pt; text-align: center; line-height: 50pt; border-radius: 8pt; }
+        .header-info-cell h1 { margin: 0; font-size: 16pt; color: #1f3a5f; font-weight: bold; }
+        .header-info-cell p { margin: 2pt 0 0 0; font-size: 9pt; color: #6b7280; }
+        .header-meta-cell { text-align: right; font-size: 9pt; color: #6b7280; }
+        .header-meta-cell strong { color: #1f3a5f; font-size: 10pt; }
+
+        .doc-title { text-align: center; margin-bottom: 20pt; }
+        .doc-title h2 { font-size: 14pt; color: #1f2937; margin: 0; text-transform: uppercase; letter-spacing: 1pt; }
+
+        .kpi-grid { width: 100%; border-collapse: collapse; margin-bottom: 20pt; }
+        .kpi-grid td { width: 33.33%; background: #f9fafb; padding: 12pt 15pt; vertical-align: top; border: 1px solid #e5e7eb; }
+        .kpi-label { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.5pt; color: #6b7280; display: block; margin-bottom: 4pt; font-weight: bold; }
+        .kpi-value { font-size: 15pt; font-weight: bold; color: #1f2937; }
+        .kpi-value.mono { font-family: "DejaVu Sans Mono", monospace; }
+        .kpi-value.success { color: #059669; }
+        .kpi-value.danger { color: #dc2626; }
+
+        h2.section-title { font-size: 12pt; color: #1f3a5f; margin: 20pt 0 8pt; padding-bottom: 4pt; border-bottom: 1px solid #e5e7eb; }
+
+        table.data { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 15pt; }
+        table.data th, table.data td { padding: 9pt 12pt; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        table.data th { background: #f3f4f6; color: #374151; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; border-top: 1px solid #e5e7eb; }
+        table.data td.num { text-align: right; font-family: "DejaVu Sans Mono", monospace; font-weight: 500; }
+        table.data td.num-strong { text-align: right; font-family: "DejaVu Sans Mono", monospace; font-weight: bold; color: #1f3a5f; }
+
+        .footer-note { text-align: center; font-size: 8pt; color: #9ca3af; margin-top: 30pt; padding-top: 10pt; border-top: 1px solid #e5e7eb; }
+    </style>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td class="header-logo-cell">
+                {% if tenant.tenant_settings.logo %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{{ tenant.tenant_settings.logo.url }}" class="logo" alt="Logo">
+                {% else %}
+                    <div class="logo-fallback">AP</div>
+                {% endif %}
+            </td>
+            <td class="header-info-cell">
+                <h1>{{ tenant.name }}</h1>
+                {% if tenant.tenant_settings.phone %}<p>Tél : {{ tenant.tenant_settings.phone }}</p>{% endif %}
+            </td>
+            <td class="header-meta-cell">
+                <strong>Rapport comptable</strong><br>
+                Du {{ data.start_date|date:"d/m/Y" }}<br>
+                au {{ data.end_date|date:"d/m/Y" }}
+            </td>
+        </tr>
+    </table>
+
+    <div class="doc-title"><h2>Rapport comptable</h2></div>
+
+    <h2 class="section-title">Synthèse</h2>
+    <table class="kpi-grid">
+        <tr>
+            <td>
+                <span class="kpi-label">Total recettes</span>
+                <div class="kpi-value mono success">{{ data.total_income|floatformat:0 }} F</div>
+            </td>
+            <td>
+                <span class="kpi-label">Total dépenses</span>
+                <div class="kpi-value mono danger">{{ data.total_expenses|floatformat:0 }} F</div>
+            </td>
+            <td>
+                <span class="kpi-label">Bénéfice net</span>
+                <div class="kpi-value mono {% if data.total_profit >= 0 %}success{% else %}danger{% endif %}">{{ data.total_profit|floatformat:0 }} F</div>
+            </td>
+        </tr>
+    </table>
+
+    <h2 class="section-title">Recettes par mode de paiement</h2>
+    {% if data.income_by_method %}
+    <table class="data">
+        <thead><tr><th>Mode</th><th class="num">Montant</th></tr></thead>
+        <tbody>
+            {% for row in data.income_by_method %}
+            <tr><td>{{ row.label }}</td><td class="num-strong">{{ row.total|floatformat:0 }} FCFA</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p>Aucune recette sur la période.</p>{% endif %}
+
+    <h2 class="section-title">Dépenses par catégorie</h2>
+    {% if data.expenses_by_category %}
+    <table class="data">
+        <thead><tr><th>Catégorie</th><th class="num">Montant</th></tr></thead>
+        <tbody>
+            {% for row in data.expenses_by_category %}
+            <tr><td>{{ row.label }}</td><td class="num-strong">{{ row.total|floatformat:0 }} FCFA</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p>Aucune dépense sur la période.</p>{% endif %}
+
+    <h2 class="section-title">Vue mensuelle</h2>
+    {% if data.monthly %}
+    <table class="data">
+        <thead><tr><th>Mois</th><th class="num">Recettes</th><th class="num">Dépenses</th><th class="num">Bénéfice</th></tr></thead>
+        <tbody>
+            {% for row in data.monthly %}
+            <tr>
+                <td>{{ row.month|date:"F Y"|capfirst }}</td>
+                <td class="num">{{ row.income|floatformat:0 }}</td>
+                <td class="num">{{ row.expenses|floatformat:0 }}</td>
+                <td class="num-strong">{{ row.profit|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p>Aucun mouvement sur la période.</p>{% endif %}
+
+    <div class="footer-note">AtelierPro — Rapport comptable généré automatiquement.</div>
+</body>
+</html>

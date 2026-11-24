@@ -42,6 +42,12 @@
                             {{ form.receipt_file.errors }}
                             <div class="form-text">Optionnel. Photo ou scan du justificatif.</div>
                         </div>
+                                                <div class="col-12">
+                            <label class="form-label" for="{{ form.treasury_account.id_for_label }}">Compte de trésorerie</label>
+                            {{ form.treasury_account }}
+                            {{ form.treasury_account.errors }}
+                            <div class="form-text">Optionnel. De quel compte sort l'argent ?</div>
+                        </div>
                     </div>
                 </div>
 

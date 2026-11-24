@@ -1,7 +1,8 @@
-"""
-Configuration pour l'environnement de DÉVELOPPEMENT (Windows 11 local).
-"""
+"""Configuration pour l'environnement de DÉVELOPPEMENT (Windows 11 local)."""
 
+from __future__ import annotations
+
+# ⚠️ TOUJOURS en premier : charge les settings de base et INSTALLED_APPS
 from .base import *  # noqa: F403, F401
 
 # ------------------------------------------------------------------
@@ -20,6 +21,26 @@ MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")  # noqa:
 INTERNAL_IPS = ["127.0.0.1", "::1"]
 
 # ------------------------------------------------------------------
+# Debug toolbar : ne PAS afficher en test ni quand DEBUG=False
+# ------------------------------------------------------------------
+def _show_toolbar(request):
+    """Affiche la toolbar uniquement en dev réel (DEBUG=True), jamais en test."""
+    import os
+    # pytest-django positionne systématiquement cette variable
+    if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("PYTEST_VERSION"):
+        return False
+    if not DEBUG:
+        return False
+    if "/test-" in request.path:
+        return False
+    return True
+
+
+DEBUG_TOOLBAR_CONFIG = {
+    "SHOW_TOOLBAR_CALLBACK": _show_toolbar,
+}
+
+# ------------------------------------------------------------------
 # Courriel : affichage console en dev (pas d'envoi réel)
 # ------------------------------------------------------------------
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
@@ -34,8 +55,3 @@ LOGGING["root"]["level"] = "DEBUG"  # noqa: F405
 # ------------------------------------------------------------------
 CSRF_COOKIE_SECURE = False
 SESSION_COOKIE_SECURE = False
-
-# Désactiver la debug toolbar sur les routes de test d'erreur
-DEBUG_TOOLBAR_CONFIG = {
-    "SHOW_TOOLBAR_CALLBACK": lambda request: "/test-" not in request.path,
-}

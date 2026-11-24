@@ -21,4 +21,11 @@ urlpatterns = [
 
     # Journal
     path("journal/", views.CashJournalView.as_view(), name="cash_journal"),
+
+    # Trésorerie
+    path("tresorerie/", views.TreasuryAccountListView.as_view(), name="treasury_list"),
+    path("tresorerie/nouveau/", views.TreasuryAccountCreateView.as_view(), name="treasury_create"),
+    path("tresorerie/<int:pk>/modifier/", views.TreasuryAccountUpdateView.as_view(), name="treasury_update"),
+    path("tresorerie/transfert/", views.TreasuryTransferCreateView.as_view(), name="treasury_transfer_create"),
+    path("tresorerie/transferts/", views.TreasuryTransferListView.as_view(), name="treasury_transfer_list"),
 ]

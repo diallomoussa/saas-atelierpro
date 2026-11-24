@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Transferts internes — AtelierPro{% endblock %}
+{% block page_title %}Transferts internes{% endblock %}
+
+{% block content %}
+{% url 'payments:treasury_transfer_create' as url_new %}
+{% url 'payments:treasury_list' as url_back %}
+{% include "partials/_page_hero.html" with hero_greeting="Trésorerie" hero_title="Transferts internes" hero_meta="Historique des mouvements entre comptes" hero_action_url=url_new hero_action_icon="plus-lg" hero_action_label="Nouveau transfert" hero_action_url_2=url_back hero_action_icon_2="arrow-left" hero_action_label_2="Retour aux comptes" %}
+
+{% if transfers %}
+<div class="ap-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Source → Destination</th>
+                    <th>Notes</th>
+                    <th class="text-end">Montant</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transfers %}
+                <tr>
+                    <td class="small">{{ t.transfer_date|date:"d/m/Y" }}</td>
+                    <td>
+                        <span class="ap-badge ap-badge-neutral">{{ t.from_account.name }}</span>
+                        <i class="bi bi-arrow-right mx-2"></i>
+                        <span class="ap-badge ap-badge-info">{{ t.to_account.name }}</span>
+                    </td>
+                    <td class="small ap-text-muted">{{ t.notes|default:"—" }}</td>
+                    <td class="text-end fw-semibold ap-mono">{{ t.amount|floatformat:0 }} FCFA</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-arrow-left-right"></i>
+        <h3>Aucun transfert enregistré</h3>
+        <p>Les transferts entre vos comptes apparaîtront ici.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

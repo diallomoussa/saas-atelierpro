@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+{% url 'payments:treasury_list' as url_back %}
+{% include "partials/_page_hero.html" with hero_greeting="Trésorerie" hero_title=page_title hero_meta="Compte de trésorerie" hero_action_url=url_back hero_action_icon="arrow-left" hero_action_label="Retour" %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="ap-card">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-wallet2"></i> Informations du compte</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-8">
+                            <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                            {{ form.name }}{{ form.name.errors }}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="{{ form.account_type.id_for_label }}">{{ form.account_type.label }}</label>
+                            {{ form.account_type }}{{ form.account_type.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ form.initial_balance.id_for_label }}">{{ form.initial_balance.label }}</label>
+                            {{ form.initial_balance }}{{ form.initial_balance.errors }}
+                        </div>
+                        <div class="col-12 col-md-6 d-flex align-items-center">
+                            <div class="form-check">{{ form.is_active }}<label class="form-check-label" for="{{ form.is_active.id_for_label }}">Compte actif</label></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                            {{ form.notes }}{{ form.notes.errors }}
+                        </div>
+                    </div>
+                </div>
+                <div class="ap-form-actions">
+                    <a href="{% url 'payments:treasury_list' %}" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
