@@ -79,6 +79,24 @@ class ReadyToWearItem(TenantAwareModel):
         help_text="Mots-clés séparés par des virgules (ex. wax, brodé, cérémonie).",
     )
 
+    @property
+    def primary_image(self):
+        """Retourne l'image principale : custom si définie, sinon le champ image historique."""
+        custom = self.gallery_images.filter(is_primary=True).first()
+        if custom:
+            return custom.image
+        if self.image:
+            return self.image
+        return None
+
+    @property
+    def all_images(self):
+        """Retourne toutes les images (image principale + galerie)."""
+        from itertools import chain
+        primary = self.gallery_images.filter(is_primary=True)
+        others = self.gallery_images.filter(is_primary=False).order_by("order", "id")
+        return list(chain(primary, others))
+
     class Meta:
         verbose_name = "article prêt-à-porter"
         verbose_name_plural = "articles prêt-à-porter"
@@ -125,3 +143,38 @@ class ReadyToWearItem(TenantAwareModel):
             return False
         delta = timezone.now() - self.created_at
         return delta.days < 7
+
+class ReadyToWearImage(TenantAwareModel):
+    """Image additionnelle pour un article prêt-à-porter."""
+
+    item = models.ForeignKey(
+        ReadyToWearItem,
+        on_delete=models.CASCADE,
+        related_name="gallery_images",
+        verbose_name="article",
+    )
+    image = models.ImageField(
+        "image",
+        upload_to="catalog/items/gallery/",
+        help_text="Recommandé : 1200×1200 px, max 5 Mo.",
+    )
+    is_primary = models.BooleanField(
+        "image principale",
+        default=False,
+        help_text="Cocher pour utiliser cette image en couverture.",
+    )
+    order = models.PositiveIntegerField("ordre", default=0)
+
+    class Meta:
+        verbose_name = "image d'article"
+        verbose_name_plural = "images d'articles"
+        ordering = ["-is_primary", "order", "id"]
+
+    def __str__(self) -> str:
+        tag = " (principale)" if self.is_primary else ""
+        return f"{self.item.name} — Image {self.pk or '?'}{tag}"
+
+    def save(self, *args, **kwargs):
+        if self.item_id and not self.tenant_id:
+            self.tenant_id = self.item.tenant_id
+        super().save(*args, **kwargs)

@@ -21,17 +21,10 @@ def record_movement(
     movement_type: str,
     quantity: Decimal,
     reason: str = "",
+    unit_price=None,
     created_by=None,
 ) -> StockMovement:
-    """Enregistre un mouvement et met à jour atomiquement la quantité.
-
-    Règles :
-      - `in` : quantité positive, ajoutée au stock.
-      - `out` : quantité positive convertie en négative, retirée.
-      - `adjustment` : quantité signée, appliquée telle quelle.
-
-    Lève ValueError si la sortie excède le stock disponible.
-    """
+    """Enregistre un mouvement et met à jour atomiquement la quantité."""
     if movement_type == StockMovement.Type.IN:
         if quantity <= 0:
             raise ValueError("La quantité d'entrée doit être positive.")
@@ -45,7 +38,6 @@ def record_movement(
     else:
         raise ValueError(f"Type de mouvement invalide : {movement_type}")
 
-    # Verrouillage de la ligne pour éviter les race conditions
     locked = StockItem.all_objects.select_for_update().get(pk=stock_item.pk)
     new_quantity = locked.quantity + signed
     if new_quantity < 0:
@@ -59,13 +51,13 @@ def record_movement(
         movement_type=movement_type,
         quantity=signed,
         reason=reason,
+        unit_price=unit_price,
         created_by=created_by,
     )
 
     locked.quantity = new_quantity
     locked.save(update_fields=["quantity", "updated_at"])
     return movement
-
 
 def low_stock_items(tenant) -> list[StockItem]:
     """Retourne les articles dont la quantité ≤ seuil d'alerte."""

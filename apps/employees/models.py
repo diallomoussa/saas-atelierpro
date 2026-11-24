@@ -7,7 +7,8 @@ from django.db import models
 from django.urls import reverse
 
 from apps.core.models import TenantAwareModel
-
+from django.utils import timezone
+from apps.core.validators import validate_positive_amount
 
 class Employee(TenantAwareModel):
     """Fiche employé d'un atelier."""
@@ -95,3 +96,59 @@ class Employee(TenantAwareModel):
 
     def get_absolute_url(self) -> str:
         return reverse("employees:detail", kwargs={"pk": self.pk})
+
+class EmployeePayment(TenantAwareModel):
+    """Paiement de salaire ou rémunération à un employé."""
+
+    class PaymentType(models.TextChoices):
+        SALARY = "salary", "Salaire mensuel"
+        COMPLET = "complet", "Complet (à la pièce)"
+        BONUS = "bonus", "Prime / Bonus"
+        OTHER = "other", "Autre"
+
+    employee = models.ForeignKey(
+        Employee,
+        on_delete=models.PROTECT,
+        related_name="payments",
+        verbose_name="employé",
+    )
+    amount = models.DecimalField(
+        "montant",
+        max_digits=12,
+        decimal_places=2,
+        validators=[validate_positive_amount],
+    )
+    payment_type = models.CharField(
+        "type",
+        max_length=20,
+        choices=PaymentType.choices,
+        default=PaymentType.SALARY,
+    )
+    payment_date = models.DateField("date", default=timezone.localdate)
+    reference_period = models.CharField(
+        "période couverte",
+        max_length=50,
+        blank=True,
+        help_text="Ex. Novembre 2026",
+    )
+    notes = models.TextField("notes", blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="employee_payments",
+    )
+
+    class Meta:
+        verbose_name = "paiement employé"
+        verbose_name_plural = "paiements employés"
+        ordering = ["-payment_date", "-id"]
+
+    def __str__(self):
+        return f"{self.employee.get_full_name()} - {self.amount} FCFA"
+
+    def save(self, *args, **kwargs):
+        if self.employee_id and not self.tenant_id:
+            self.tenant_id = self.employee.tenant_id
+        super().save(*args, **kwargs)

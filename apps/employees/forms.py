@@ -5,7 +5,7 @@ from __future__ import annotations
 from django import forms
 
 from apps.core.forms import BootstrapFormMixin
-from apps.employees.models import Employee
+from apps.employees.models import Employee, EmployeePayment
 
 
 class EmployeeForm(BootstrapFormMixin, forms.ModelForm):
@@ -52,3 +52,27 @@ class EmployeeForm(BootstrapFormMixin, forms.ModelForm):
             self.add_error("price_per_complet", "Veuillez renseigner le prix par complet.")
 
         return cleaned_data
+
+class EmployeePaymentForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = EmployeePayment
+        fields = ("amount", "payment_type", "payment_date", "reference_period", "notes")
+        labels = {"amount": "Montant (FCFA)"}
+        widgets = {
+            "payment_date": forms.DateInput(attrs={"type": "date"}),
+            "notes": forms.Textarea(attrs={"rows": 2}),
+            "reference_period": forms.TextInput(attrs={"placeholder": "Ex. Novembre 2026"}),
+        }
+
+    def __init__(self, *args, employee=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.employee = employee
+        if employee:
+            if employee.salary_type == Employee.SalaryType.MONTHLY and employee.monthly_salary:
+                self.fields["amount"].initial = employee.monthly_salary
+                self.fields["amount"].help_text = f"Salaire mensuel configuré : {employee.monthly_salary} FCFA"
+                self.fields["payment_type"].initial = EmployeePayment.PaymentType.SALARY
+            elif employee.salary_type == Employee.SalaryType.PER_COMPLETE:
+                self.fields["payment_type"].initial = EmployeePayment.PaymentType.COMPLET
+                if employee.price_per_complet:
+                    self.fields["amount"].help_text = f"Prix par complet : {employee.price_per_complet} FCFA"

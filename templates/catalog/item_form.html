@@ -3,16 +3,46 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% url 'catalog:item_list' as url_list %}
-{% include "partials/_page_hero.html" with hero_greeting="Catalogue" hero_title=page_title hero_meta="Renseignez les informations de l'article prêt-à-porter" hero_action_url=url_list hero_action_icon="arrow-left" hero_action_label="Retour au catalogue" %}
+{% url 'catalog:item_list' as url_items %}
+{% include "partials/_page_hero.html" with hero_greeting="Catalogue" hero_title=page_title hero_meta="Article prêt-à-porter" hero_action_url=url_items hero_action_icon="arrow-left" hero_action_label="Retour au catalogue" %}
 
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-9">
+    <div class="col-12 col-lg-10">
         <div class="ap-card">
+
             {% if form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
                 <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+                <div class="ap-alert-text">
+                    <strong>Erreurs formulaire :</strong><br>
+                    {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if form.errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <div class="ap-alert-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                <div class="ap-alert-text">
+                    <strong>Champs invalides :</strong>
+                    <ul class="mb-0 mt-1">
+                    {% for field_name, errors in form.errors.items %}
+                        {% if field_name != '__all__' %}
+                        <li>{{ field_name }} : {{ errors|join:", " }}</li>
+                        {% endif %}
+                    {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if images_formset.non_form_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
+                <div class="ap-alert-text">
+                    <strong>Erreurs galerie d'images :</strong><br>
+                    {% for e in images_formset.non_form_errors %}{{ e }}<br>{% endfor %}
+                </div>
             </div>
             {% endif %}
 
@@ -20,45 +50,24 @@
                 {% csrf_token %}
 
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-tag"></i> Article</h4>
+                    <h4 class="ap-form-section-title"><i class="bi bi-tag"></i> Informations générales</h4>
                     <div class="row g-3">
                         <div class="col-12 col-md-8">
                             <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
                             {{ form.name }}{{ form.name.errors }}
                         </div>
                         <div class="col-12 col-md-4">
+                            <label class="form-label required" for="{{ form.price.id_for_label }}">{{ form.price.label }} (FCFA)</label>
+                            {{ form.price }}{{ form.price.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
                             <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
                             {{ form.category }}{{ form.category.errors }}
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.price.id_for_label }}">{{ form.price.label }}</label>
-                            {{ form.price }}{{ form.price.errors }}
-                            <div class="form-text">{{ form.price.help_text }}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-image"></i> Photo</h4>
-                    <div class="d-flex align-items-start gap-3">
-                        <div style="width: 140px; height: 175px; border-radius: var(--ap-radius-lg); overflow: hidden; background: var(--ap-surface-alt); display: flex; align-items: center; justify-content: center; border: 1px dashed var(--ap-border-strong); flex-shrink: 0;">
-                            {% if form.instance.image %}
-                                <img src="{{ form.instance.image.url }}" alt="Aperçu" style="width: 100%; height: 100%; object-fit: cover;">
-                            {% else %}
-                                <i class="bi bi-image" style="font-size: 32px; color: var(--ap-text-light);"></i>
-                            {% endif %}
-                        </div>
-                        <div class="flex-grow-1">
                             <label class="form-label required" for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
                             {{ form.image }}{{ form.image.errors }}
-                            <div class="form-text">Format portrait recommandé (4:5). JPG, PNG, WEBP. Max 5 Mo.</div>
                         </div>
-                    </div>
-                </div>
-
-                <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-text-paragraph"></i> Description</h4>
-                    <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
                             {{ form.description }}{{ form.description.errors }}
@@ -66,35 +75,57 @@
                         <div class="col-12">
                             <label class="form-label" for="{{ form.tags.id_for_label }}">{{ form.tags.label }}</label>
                             {{ form.tags }}{{ form.tags.errors }}
-                            <div class="form-text">{{ form.tags.help_text }}</div>
+                        </div>
+                        <div class="col-12 d-flex gap-4 flex-wrap mt-2">
+                            <div class="form-check">{{ form.is_active }}<label class="form-check-label" for="{{ form.is_active.id_for_label }}">Visible sur la vitrine</label></div>
+                            <div class="form-check">{{ form.is_available }}<label class="form-check-label" for="{{ form.is_available.id_for_label }}">Disponible (en stock)</label></div>
+                            <div class="form-check">{{ form.is_featured }}<label class="form-check-label" for="{{ form.is_featured.id_for_label }}">Mettre à la une</label></div>
                         </div>
                     </div>
                 </div>
 
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-eye"></i> Visibilité</h4>
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <div class="form-check">
-                                {{ form.is_active }}
-                                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
-                                <div class="form-text">{{ form.is_active.help_text }}</div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="ap-form-section-title mb-0"><i class="bi bi-images"></i> Galerie d'images</h4>
+                        <button type="button" class="btn btn-sm btn-ap-outline" id="addImageBtn">
+                            <i class="bi bi-plus-lg me-1"></i> Ajouter une image
+                        </button>
+                    </div>
+
+                    <p class="ap-text-muted small mb-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Optionnel. Ajoutez jusqu'à 8 images supplémentaires.
+                    </p>
+
+                    {{ images_formset.management_form }}
+
+                    <div id="imageFormsetContainer">
+                        {% for f in images_formset %}
+                        <div class="image-row" style="border: 1px solid var(--ap-border); border-radius: var(--ap-radius-lg); padding: 16px; margin-bottom: 12px; background: var(--ap-surface-alt);">
+                            {{ f.id }}
+                            <div class="row g-3 align-items-center">
+                                <div class="col-12 col-md-4">
+                                    {% if f.instance.pk and f.instance.image %}
+                                    <img src="{{ f.instance.image.url }}" alt="" style="max-height: 80px; border-radius: var(--ap-radius); display: block; margin-bottom: 8px;">
+                                    {% endif %}
+                                    {{ f.image }}{{ f.image.errors }}
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="form-check">{{ f.is_primary }}<label class="form-check-label" for="{{ f.is_primary.id_for_label }}">{{ f.is_primary.label }}</label></div>
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label small">{{ f.order.label }}</label>
+                                    {{ f.order }}{{ f.order.errors }}
+                                </div>
+                                <div class="col-12 col-md-3 text-end">
+                                    {% if images_formset.can_delete %}{{ f.DELETE }}{% endif %}
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-image">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-12">
-                            <div class="form-check">
-                                {{ form.is_available }}
-                                <label class="form-check-label" for="{{ form.is_available.id_for_label }}">{{ form.is_available.label }}</label>
-                                <div class="form-text">{{ form.is_available.help_text }}</div>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="form-check">
-                                {{ form.is_featured }}
-                                <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">{{ form.is_featured.label }}</label>
-                                <div class="form-text">{{ form.is_featured.help_text }}</div>
-                            </div>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -106,4 +137,61 @@
         </div>
     </div>
 </div>
+
+<template id="emptyImageTemplate">
+    <div class="image-row" style="border: 1px solid var(--ap-border); border-radius: var(--ap-radius-lg); padding: 16px; margin-bottom: 12px; background: var(--ap-surface-alt);">
+        <div class="row g-3 align-items-center">
+            <div class="col-12 col-md-4">
+                <input type="file" name="gallery_images-__prefix__-image" accept="image/*" class="form-control">
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="form-check"><input type="checkbox" name="gallery_images-__prefix__-is_primary" class="form-check-input" id="gallery_images-__prefix__-is_primary"><label class="form-check-label" for="gallery_images-__prefix__-is_primary">Image principale</label></div>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small">Ordre</label>
+                <input type="number" name="gallery_images-__prefix__-order" class="form-control" value="0" min="0">
+            </div>
+            <div class="col-12 col-md-3 text-end">
+                <input type="checkbox" name="gallery_images-__prefix__-DELETE" class="d-none">
+                <button type="button" class="btn btn-sm btn-outline-danger remove-image"><i class="bi bi-trash"></i></button>
+            </div>
+        </div>
+        <input type="hidden" name="gallery_images-__prefix__-id">
+    </div>
+</template>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function() {
+    const container = document.getElementById('imageFormsetContainer');
+    const template = document.getElementById('emptyImageTemplate');
+    const totalFormsInput = document.querySelector("input[name='gallery_images-TOTAL_FORMS']");
+    const addBtn = document.getElementById('addImageBtn');
+    if (!container || !template || !totalFormsInput || !addBtn) return;
+
+    addBtn.addEventListener('click', function() {
+        const index = parseInt(totalFormsInput.value, 10);
+        const html = template.innerHTML.replace(/__prefix__/g, index);
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html.trim();
+        const node = wrapper.firstChild;
+        container.appendChild(node);
+        totalFormsInput.value = index + 1;
+        attachRemoveHandler(node);
+    });
+
+    function attachRemoveHandler(row) {
+        const btn = row.querySelector('.remove-image');
+        const del = row.querySelector("input[name$='-DELETE']");
+        if (!btn) return;
+        btn.addEventListener('click', function() {
+            if (del) { del.checked = true; row.style.display = 'none'; }
+            else { row.remove(); totalFormsInput.value = Math.max(0, parseInt(totalFormsInput.value, 10) - 1); }
+        });
+    }
+
+    document.querySelectorAll('.image-row').forEach(attachRemoveHandler);
+})();
+</script>
 {% endblock %}

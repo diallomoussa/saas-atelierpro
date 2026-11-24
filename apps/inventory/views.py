@@ -86,6 +86,13 @@ class StockItemCreateView(TenantFormMixin, CreateView):
         ctx["submit_label"] = "Créer"
         return ctx
 
+    def render_to_response(self, context, **response_kwargs):
+        # Force le rendu dans le contexte tenant actuel
+        # (sinon les querysets filtrés par tenant sont vides au rendu différé)
+        response = super().render_to_response(context, **response_kwargs)
+        response.render()
+        return response
+
 
 class StockItemUpdateView(TenantFormMixin, UpdateView):
     model = StockItem
@@ -103,6 +110,13 @@ class StockItemUpdateView(TenantFormMixin, UpdateView):
         ctx["submit_label"] = "Enregistrer"
         return ctx
 
+    def render_to_response(self, context, **response_kwargs):
+        # Force le rendu dans le contexte tenant actuel
+        # (sinon les querysets filtrés par tenant sont vides au rendu différé)
+        response = super().render_to_response(context, **response_kwargs)
+        response.render()
+        return response
+
 
 class StockItemDeleteView(TenantSoftDeleteView):
     model = StockItem
@@ -118,7 +132,7 @@ class StockMovementCreateView(TenantRequiredMixin, View):
 
     def post(self, request, *args, **kwargs):
         item = get_object_or_404(StockItem.objects.all(), pk=kwargs["pk"])
-        form = StockMovementForm(request.POST)
+        form = StockMovementForm(request.POST, stock_item=item)
         if not form.is_valid():
             messages.error(request, "Formulaire invalide.")
             return redirect("inventory:item_detail", pk=item.pk)
@@ -128,6 +142,7 @@ class StockMovementCreateView(TenantRequiredMixin, View):
                 movement_type=form.cleaned_data["movement_type"],
                 quantity=form.cleaned_data["quantity"],
                 reason=form.cleaned_data.get("reason", ""),
+                unit_price=form.cleaned_data.get("unit_price"),
                 created_by=request.user,
             )
             messages.success(request, "Mouvement enregistré.")

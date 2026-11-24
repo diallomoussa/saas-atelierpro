@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.forms.models import inlineformset_factory
 
-from apps.catalog.models import ReadyToWearItem
+from apps.catalog.models import ReadyToWearImage, ReadyToWearItem
 from apps.core.forms import BootstrapFormMixin
 
 
@@ -49,3 +50,22 @@ class ReadyToWearItemForm(BootstrapFormMixin, forms.ModelForm):
         if image and image.size > 5 * 1024 * 1024:
             raise ValidationError("L'image ne doit pas dépasser 5 Mo.")
         return image
+
+class ReadyToWearImageForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = ReadyToWearImage
+        fields = ("image", "is_primary", "order")
+        labels = {"is_primary": "Image principale", "order": "Ordre"}
+        widgets = {"order": forms.NumberInput(attrs={"min": 0})}
+
+
+ReadyToWearImageFormSet = inlineformset_factory(
+    ReadyToWearItem,
+    ReadyToWearImage,
+    form=ReadyToWearImageForm,
+    extra=2,
+    can_delete=True,
+    min_num=0,
+    max_num=8,
+    validate_max=True,
+)

@@ -3,7 +3,8 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Stocks" hero_title=page_title hero_meta="Définissez les informations de l'article" hero_action_url="/inventory/articles/" hero_action_icon="arrow-left" hero_action_label="Retour aux articles" %}
+{% url 'inventory:item_list' as url_items %}
+{% include "partials/_page_hero.html" with hero_greeting="Stocks" hero_title=page_title hero_meta="Définissez les informations de l'article" hero_action_url=url_items hero_action_icon="arrow-left" hero_action_label="Retour aux articles" %}
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
@@ -15,29 +16,29 @@
                     <div class="row g-3">
                         <div class="col-12 col-md-8">
                             <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-                            {{ form.name }}
-                            {{ form.name.errors }}
+                            {{ form.name }}{{ form.name.errors }}
                         </div>
                         <div class="col-12 col-md-4">
                             <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
-                            {{ form.category }}
-                            {{ form.category.errors }}
+                            {{ form.category }}{{ form.category.errors }}
                         </div>
                         <div class="col-12 col-md-4">
                             <label class="form-label" for="{{ form.unit.id_for_label }}">{{ form.unit.label }}</label>
-                            {{ form.unit }}
-                            {{ form.unit.errors }}
+                            {{ form.unit }}{{ form.unit.errors }}
                         </div>
                         <div class="col-12 col-md-4">
                             <label class="form-label" for="{{ form.threshold_alert.id_for_label }}">{{ form.threshold_alert.label }}</label>
-                            {{ form.threshold_alert }}
-                            {{ form.threshold_alert.errors }}
+                            {{ form.threshold_alert }}{{ form.threshold_alert.errors }}
                             <div class="form-text">Alerte si quantité ≤ seuil.</div>
                         </div>
                         <div class="col-12 col-md-4">
+                            <label class="form-label" for="{{ form.max_quantity.id_for_label }}">{{ form.max_quantity.label }}</label>
+                            {{ form.max_quantity }}{{ form.max_quantity.errors }}
+                            <div class="form-text">Alerte si quantité ≥ maximum.</div>
+                        </div>
+                        <div class="col-12 col-md-4">
                             <label class="form-label" for="{{ form.purchase_price.id_for_label }}">{{ form.purchase_price.label }}</label>
-                            {{ form.purchase_price }}
-                            {{ form.purchase_price.errors }}
+                            {{ form.purchase_price }}{{ form.purchase_price.errors }}
                         </div>
                     </div>
                 </div>
@@ -47,13 +48,11 @@
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label" for="{{ form.supplier.id_for_label }}">{{ form.supplier.label }}</label>
-                            {{ form.supplier }}
-                            {{ form.supplier.errors }}
+                            {{ form.supplier }}{{ form.supplier.errors }}
                         </div>
                         <div class="col-12">
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
-                            {{ form.notes }}
-                            {{ form.notes.errors }}
+                            {{ form.notes }}{{ form.notes.errors }}
                         </div>
                     </div>
                 </div>

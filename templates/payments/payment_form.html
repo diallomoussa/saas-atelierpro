@@ -3,12 +3,12 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Paiement" hero_title="Enregistrer un paiement" hero_meta="Commande "|add:order.reference hero_action_url="/orders/"|add:order.pk|add:"/" hero_action_icon="arrow-left" hero_action_label="Retour à la commande" %}
+{% url 'orders:detail' order.pk as url_order %}
+{% include "partials/_page_hero.html" with hero_greeting="Paiement" hero_title="Enregistrer un paiement" hero_meta="Commande "|add:order.reference hero_action_url=url_order hero_action_icon="arrow-left" hero_action_label="Retour à la commande" %}
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-7">
 
-        <!-- Récapitulatif financier -->
         <div class="ap-card mb-3" style="background: var(--ap-surface-alt);">
             <div class="row text-center">
                 <div class="col-4 border-end">

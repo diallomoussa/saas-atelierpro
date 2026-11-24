@@ -4,14 +4,15 @@ from __future__ import annotations
 
 from django.contrib import messages
 from django.db.models import Q
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView
 
 from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
-from apps.employees.forms import EmployeeForm
-from apps.employees.models import Employee
-
+from apps.employees.forms import EmployeeForm, EmployeePaymentForm
+from apps.employees.models import Employee, EmployeePayment
+from django.shortcuts import get_object_or_404
+from django.urls import reverse
 
 class EmployeeListView(TenantRequiredMixin, ListView):
     model = Employee
@@ -55,6 +56,11 @@ class EmployeeDetailView(TenantRequiredMixin, DetailView):
             self.object.production_tasks.select_related("order", "stage")
             .filter(is_deleted=False)
             .order_by("-created_at")[:20]
+        )
+        ctx["payments"] = (
+            self.object.payments.select_related("created_by")
+            .filter(is_deleted=False)
+            .order_by("-payment_date")[:20]
         )
         return ctx
 
@@ -100,3 +106,36 @@ class EmployeeDeleteView(TenantSoftDeleteView):
     def get_success_url(self):
         messages.success(self.request, "Employé archivé.")
         return reverse_lazy("employees:list")
+
+class EmployeePaymentCreateView(TenantFormMixin, CreateView):
+    model = EmployeePayment
+    form_class = EmployeePaymentForm
+    template_name = "employees/payment_form.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.employee = get_object_or_404(Employee.objects.all(), pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["employee"] = self.employee
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.employee = self.employee
+        form.instance.tenant = self.request.tenant
+        form.instance.created_by = self.request.user
+        messages.success(
+            self.request,
+            f"Paiement de {form.instance.amount} FCFA enregistré pour {self.employee.get_full_name()}.",
+        )
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["employee"] = self.employee
+        ctx["page_title"] = f"Paiement pour {self.employee.get_full_name()}"
+        return ctx
+
+    def get_success_url(self):
+        return reverse("employees:detail", kwargs={"pk": self.employee.pk})

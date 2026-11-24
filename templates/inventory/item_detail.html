@@ -23,19 +23,45 @@
             <dl class="row small mb-0">
                 <dt class="col-5 ap-text-muted">Catégorie</dt><dd class="col-7">{{ item.get_category_display }}</dd>
                 <dt class="col-5 ap-text-muted">Fournisseur</dt><dd class="col-7">{{ item.supplier.name|default:"—" }}</dd>
-                <dt class="col-5 ap-text-muted">Prix d'achat</dt>
+                <dt class="col-5 ap-text-muted">Prix d'achat unitaire</dt>
                 <dd class="col-7 ap-mono">{{ item.purchase_price|floatformat:0|default:"—" }}{% if item.purchase_price %} FCFA{% endif %}</dd>
+                <dt class="col-5 ap-text-muted">Prix total</dt>
+                <dd class="col-7 ap-mono fw-semibold text-success">{{ item.total_value|floatformat:0 }} FCFA</dd>
+                {% if item.max_quantity %}
+                <dt class="col-5 ap-text-muted">Stock maximum</dt>
+                <dd class="col-7 ap-mono">{{ item.max_quantity|floatformat:0 }}</dd>
+                {% endif %}
             </dl>
         </div>
 
         <div class="ap-card mt-3">
             <h3 class="ap-card-title"><i class="bi bi-arrow-left-right"></i> Enregistrer un mouvement</h3>
-            <form method="post" action="{% url 'inventory:movement_create' item.pk %}" class="mt-3">
+            <form method="post" action="{% url 'inventory:movement_create' item.pk %}" class="mt-3" id="movementForm">
                 {% csrf_token %}
                 <div class="row g-3">
-                    <div class="col-12"><label class="form-label">{{ movement_form.movement_type.label }}</label>{{ movement_form.movement_type }}</div>
-                    <div class="col-12"><label class="form-label">{{ movement_form.quantity.label }}</label>{{ movement_form.quantity }}</div>
-                    <div class="col-12"><label class="form-label">{{ movement_form.reason.label }}</label>{{ movement_form.reason }}</div>
+                    <div class="col-12">
+                        <label class="form-label">{{ movement_form.movement_type.label }}</label>
+                        {{ movement_form.movement_type }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">{{ movement_form.quantity.label }}</label>
+                        {{ movement_form.quantity }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">{{ movement_form.unit_price.label }}</label>
+                        {{ movement_form.unit_price }}
+                        {% if movement_form.unit_price.help_text %}
+                        <div class="form-text">{{ movement_form.unit_price.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Prix total</label>
+                        <div id="movement-total" class="ap-mono fw-bold" style="padding: 9px 12px; border-radius: var(--ap-radius); border: 1px solid var(--ap-border); background: var(--ap-surface-alt); font-size: 18px;">0 FCFA</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">{{ movement_form.reason.label }}</label>
+                        {{ movement_form.reason }}
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-ap-primary mt-3 w-100">Enregistrer le mouvement</button>
             </form>
@@ -48,7 +74,7 @@
             {% if movements %}
             <table class="table table-sm align-middle mb-0 mt-3">
                 <thead>
-                    <tr><th>Date</th><th>Type</th><th class="text-end">Quantité</th><th>Motif</th></tr>
+                    <tr><th>Date</th><th>Type</th><th class="text-end">Quantité</th><th class="text-end">Prix total</th><th>Motif</th></tr>
                 </thead>
                 <tbody>
                     {% for m in movements %}
@@ -61,6 +87,9 @@
                         </td>
                         <td class="text-end fw-semibold ap-mono {% if m.quantity < 0 %}text-danger{% else %}text-success{% endif %}">
                             {% if m.quantity > 0 %}+{% endif %}{{ m.quantity|floatformat:2 }}
+                        </td>
+                        <td class="text-end ap-mono">
+                            {% if m.unit_price %}{{ m.total_price|floatformat:0 }} F{% else %}<span class="ap-text-light">—</span>{% endif %}
                         </td>
                         <td class="small ap-text-muted">{{ m.reason|default:"—" }}</td>
                     </tr>
@@ -76,4 +105,23 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const qtyEl = document.getElementById('id_quantity');
+        const priceEl = document.getElementById('id_unit_price');
+        const totalEl = document.getElementById('movement-total');
+        if (!qtyEl || !priceEl || !totalEl) return;
+        function update() {
+            const qty = parseFloat(qtyEl.value) || 0;
+            const price = parseFloat(priceEl.value) || 0;
+            totalEl.textContent = new Intl.NumberFormat('fr-FR').format(Math.round(qty * price)) + ' FCFA';
+        }
+        qtyEl.addEventListener('input', update);
+        priceEl.addEventListener('input', update);
+        update();
+    });
+</script>
 {% endblock %}

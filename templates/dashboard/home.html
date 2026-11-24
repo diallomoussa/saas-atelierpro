@@ -39,7 +39,7 @@
 {% if kpis.overdue or low_stock %}
 <div class="ap-alert-grid">
     {% if kpis.overdue %}
-    <a href="{% url 'orders:list' %}?status=confirmed" class="ap-alert ap-alert-warning">
+    <a href="{% url 'orders:list' %}?overdue=1" class="ap-alert ap-alert-warning">
         <div class="ap-alert-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
         <div class="ap-alert-body">
             <strong>{{ kpis.overdue }} commande{{ kpis.overdue|pluralize }} en retard</strong>

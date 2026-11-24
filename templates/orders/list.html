@@ -27,6 +27,17 @@
         </a>
         {% endif %}
     </form>
+    {% if is_overdue_filter %}
+    <div class="ap-alert ap-alert-warning mb-3" style="display: flex; align-items: center; gap: 8px;">
+        <div class="ap-alert-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div class="ap-alert-text" style="flex: 1;">
+            Filtre actif : <strong>commandes en retard uniquement</strong>
+        </div>
+        <a href="{% url 'orders:list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-x-lg me-1"></i> Retirer le filtre
+        </a>
+    </div>
+    {% endif %}
 </div>
 
 {% if orders %}

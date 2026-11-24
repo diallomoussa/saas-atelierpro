@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+{% url 'employees:detail' employee.pk as url_detail %}
+{% include "partials/_page_hero.html" with hero_greeting="Employé" hero_title="Enregistrer un paiement" hero_meta=employee.get_full_name hero_action_url=url_detail hero_action_icon="arrow-left" hero_action_label="Retour à la fiche employé" %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="ap-card">
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
+                <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="ap-form-section">
+                    <h4 class="ap-form-section-title"><i class="bi bi-cash-coin"></i> Détails du paiement</h4>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+                            {{ form.amount }}{{ form.amount.errors }}
+                            {% if form.amount.help_text %}<div class="form-text">{{ form.amount.help_text }}</div>{% endif %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.payment_type.id_for_label }}">{{ form.payment_type.label }}</label>
+                            {{ form.payment_type }}{{ form.payment_type.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label required" for="{{ form.payment_date.id_for_label }}">{{ form.payment_date.label }}</label>
+                            {{ form.payment_date }}{{ form.payment_date.errors }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ form.reference_period.id_for_label }}">{{ form.reference_period.label }}</label>
+                            {{ form.reference_period }}{{ form.reference_period.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                            {{ form.notes }}{{ form.notes.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
+                    <a href="{% url 'employees:detail' employee.pk %}" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-ap-primary">
+                        <i class="bi bi-check-lg me-1"></i> Enregistrer le paiement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

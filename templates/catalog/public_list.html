@@ -1,0 +1,52 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}Catalogue — {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<section class="public-hero" style="max-width: 1200px;">
+    <h1>{{ tenant.name }}</h1>
+    <p class="lead">Découvrez notre collection de vêtements prêts-à-porter, confectionnés avec passion.</p>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 20px 24px;">
+    {% if items %}
+    <div class="row g-4">
+        {% for item in items %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <a href="{% url 'catalog:public_detail' tenant.slug item.pk %}" class="text-decoration-none" style="color: inherit;">
+                <div class="ap-card" style="padding: 0; overflow: hidden; height: 100%;">
+                    <div style="aspect-ratio: 1; background: var(--ap-surface-alt); overflow: hidden;">
+                        {% with img=item.primary_image %}
+                        {% if img %}
+                            <img src="{{ img.url }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s;">
+                        {% else %}
+                            <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--ap-text-light);">
+                                <i class="bi bi-image" style="font-size: 48px;"></i>
+                            </div>
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                    <div style="padding: 16px;">
+                        {% if item.is_featured %}
+                        <span class="ap-badge ap-badge-brass mb-2" style="font-size: 10px;">
+                            <i class="bi bi-star-fill me-1"></i>À la une
+                        </span>
+                        {% endif %}
+                        <div class="fw-bold" style="font-size: 15px; color: var(--ap-text); margin-bottom: 4px;">{{ item.name }}</div>
+                        <div class="ap-text-muted small mb-2">{{ item.get_category_display }}</div>
+                        <div class="fw-bold ap-mono" style="font-size: 16px; color: var(--ap-indigo-700);">{{ item.price|floatformat:0 }} FCFA</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="ap-card" style="text-align: center; padding: 60px 20px;">
+        <i class="bi bi-shop" style="font-size: 48px; color: var(--ap-text-light);"></i>
+        <h3 style="margin-top: 16px; font-weight: 600;">Aucun article pour le moment</h3>
+        <p class="ap-text-muted">Revenez bientôt pour découvrir notre collection.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

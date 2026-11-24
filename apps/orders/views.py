@@ -26,14 +26,35 @@ class OrderListView(TenantRequiredMixin, ListView):
     paginate_by = 20
 
     def get_queryset(self):
+        from django.utils import timezone
+
         qs = Order.objects.select_related("client").all()
         status = self.request.GET.get("status")
         q = self.request.GET.get("q", "").strip()
+        overdue = self.request.GET.get("overdue")
+
         if status:
             qs = qs.filter(status=status)
+        if overdue == "1":
+            qs = qs.filter(delivery_date__lt=timezone.localdate()).exclude(
+                status__in=[Order.Status.DELIVERED, Order.Status.CANCELLED]
+            )
         if q:
-            qs = qs.filter(Q(reference__icontains=q) | Q(client__nom__icontains=q) | Q(client__prenom__icontains=q))
+            qs = qs.filter(
+                Q(reference__icontains=q)
+                | Q(client__nom__icontains=q)
+                | Q(client__prenom__icontains=q)
+            )
         return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Commandes"
+        ctx["statuses"] = Order.Status.choices
+        ctx["current_status"] = self.request.GET.get("status", "")
+        ctx["search_query"] = self.request.GET.get("q", "")
+        ctx["is_overdue_filter"] = self.request.GET.get("overdue") == "1"
+        return ctx
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -58,23 +79,29 @@ class OrderDetailView(TenantRequiredMixin, DetailView):
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = f"Commande {self.object.reference}"
         ctx["items"] = self.object.items.filter(is_deleted=False)
-        
-        # ✅ NOUVEAU : Auto-génération de la production si la commande n'est plus en brouillon
+
+        # ✅ Auto-génération de la production si la commande n'est plus en brouillon
         if self.object.status != "draft":
+            # Imports locaux pour éviter les imports circulaires au chargement du module
             from apps.employees.models import Employee
-            from apps.production.services import ensure_default_stages, ensure_progress_for_order
-            
+            from apps.production.services import (
+                ensure_default_stages,
+                ensure_progress_for_order,
+            )
+
             # 1. S'assurer que les étapes existent pour ce tenant
             ensure_default_stages(self.request.tenant)
+
             # 2. S'assurer que la progression est créée pour cette commande
             ensure_progress_for_order(self.object)
-            
+
+            # 3. Charger les employés actifs pour l'assignation
             ctx["employees_list"] = Employee.objects.filter(
                 is_active=True
             ).order_by("last_name", "first_name")
         else:
             ctx["employees_list"] = []
-            
+
         return ctx
 
 class OrderCreateView(TenantFormMixin, CreateView):

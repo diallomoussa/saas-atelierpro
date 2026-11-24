@@ -106,6 +106,9 @@
             </div>
             {% endif %}
             <div class="ap-catalog-card-actions">
+                <a href="{% url 'catalog:item_detail' item.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir">
+                    <i class="bi bi-eye"></i>
+                </a>
                 <a href="{% url 'catalog:item_update' item.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
                     <i class="bi bi-pencil"></i>
                 </a>

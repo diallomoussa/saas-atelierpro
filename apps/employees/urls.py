@@ -14,4 +14,5 @@ urlpatterns = [
     path("<int:pk>/", views.EmployeeDetailView.as_view(), name="detail"),
     path("<int:pk>/modifier/", views.EmployeeUpdateView.as_view(), name="update"),
     path("<int:pk>/supprimer/", views.EmployeeDeleteView.as_view(), name="delete"),
+    path("<int:pk>/paiement/", views.EmployeePaymentCreateView.as_view(), name="payment_create"),
 ]

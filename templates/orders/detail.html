@@ -153,23 +153,54 @@
                         <td class="fw-semibold">{{ prog.stage.name }}</td>
                         <td>{% if prog.status == 'done' %}<span class="ap-badge ap-badge-success">Terminée</span>{% elif prog.status == 'in_progress' %}<span class="ap-badge ap-badge-warning">En cours</span>{% else %}<span class="ap-badge ap-badge-neutral">En attente</span>{% endif %}</td>
                         <td class="small">
-                            <form method="post" action="{% url 'production:progress_assign' prog.pk %}" class="d-inline-flex">
-                                {% csrf_token %}
-                                <select name="employee_id" class="form-select form-select-sm" style="width:160px;" onchange="this.form.submit()">
-                                    <option value="">— Employé —</option>
-                                    {% for emp in employees_list %}
-                                    <option value="{{ emp.pk }}" {% if prog.assigned_employee_id == emp.pk %}selected{% endif %}>{{ emp.get_full_name }}</option>
-                                    {% endfor %}
-                                </select>
-                            </form>
+                            {% if prog.status == 'done' %}
+                                {# Une étape terminée ne peut plus être réassignée #}
+                                {% if prog.assigned_employee %}
+                                    <span class="ap-text-muted">{{ prog.assigned_employee.get_full_name }}</span>
+                                {% else %}
+                                    <span class="ap-text-light">—</span>
+                                {% endif %}
+                            {% else %}
+                                <form method="post" action="{% url 'production:progress_assign' prog.pk %}" class="d-inline-flex align-items-center gap-1">
+                                    {% csrf_token %}
+                                    <select name="employee_id" class="form-select form-select-sm {% if not prog.assigned_employee_id %}border-warning{% endif %}"
+                                            style="width: 170px;" onchange="this.form.submit()">
+                                        <option value="">— Assigner —</option>
+                                        {% for emp in employees_list %}
+                                        <option value="{{ emp.pk }}" {% if prog.assigned_employee_id == emp.pk %}selected{% endif %}>
+                                            {{ emp.get_full_name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    {% if not prog.assigned_employee_id %}
+                                    <i class="bi bi-exclamation-circle-fill text-warning" title="Requis pour démarrer"></i>
+                                    {% endif %}
+                                </form>
+                            {% endif %}
                         </td>
                         <td class="small ap-text-muted">{{ prog.started_at|date:"d/m/Y H:i"|default:"—" }}</td>
                         <td class="small ap-text-muted">{{ prog.completed_at|date:"d/m/Y H:i"|default:"—" }}</td>
                         <td class="text-end text-nowrap">
                             {% if prog.status == 'pending' %}
-                            <form method="post" action="{% url 'production:progress_action' prog.pk 'start' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-ap-outline">Démarrer</button></form>
+                                {% if prog.assigned_employee_id %}
+                                    <form method="post" action="{% url 'production:progress_action' prog.pk 'start' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-ap-outline">Démarrer</button>
+                                    </form>
+                                {% else %}
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled
+                                            title="Assignez d'abord un employé à cette étape"
+                                            style="opacity: 0.5; cursor: not-allowed;">
+                                        <i class="bi bi-lock me-1"></i> Démarrer
+                                    </button>
+                                {% endif %}
                             {% elif prog.status == 'in_progress' %}
-                            <form method="post" action="{% url 'production:progress_action' prog.pk 'complete' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-ap-primary">Terminer</button></form>
+                                <form method="post" action="{% url 'production:progress_action' prog.pk 'complete' %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-ap-primary">Terminer</button>
+                                </form>
+                            {% elif prog.status == 'done' %}
+                                <span class="ap-text-muted small"><i class="bi bi-check-circle-fill me-1 text-success"></i>Terminée</span>
                             {% endif %}
                         </td>
                     </tr>

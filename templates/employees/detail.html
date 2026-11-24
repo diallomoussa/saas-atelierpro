@@ -4,7 +4,9 @@
 
 {% block content %}
 {% url 'employees:update' employee.pk as url_edit %}
-{% include "partials/_page_hero.html" with hero_greeting="Fiche employé" hero_title=employee.get_full_name hero_meta=employee.get_function_display hero_action_url=url_edit hero_action_icon="pencil" hero_action_label="Modifier" %}
+{% url 'employees:update' employee.pk as url_edit %}
+{% url 'employees:payment_create' employee.pk as url_payment %}
+{% include "partials/_page_hero.html" with hero_greeting="Fiche employé" hero_title=employee.get_full_name hero_meta=employee.get_function_display hero_action_url=url_payment hero_action_icon="cash-coin" hero_action_label="Enregistrer un paiement" hero_action_url_2=url_edit hero_action_icon_2="pencil" hero_action_label_2="Modifier" %}
 
 <div class="row g-3">
     <div class="col-12 col-lg-5">
@@ -85,5 +87,37 @@
             {% endif %}
         </div>
     </div>
+</div>
+
+<!-- Section Paiements -->
+<div class="ap-card mt-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="ap-card-title mb-0"><i class="bi bi-cash-coin"></i> Paiements</h3>
+        <a href="{% url 'employees:payment_create' employee.pk %}" class="btn btn-sm btn-ap-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nouveau paiement
+        </a>
+    </div>
+    {% if payments %}
+    <table class="table table-sm align-middle mb-0 mt-3">
+        <thead>
+            <tr><th>Date</th><th>Type</th><th>Période</th><th class="text-end">Montant</th></tr>
+        </thead>
+        <tbody>
+            {% for p in payments %}
+            <tr>
+                <td class="small">{{ p.payment_date|date:"d/m/Y" }}</td>
+                <td><span class="ap-badge ap-badge-neutral">{{ p.get_payment_type_display }}</span></td>
+                <td class="small ap-text-muted">{{ p.reference_period|default:"—" }}</td>
+                <td class="text-end fw-semibold ap-mono text-success">{{ p.amount|floatformat:0 }} F</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="ap-empty ap-empty-sm mt-3">
+        <i class="bi bi-cash-stack"></i>
+        <p>Aucun paiement enregistré</p>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

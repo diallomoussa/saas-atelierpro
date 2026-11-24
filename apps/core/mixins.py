@@ -81,11 +81,11 @@ class TenantSoftDeleteView(TenantRequiredMixin, View):
         return kwargs
 
     def get(self, request, *args, **kwargs):
-        obj = self.get_object()
-        context = self.get_context_data(object=obj)
+        self.object = self.get_object()
+        context = self.get_context_data(object=self.object)
         return render(request, self.template_name, context)
 
     def post(self, request, *args, **kwargs):
-        obj = self.get_object()
-        obj.soft_delete()
+        self.object = self.get_object()
+        self.object.soft_delete()
         return redirect(self.get_success_url())

@@ -63,6 +63,14 @@ class StockItem(TenantAwareModel):
         default=Decimal("0"),
         help_text="Alerte si quantité ≤ seuil.",
     )
+    max_quantity = models.DecimalField(
+        "stock maximum",
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Alerte si quantité ≥ maximum.",
+    )
     purchase_price = models.DecimalField(
         "prix d'achat unitaire",
         max_digits=12,
@@ -79,6 +87,14 @@ class StockItem(TenantAwareModel):
         verbose_name="fournisseur préféré",
     )
     notes = models.TextField("notes", blank=True)
+
+    @property
+    def total_value(self):
+        """Valeur totale du stock (quantité × prix d'achat)."""
+        from decimal import Decimal
+        if self.purchase_price is None:
+            return Decimal("0")
+        return self.quantity * self.purchase_price
 
     class Meta:
         verbose_name = "article en stock"
@@ -124,6 +140,14 @@ class StockMovement(TenantAwareModel):
         decimal_places=2,
         help_text="Positive pour entrée/ajustement positif, négative pour sortie/ajustement négatif.",
     )
+    unit_price = models.DecimalField(
+        "prix unitaire",
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Prix unitaire au moment du mouvement.",
+    )
     reason = models.CharField("motif", max_length=255, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -133,6 +157,14 @@ class StockMovement(TenantAwareModel):
         related_name="stock_movements",
         verbose_name="enregistré par",
     )
+
+    @property
+    def total_price(self):
+        """Valeur totale du mouvement (|quantité| × prix unitaire)."""
+        from decimal import Decimal
+        if self.unit_price is None:
+            return Decimal("0")
+        return abs(self.quantity) * self.unit_price
 
     class Meta:
         verbose_name = "mouvement de stock"
