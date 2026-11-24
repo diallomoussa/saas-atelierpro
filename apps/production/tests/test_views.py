@@ -47,6 +47,38 @@ def test_list_seeds_default_stages(logged, ctx):
 
 @pytest.mark.django_db
 def test_progress_start_action(logged, ctx):
+    from apps.employees.models import Employee
+
+    tenant, owner, _, order = ctx
+    ensure_default_stages(tenant)
+    ensure_progress_for_order(order)
+    prog = ProductionProgress.all_objects.filter(order=order).order_by("stage__order").first()
+
+    # ✅ 1. Assigner un employé AVANT de démarrer
+    employee = Employee.all_objects.create(
+        tenant=tenant, first_name="Couturier", last_name="Test",
+    )
+    logged.post(
+        reverse("production:progress_assign", args=[prog.pk]),
+        {"employee_id": employee.pk},
+    )
+    prog.refresh_from_db()
+    assert prog.assigned_employee_id == employee.pk
+
+    # ✅ 2. Démarrer
+    response = logged.post(
+        reverse("production:progress_action", args=[prog.pk, "start"])
+    )
+    assert response.status_code == 302
+    prog.refresh_from_db()
+    order.refresh_from_db()
+    assert prog.status == ProductionProgress.Status.IN_PROGRESS
+    assert order.status == Order.Status.IN_PRODUCTION
+
+
+@pytest.mark.django_db
+def test_progress_start_blocked_without_employee(logged, ctx):
+    """Une étape non assignée ne peut PAS être démarrée."""
     tenant, _, _, order = ctx
     ensure_default_stages(tenant)
     ensure_progress_for_order(order)
@@ -57,10 +89,7 @@ def test_progress_start_action(logged, ctx):
     )
     assert response.status_code == 302
     prog.refresh_from_db()
-    order.refresh_from_db()
-    assert prog.status == ProductionProgress.Status.IN_PROGRESS
-    assert order.status == Order.Status.IN_PRODUCTION
-
+    assert prog.status == ProductionProgress.Status.PENDING  # bloqué
 
 @pytest.mark.django_db
 def test_progress_complete_all_sets_completed(logged, ctx):
@@ -94,3 +123,24 @@ def test_stage_crud(logged, ctx):
     assert response.status_code == 302
     s.refresh_from_db()
     assert s.name == "Repassage final"
+
+@pytest.mark.django_db
+def test_assign_employee_persists(logged, ctx):
+    """Vérifier que l'assignation d'un employé persiste après POST."""
+    from apps.employees.models import Employee
+
+    tenant, _, _, order = ctx
+    ensure_default_stages(tenant)
+    ensure_progress_for_order(order)
+    prog = ProductionProgress.all_objects.filter(order=order).order_by("stage__order").first()
+
+    employee = Employee.all_objects.create(
+        tenant=tenant, first_name="Fatou", last_name="Diallo",
+    )
+    response = logged.post(
+        reverse("production:progress_assign", args=[prog.pk]),
+        {"employee_id": employee.pk},
+    )
+    assert response.status_code == 302
+    prog.refresh_from_db()
+    assert prog.assigned_employee_id == employee.pk

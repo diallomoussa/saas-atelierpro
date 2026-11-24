@@ -77,7 +77,6 @@ class ProgressActionView(TenantRequiredMixin, View):
         action = kwargs.get("action")
 
         if action == "start":
-            # ✅ Règle : impossible de démarrer sans employé assigné
             if progress.assigned_employee is None:
                 messages.error(
                     request,
@@ -100,24 +99,20 @@ class ProgressActionView(TenantRequiredMixin, View):
         advance_and_sync_order(progress.order)
         return redirect("orders:detail", pk=progress.order.pk)
 
-
 class AssignEmployeeView(TenantRequiredMixin, View):
-    """POST : assigne (ou désassigne) un employé à une progression.
-
-    Robuste face aux filtres multi-tenant : on utilise `all_objects`
-    avec vérification explicite du tenant du tenant courant.
-    """
+    """POST : assigne (ou désassigne) un employé à une progression."""
 
     def post(self, request, *args, **kwargs):
-        # 1. Récupérer la progression (via le manager filtré par tenant)
+        from apps.employees.models import Employee
+
         progress = get_object_or_404(
             ProductionProgress.objects.select_related("order", "stage"),
             pk=kwargs["pk"],
         )
 
-        # 2. Récupérer l'employé (via all_objects + vérif manuelle du tenant)
         employee_id = request.POST.get("employee_id") or None
         employee = None
+
         if employee_id:
             try:
                 employee = Employee.all_objects.get(pk=employee_id)
@@ -125,12 +120,11 @@ class AssignEmployeeView(TenantRequiredMixin, View):
                 messages.error(request, "Employé introuvable.")
                 return redirect("orders:detail", pk=progress.order.pk)
 
-            # Sécurité multi-tenant : refuser un employé d'un autre atelier
+            # Sécurité : refuser un employé d'un autre tenant
             if employee.tenant_id != progress.tenant_id:
                 messages.error(request, "Cet employé n'appartient pas à cet atelier.")
                 return redirect("orders:detail", pk=progress.order.pk)
 
-        # 3. Assigner (ou désassigner) + sauvegarder
         progress.assigned_employee = employee
         progress.save(update_fields=["assigned_employee", "updated_at"])
 
@@ -143,7 +137,6 @@ class AssignEmployeeView(TenantRequiredMixin, View):
             messages.success(request, f"Assignation retirée pour « {progress.stage.name} ».")
 
         return redirect("orders:detail", pk=progress.order.pk)
-
 
 class StageListView(TenantRequiredMixin, ListView):
     model = ProductionStage

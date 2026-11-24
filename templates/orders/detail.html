@@ -154,7 +154,6 @@
                         <td>{% if prog.status == 'done' %}<span class="ap-badge ap-badge-success">Terminée</span>{% elif prog.status == 'in_progress' %}<span class="ap-badge ap-badge-warning">En cours</span>{% else %}<span class="ap-badge ap-badge-neutral">En attente</span>{% endif %}</td>
                         <td class="small">
                             {% if prog.status == 'done' %}
-                                {# Une étape terminée ne peut plus être réassignée #}
                                 {% if prog.assigned_employee %}
                                     <span class="ap-text-muted">{{ prog.assigned_employee.get_full_name }}</span>
                                 {% else %}

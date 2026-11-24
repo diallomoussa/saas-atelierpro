@@ -17,7 +17,7 @@ from apps.measurements.models import Measurement
 from apps.orders.forms import OrderForm, OrderItemFormSet
 from apps.orders.models import Order
 from apps.orders.services import generate_order_reference
-
+from apps.production.services import ensure_default_stages, ensure_progress_for_order
 
 class OrderListView(TenantRequiredMixin, ListView):
     model = Order
@@ -79,29 +79,19 @@ class OrderDetailView(TenantRequiredMixin, DetailView):
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = f"Commande {self.object.reference}"
         ctx["items"] = self.object.items.filter(is_deleted=False)
-
-        # ✅ Auto-génération de la production si la commande n'est plus en brouillon
         if self.object.status != "draft":
-            # Imports locaux pour éviter les imports circulaires au chargement du module
             from apps.employees.models import Employee
-            from apps.production.services import (
-                ensure_default_stages,
-                ensure_progress_for_order,
-            )
-
-            # 1. S'assurer que les étapes existent pour ce tenant
-            ensure_default_stages(self.request.tenant)
-
-            # 2. S'assurer que la progression est créée pour cette commande
-            ensure_progress_for_order(self.object)
-
-            # 3. Charger les employés actifs pour l'assignation
-            ctx["employees_list"] = Employee.objects.filter(
-                is_active=True
+            # ✅ Utilisation de all_objects + filtre tenant manuel
+            # (TenantManager retourne un queryset vide hors contexte tenant)
+            ctx["employees_list"] = Employee.all_objects.filter(
+                tenant=self.request.tenant,
+                is_active=True,
+                is_deleted=False,
             ).order_by("last_name", "first_name")
+            ensure_default_stages(self.request.tenant)
+            ensure_progress_for_order(self.object)
         else:
             ctx["employees_list"] = []
-
         return ctx
 
 class OrderCreateView(TenantFormMixin, CreateView):
