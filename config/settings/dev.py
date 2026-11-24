@@ -34,3 +34,8 @@ LOGGING["root"]["level"] = "DEBUG"  # noqa: F405
 # ------------------------------------------------------------------
 CSRF_COOKIE_SECURE = False
 SESSION_COOKIE_SECURE = False
+
+# Désactiver la debug toolbar sur les routes de test d'erreur
+DEBUG_TOOLBAR_CONFIG = {
+    "SHOW_TOOLBAR_CALLBACK": lambda request: "/test-" not in request.path,
+}

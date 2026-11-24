@@ -7,7 +7,24 @@ from django.urls import include, path
 
 from apps.dashboard import views as dashboard_views
 
-urlpatterns = [
+# ------------------------------------------------------------------
+# 1. URLS DE LA DEBUG TOOLBAR EN PREMIER (indispensable si DEBUG=True)
+# ------------------------------------------------------------------
+urlpatterns = []
+
+if settings.DEBUG:
+    try:
+        import debug_toolbar  # noqa: F401
+        urlpatterns = [
+            path("__debug__/", include("debug_toolbar.urls")),
+        ]
+    except ImportError:
+        pass
+
+# ------------------------------------------------------------------
+# 2. URLS DE L'APPLICATION
+# ------------------------------------------------------------------
+urlpatterns += [
     path("admin/", admin.site.urls),
     path("accounts/", include("apps.accounts.urls")),
     path("dashboard/", include("apps.dashboard.urls")),
@@ -18,25 +35,27 @@ urlpatterns = [
     path("production/", include("apps.production.urls")),
     path("employees/", include("apps.employees.urls")),
     path("inventory/", include("apps.inventory.urls")),
-    path("notifications/", include("apps.notifications.urls")),
     path("catalog/", include("apps.catalog.urls")),
+    path("notifications/", include("apps.notifications.urls")),
     path("settings/", include("apps.tenants.urls")),
     path("saas-admin/", include("apps.saas_admin.urls")),
     path("", dashboard_views.root_view, name="home"),
 ]
 
+# ------------------------------------------------------------------
+# 3. ROUTES DE TEST POUR LES PAGES D'ERREUR (DEBUG uniquement)
+# ------------------------------------------------------------------
 if settings.DEBUG:
-    try:
-        import debug_toolbar  # noqa: F401
+    from django.views.generic import TemplateView
 
-        urlpatterns = [
-            path("__debug__/", include("debug_toolbar.urls")),
-        ] + urlpatterns
-    except ImportError:
-        pass
+    urlpatterns += [
+        path("test-404/", TemplateView.as_view(template_name="errors/404.html"), name="test_404"),
+        path("test-403/", TemplateView.as_view(template_name="errors/403.html"), name="test_403"),
+        path("test-500/", TemplateView.as_view(template_name="errors/500.html"), name="test_500"),
+    ]
+
+# ------------------------------------------------------------------
+# 4. FICHIERS MÉDIAS EN DERNIER (DEBUG uniquement)
+# ------------------------------------------------------------------
+if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-# Handlers d'erreur personnalisés
-handler403 = "django.views.defaults.permission_denied"
-handler404 = "django.views.defaults.page_not_found"
-handler500 = "django.views.defaults.server_error"

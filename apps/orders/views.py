@@ -36,8 +36,10 @@ class OrderListView(TenantRequiredMixin, ListView):
         if status:
             qs = qs.filter(status=status)
         if overdue == "1":
-            qs = qs.filter(delivery_date__lt=timezone.localdate()).exclude(
-                status__in=[Order.Status.DELIVERED, Order.Status.CANCELLED]
+            # Cohérent avec get_dashboard_kpis : seules les commandes en production
+            # avec date de livraison dépassée sont "en retard".
+            qs = qs.filter(delivery_date__lt=timezone.localdate()).filter(
+                status__in=[Order.Status.CONFIRMED, Order.Status.IN_PRODUCTION]
             )
         if q:
             qs = qs.filter(

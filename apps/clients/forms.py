@@ -25,6 +25,9 @@ class ClientForm(BootstrapFormMixin, forms.ModelForm):
             "notes",
             "photo",
         )
+        labels = {
+            "photo": "Photo du client",
+        }
         widgets = {
             "notes": forms.Textarea(attrs={"rows": 3}),
             "adresse": forms.Textarea(attrs={"rows": 2}),
@@ -44,6 +47,6 @@ class ClientFilterForm(BootstrapFormMixin, forms.Form):
     ville = forms.ChoiceField(
         label="Ville",
         required=False,
-        choices=[],  # rempli dynamiquement dans la vue
+        choices=[],
         widget=forms.Select(),
     )

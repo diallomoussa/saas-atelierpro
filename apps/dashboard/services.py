@@ -36,8 +36,12 @@ def get_dashboard_kpis(tenant) -> dict:
         status__in=[Order.Status.CONFIRMED, Order.Status.IN_PRODUCTION]
     ).count()
     completed = orders_qs.filter(status=Order.Status.COMPLETED).count()
-    overdue = orders_qs.filter(delivery_date__lt=today).exclude(
-        status__in=[Order.Status.DELIVERED, Order.Status.CANCELLED]
+    # Une commande "completed" (production terminée) est considérée comme
+    # déjà traitée et n'est PAS comptée comme "en retard" pour la livraison.
+    # Seules les commandes encore en cours de production (confirmed, in_production)
+    # avec une date de livraison dépassée sont en retard.
+    overdue = orders_qs.filter(delivery_date__lt=today).filter(
+        status__in=[Order.Status.CONFIRMED, Order.Status.IN_PRODUCTION]
     ).count()
 
     clients_total = Client.all_objects.filter(tenant=tenant, is_deleted=False).count()
