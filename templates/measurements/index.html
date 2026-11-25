@@ -1,67 +1,98 @@
 {% extends "base.html" %}
+
 {% block title %}Mesures — AtelierPro{% endblock %}
 {% block page_title %}Mesures{% endblock %}
 
 {% block content %}
-{% url 'measurements:select_client' as url_new_measurement %}
-{% include "partials/_page_hero.html" with hero_greeting="Répertoire" hero_title="Toutes les mesures" hero_meta=total_count|stringformat:"%s fiche(s) de mesures" hero_action_url=url_new_measurement hero_action_icon="plus-lg" hero_action_label="Nouvelle prise" %}
-
-<div class="ap-toolbar">
-    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
-        <div class="flex-grow-1" style="min-width: 220px; max-width: 400px;">
-            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher par client ou type de vêtement…">
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Bibliothèque</div>
+            <h1>Toutes les mesures</h1>
+            <p class="page-subtitle">{{ total_count }} fiche{{ total_count|pluralize }} de mesures</p>
         </div>
-        <button type="submit" class="btn btn-ap-outline">
-            <i class="bi bi-search me-1"></i> Rechercher
-        </button>
-        {% if q %}
-        <a href="{% url 'measurements:index' %}" class="btn btn-outline-secondary" title="Réinitialiser">
-            <i class="bi bi-x-lg"></i>
-        </a>
-        {% endif %}
-    </form>
-</div>
-
-{% if measurements %}
-<div class="ap-list">
-    {% for m in measurements %}
-    <div class="ap-list-item">
-        <a href="{% url 'measurements:detail' m.pk %}" class="d-flex align-items-center gap-3 flex-grow-1 text-decoration-none" style="color: inherit; min-width: 0;">
-            <div class="ap-avatar">
-                {{ m.garment_type.name|slice:":2"|upper }}
-            </div>
-            <div class="ap-list-item-body">
-                <div class="ap-list-item-title">
-                    {{ m.client.get_full_name }} <span class="ap-text-muted">— {{ m.garment_type.name }}</span>
-                </div>
-                <div class="ap-list-item-meta">
-                    <span><i class="bi bi-hash"></i>Version {{ m.version }}</span>
-                    <span class="ap-text-light">·</span>
-                    <span><i class="bi bi-calendar3"></i>{{ m.created_at|date:"d/m/Y" }}</span>
-                </div>
-            </div>
-        </a>
-        <div class="ap-list-item-actions">
-            <a href="{% url 'measurements:pdf' m.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Imprimer PDF">
-                <i class="bi bi-file-earmark-pdf"></i>
+        <div class="page-actions">
+            <a href="{% url 'clients:list' %}" class="btn-ap-primary">
+                <i class="bi bi-plus-lg me-1"></i> Nouvelle prise
             </a>
         </div>
-        <a href="{% url 'measurements:detail' m.pk %}" class="ap-list-item-chevron" aria-label="Voir">
-            <i class="bi bi-chevron-right"></i>
-        </a>
     </div>
-    {% endfor %}
 </div>
+
+<form method="get" class="ap-toolbar">
+    <div class="toolbar-search">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" value="{{ q }}"
+               class="form-control" placeholder="Rechercher par client ou type de vêtement…">
+    </div>
+    <button type="submit" class="btn-ap-outline">
+        <i class="bi bi-search me-1"></i> Rechercher
+    </button>
+    {% if q %}
+    <a href="{% url 'measurements:index' %}" class="btn btn-link text-muted" style="font-size:0.85rem;">Réinitialiser</a>
+    {% endif %}
+</form>
+
+{% if measurements %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Type</th>
+                <th>Version</th>
+                <th>Résumé</th>
+                <th>Date</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in measurements %}
+            <tr>
+                <td>
+                    <div class="ap-identity">
+                        <span class="ap-avatar ap-avatar-sm">{{ m.client.prenom|first|upper }}{{ m.client.nom|first|upper }}</span>
+                        <div class="identity-info">
+                            <a href="{% url 'clients:detail' m.client.pk %}" class="name">{{ m.client.get_full_name }}</a>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="cell-primary">{{ m.garment_type.name }}</span></td>
+                <td><span class="ap-badge ap-badge-neutral">v{{ m.version }}</span></td>
+                <td class="cell-muted" style="max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    {{ m.summary }}
+                </td>
+                <td class="cell-muted">{{ m.created_at|date:"d/m/Y" }}</td>
+                <td class="cell-actions">
+                    <a href="{% url 'measurements:detail' m.pk %}" class="btn-icon" title="Voir">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{% url 'measurements:pdf' m.pk %}" target="_blank" class="btn-icon" title="PDF">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
 {% include "partials/_pagination.html" %}
+
 {% else %}
 <div class="ap-card">
     <div class="ap-placeholder">
         <i class="bi bi-rulers"></i>
-        <h3>Aucune fiche de mesures</h3>
-        <p>Commencez par sélectionner un client.</p>
-        <a href="{% url 'measurements:select_client' %}" class="btn btn-ap-primary mt-3">
-            <i class="bi bi-plus-lg me-1"></i> Nouvelle prise
+        <h3>{% if q %}Aucun résultat{% else %}Aucune fiche de mesures{% endif %}</h3>
+        {% if q %}
+        <p>Aucune fiche ne correspond à « {{ q }} ».</p>
+        <a href="{% url 'measurements:index' %}" class="btn-ap-outline mt-3">Voir toutes les mesures</a>
+        {% else %}
+        <p>Ouvrez la fiche d'un client pour créer sa première prise de mesures.</p>
+        <a href="{% url 'clients:list' %}" class="btn-ap-primary mt-3">
+            <i class="bi bi-people me-1"></i> Voir mes clients
         </a>
+        {% endif %}
     </div>
 </div>
 {% endif %}

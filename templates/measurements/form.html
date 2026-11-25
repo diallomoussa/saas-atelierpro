@@ -1,83 +1,82 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<div class="ap-page-header">
-    <div class="ap-page-header-left">
-        <a href="{% url 'measurements:select_client' %}" class="btn btn-sm btn-outline-secondary" title="Retour">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-        <div>
-            <nav class="ap-breadcrumb">
-                <a href="{% url 'measurements:index' %}">Mesures</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <a href="{% url 'measurements:select_client' %}">Choisir un client</a>
-                <span class="ap-breadcrumb-sep">›</span>
-                <span>{{ client_obj.get_full_name }}</span>
-            </nav>
-            <h2 class="ap-page-title">{{ page_title }}</h2>
-            <p class="ap-page-subtitle">Client : <strong>{{ client_obj.get_full_name }}</strong></p>
-        </div>
-    </div>
+<div class="mb-3">
+    <a href="{% url 'measurements:list' client_obj.pk %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux mesures de {{ client_obj.get_full_name }}</span>
 </div>
 
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-9">
-        <div class="ap-card">
+    <div class="col-12 col-lg-9 col-xl-8">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
             {% if form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>
                     {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
                 </div>
             </div>
             {% endif %}
 
-            <form method="post" novalidate>
-                {% csrf_token %}
-
+            <div class="ap-form-card">
+                {# Client #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-tag"></i> Type de vêtement</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.garment_type.id_for_label }}">{{ form.garment_type.label }}</label>
+                    <h3><i class="bi bi-person"></i> Client</h3>
+                    <p class="mb-0"><strong>{{ client_obj.get_full_name }}</strong></p>
+                    {% if client_obj.telephone %}
+                    <p class="ap-text-muted small mb-0">{{ client_obj.telephone }}</p>
+                    {% endif %}
+                </div>
+
+                {# Type de vêtement #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-tag"></i> Type de vêtement</h3>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.garment_type.id_for_label }}">{{ form.garment_type.label }} *</label>
                             {{ form.garment_type }}
                             {{ form.garment_type.errors }}
-                            <div class="form-text">Sélectionnez le type. Les champs de mesures apparaîtront ci-dessous.</div>
+                            <div class="ap-text-muted small mt-1">
+                                Les champs de mesure s'affichent selon le type choisi.
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                {% if has_measure_fields %}
+                {# Champs dynamiques #}
+                {% if form.measure_poitrine or form.measure_tour_cou or form.measure_tour_tete %}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-rulers"></i> Mesures (cm)</h4>
-                    <div class="row g-3">
+                    <h3><i class="bi bi-rulers"></i> Mesures (cm)</h3>
+                    <div class="ap-measure-grid">
                         {% for field in form %}
                             {% if field.name|slice:":8" == "measure_" %}
-                            <div class="col-12 col-md-4">
-                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                                {{ field }}
-                                {{ field.errors }}
+                            <div class="measure-field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+                                <input type="text" name="{{ field.name }}" id="{{ field.id_for_label }}"
+                                       value="{{ field.value|default:'' }}"
+                                       placeholder="—"
+                                       inputmode="decimal">
                             </div>
                             {% endif %}
                         {% endfor %}
                     </div>
                 </div>
-                {% else %}
-                <div class="ap-form-section">
-                    <div class="ap-placeholder py-4" style="background: var(--ap-surface-alt); border-radius: var(--ap-radius); border: 1px dashed var(--ap-border);">
-                        <i class="bi bi-arrow-up-circle" style="color: var(--ap-indigo-600);"></i>
-                        <h3 class="mt-2" style="font-size: 14px;">En attente de sélection</h3>
-                        <p class="small mb-0">Choisissez d'abord un type de vêtement ci-dessus pour afficher les champs de mesures.</p>
-                    </div>
-                </div>
                 {% endif %}
 
+                {# Notes #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-sticky"></i> Notes (optionnel)</h4>
-                    <div class="row g-3">
-                        <div class="col-12">
+                    <h3><i class="bi bi-sticky"></i> Notes</h3>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
                             {{ form.notes }}
                             {{ form.notes.errors }}
@@ -86,11 +85,16 @@
                 </div>
 
                 <div class="ap-form-actions">
-                    <a href="{% url 'measurements:list' client_obj.pk %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                    <a href="{% url 'measurements:list' client_obj.pk %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% load static %}
+<script src="{% static 'js/measurement_form.js' %}"></script>
 {% endblock %}

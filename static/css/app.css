@@ -1743,3 +1743,69 @@ code, pre, .ap-mono {
     gap: var(--ap-space-2);
     flex-wrap: wrap;
 }
+/* ==================================================================
+   28. MESURES — grille de saisie dynamique
+   ================================================================== */
+.ap-measure-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--ap-space-3);
+    margin-top: var(--ap-space-3);
+}
+.ap-measure-grid .measure-field {
+    padding: var(--ap-space-3);
+    background: var(--ap-surface-alt);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    transition: border-color var(--ap-dur-fast) var(--ap-ease),
+                background-color var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-measure-grid .measure-field:focus-within {
+    border-color: var(--ap-indigo-600);
+    background: var(--ap-surface);
+}
+.ap-measure-grid .measure-field label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ap-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+}
+.ap-measure-grid .measure-field .unit {
+    font-weight: 400;
+    color: var(--ap-text-light);
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 0.7rem;
+}
+.ap-measure-grid .measure-field input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-family: var(--ap-font-mono);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--ap-text);
+}
+.ap-measure-grid .measure-field input:focus {
+    outline: none;
+    box-shadow: none;
+}
+.ap-measure-grid .measure-field input::placeholder {
+    color: var(--ap-text-light);
+    font-weight: 400;
+}
+
+/* Résumé compact (affichage version dans le détail) */
+.ap-measure-summary {
+    background: var(--ap-surface-alt);
+    border-radius: var(--ap-radius);
+    padding: var(--ap-space-4);
+    font-family: var(--ap-font-mono);
+    font-size: 0.82rem;
+    color: var(--ap-text-muted);
+    line-height: 1.7;
+}
