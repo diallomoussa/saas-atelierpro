@@ -1,60 +1,46 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Clients" hero_title=page_title hero_meta="Renseignez les informations du client ci-dessous." %}
+<div class="mb-3">
+    <a href="{% url 'clients:list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à la liste</span>
+</div>
 
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-9">
-        <div class="ap-card">
+    <div class="col-12 col-lg-9 col-xl-8">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
             {% if form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>
                     {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
                 </div>
             </div>
             {% endif %}
 
-            <form method="post" enctype="multipart/form-data" novalidate>
-                {% csrf_token %}
-
+            <div class="ap-form-card">
+                {# Section : Identité #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-camera"></i> Photo du client</h4>
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="ap-avatar ap-avatar-lg" style="width: 80px; height: 80px; font-size: 28px;">
-                            {% if form.instance.photo %}
-                                <img src="{{ form.instance.photo.url }}" alt="Photo client">
-                            {% elif form.instance.nom or form.instance.prenom %}
-                                {{ form.instance.nom|first|upper }}{{ form.instance.prenom|first|upper }}
-                            {% else %}
-                                <i class="bi bi-person-fill"></i>
-                            {% endif %}
-                        </div>
-                        <div class="flex-grow-1">
-                            <label class="form-label" for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
-                            {{ form.photo }}
-                            {{ form.photo.errors }}
-                            <div class="form-text">Optionnel. JPG, PNG (max 2 Mo). Apparaît dans la liste et la fiche client.</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-person"></i> Identité</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.nom.id_for_label }}">{{ form.nom.label }}</label>
+                    <h3><i class="bi bi-person"></i> Identité</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.nom.id_for_label }}">{{ form.nom.label }} *</label>
                             {{ form.nom }}
                             {{ form.nom.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div>
                             <label class="form-label" for="{{ form.prenom.id_for_label }}">{{ form.prenom.label }}</label>
                             {{ form.prenom }}
                             {{ form.prenom.errors }}
                         </div>
-                        <div class="col-12 col-md-4">
+                        <div>
                             <label class="form-label" for="{{ form.genre.id_for_label }}">{{ form.genre.label }}</label>
                             {{ form.genre }}
                             {{ form.genre.errors }}
@@ -62,30 +48,35 @@
                     </div>
                 </div>
 
+                {# Section : Coordonnées #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-telephone"></i> Contact</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
+                    <h3><i class="bi bi-telephone"></i> Coordonnées</h3>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ form.telephone.id_for_label }}">{{ form.telephone.label }}</label>
                             {{ form.telephone }}
                             {{ form.telephone.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div>
                             <label class="form-label" for="{{ form.whatsapp.id_for_label }}">{{ form.whatsapp.label }}</label>
                             {{ form.whatsapp }}
                             {{ form.whatsapp.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
                             {{ form.email }}
                             {{ form.email.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div>
                             <label class="form-label" for="{{ form.ville.id_for_label }}">{{ form.ville.label }}</label>
                             {{ form.ville }}
                             {{ form.ville.errors }}
                         </div>
-                        <div class="col-12">
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.adresse.id_for_label }}">{{ form.adresse.label }}</label>
                             {{ form.adresse }}
                             {{ form.adresse.errors }}
@@ -93,23 +84,25 @@
                     </div>
                 </div>
 
+                {# Section : Notes #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-sticky"></i> Notes</h4>
-                    <div class="row g-3">
-                        <div class="col-12">
+                    <h3><i class="bi bi-sticky"></i> Notes internes</h3>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
                             {{ form.notes }}
                             {{ form.notes.errors }}
+                            <div class="ap-text-muted small mt-1">Visible uniquement par l'équipe de l'atelier.</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="ap-form-actions">
-                    <a href="{% url 'clients:list' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                    <a href="{% url 'clients:list' %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

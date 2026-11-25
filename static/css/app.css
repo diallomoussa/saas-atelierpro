@@ -1352,3 +1352,394 @@ code, pre, .ap-mono {
     margin: 0 0 var(--ap-space-6);
     font-size: 0.95rem;
 }
+/* ==================================================================
+   21. EN-TÊTE DE PAGE (page header)
+   ================================================================== */
+.ap-page-header {
+    margin-bottom: var(--ap-space-6);
+}
+.ap-page-header .page-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ap-text-muted);
+    margin-bottom: var(--ap-space-1);
+}
+.ap-page-header h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ap-text);
+    margin: 0 0 var(--ap-space-1);
+}
+.ap-page-header .page-subtitle {
+    font-size: 0.9rem;
+    color: var(--ap-text-muted);
+    margin: 0;
+}
+.ap-page-header .page-actions {
+    display: flex;
+    gap: var(--ap-space-2);
+    flex-wrap: wrap;
+}
+.ap-page-header .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: var(--ap-space-3);
+}
+
+/* ==================================================================
+   22. BARRE DE FILTRES / RECHERCHE (toolbar)
+   ================================================================== */
+.ap-toolbar {
+    display: flex;
+    gap: var(--ap-space-2);
+    flex-wrap: wrap;
+    margin-bottom: var(--ap-space-4);
+    align-items: center;
+}
+.ap-toolbar .toolbar-search {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 400px;
+}
+.ap-toolbar .toolbar-search i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ap-text-light);
+    pointer-events: none;
+    font-size: 0.9rem;
+}
+.ap-toolbar .toolbar-search input {
+    padding-left: 36px;
+}
+.ap-toolbar select {
+    min-width: 160px;
+    max-width: 200px;
+}
+.ap-toolbar .toolbar-count {
+    font-size: 0.8rem;
+    color: var(--ap-text-muted);
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+/* ==================================================================
+   23. TABLEAU PREMIUM
+   ================================================================== */
+.ap-table-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--ap-shadow-xs);
+}
+.ap-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+}
+.ap-table thead {
+    background: var(--ap-surface-alt);
+    border-bottom: 1px solid var(--ap-border);
+}
+.ap-table thead th {
+    padding: 12px 16px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    text-align: left;
+    white-space: nowrap;
+    border: none;
+}
+.ap-table tbody td {
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    color: var(--ap-text);
+    border-bottom: 1px solid var(--ap-border);
+    vertical-align: middle;
+}
+.ap-table tbody tr:last-child td { border-bottom: none; }
+.ap-table tbody tr {
+    transition: background-color var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-table tbody tr:hover { background: rgba(59,91,219,0.03); }
+
+.ap-table .cell-primary {
+    font-weight: 600;
+    color: var(--ap-text);
+}
+.ap-table .cell-primary a {
+    color: var(--ap-text);
+    text-decoration: none;
+}
+.ap-table .cell-primary a:hover {
+    color: var(--ap-indigo-600);
+}
+.ap-table .cell-muted {
+    color: var(--ap-text-muted);
+    font-size: 0.83rem;
+}
+.ap-table .cell-actions {
+    text-align: right;
+    white-space: nowrap;
+    width: 1%;
+}
+.ap-table .cell-actions .btn {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+}
+.ap-table .cell-actions .btn + .btn { margin-left: 4px; }
+
+/* Actions compactes (icônes uniquement) */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--ap-border);
+    background: var(--ap-surface);
+    border-radius: var(--ap-radius);
+    color: var(--ap-text-muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.btn-icon:hover {
+    background: var(--ap-indigo-50);
+    border-color: var(--ap-indigo-600);
+    color: var(--ap-indigo-600);
+    text-decoration: none;
+}
+.btn-icon.btn-icon-danger:hover {
+    background: var(--ap-danger-bg);
+    border-color: var(--ap-danger);
+    color: var(--ap-danger);
+}
+
+/* ==================================================================
+   24. AVATAR (initiales)
+   ================================================================== */
+.ap-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ap-indigo-500), var(--ap-indigo-700));
+    color: var(--ap-text-inverse);
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+}
+.ap-avatar.ap-avatar-lg {
+    width: 56px;
+    height: 56px;
+    font-size: 1.15rem;
+}
+.ap-avatar.ap-avatar-sm {
+    width: 28px;
+    height: 28px;
+    font-size: 0.7rem;
+}
+
+/* Combinaison avatar + nom (côte à côte) */
+.ap-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-3);
+}
+.ap-identity .identity-info {
+    line-height: 1.3;
+}
+.ap-identity .identity-info .name {
+    font-weight: 600;
+    color: var(--ap-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+.ap-identity .identity-info .name:hover { color: var(--ap-indigo-600); }
+.ap-identity .identity-info .meta {
+    font-size: 0.78rem;
+    color: var(--ap-text-muted);
+}
+
+/* ==================================================================
+   25. FORMULAIRES — pages complètes (form.html)
+   ================================================================== */
+.ap-form-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: var(--ap-space-8);
+    box-shadow: var(--ap-shadow-xs);
+}
+@media (max-width: 640px) {
+    .ap-form-card { padding: var(--ap-space-4); }
+}
+
+.ap-form-section {
+    margin-bottom: var(--ap-space-6);
+    padding-bottom: var(--ap-space-6);
+    border-bottom: 1px solid var(--ap-border);
+}
+.ap-form-section:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+.ap-form-section h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0 0 var(--ap-space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-2);
+}
+.ap-form-section h3 i {
+    color: var(--ap-indigo-600);
+    font-size: 1rem;
+}
+
+.ap-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--ap-space-4);
+    margin-bottom: var(--ap-space-4);
+}
+.ap-form-row.full { grid-template-columns: 1fr; }
+
+.ap-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ap-space-2);
+    margin-top: var(--ap-space-6);
+    padding-top: var(--ap-space-5);
+    border-top: 1px solid var(--ap-border);
+    flex-wrap: wrap;
+}
+
+.form-error {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ap-danger);
+    margin-top: 4px;
+}
+.form-error ul { list-style: none; padding: 0; margin: 0; }
+
+/* ==================================================================
+   26. FICHE DÉTAILLÉE (detail pages)
+   ================================================================== */
+.ap-detail-header {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: var(--ap-space-6);
+    margin-bottom: var(--ap-space-4);
+    box-shadow: var(--ap-shadow-xs);
+}
+.ap-detail-header .detail-top {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-4);
+    margin-bottom: var(--ap-space-4);
+    flex-wrap: wrap;
+}
+.ap-detail-header .detail-top .detail-info {
+    flex: 1;
+    min-width: 200px;
+}
+.ap-detail-header .detail-top h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0 0 var(--ap-space-1);
+    letter-spacing: -0.02em;
+}
+.ap-detail-header .detail-top .detail-meta {
+    font-size: 0.85rem;
+    color: var(--ap-text-muted);
+}
+.ap-detail-header .detail-top .detail-actions {
+    display: flex;
+    gap: var(--ap-space-2);
+    flex-wrap: wrap;
+}
+.ap-detail-header .detail-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--ap-space-4);
+    padding-top: var(--ap-space-4);
+    border-top: 1px solid var(--ap-border);
+}
+.detail-info-item .detail-info-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    margin-bottom: var(--ap-space-1);
+}
+.detail-info-item .detail-info-value {
+    font-size: 0.92rem;
+    color: var(--ap-text);
+    font-weight: 500;
+    word-break: break-word;
+}
+.detail-info-item .detail-info-value.mono {
+    font-family: var(--ap-font-mono);
+    font-size: 0.88rem;
+}
+
+/* ==================================================================
+   27. BOÎTE DE CONFIRMATION (suppression)
+   ================================================================== */
+.ap-confirm-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: var(--ap-space-8);
+    max-width: 520px;
+    margin: 0 auto;
+    box-shadow: var(--ap-shadow-sm);
+    text-align: center;
+}
+.ap-confirm-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--ap-danger-bg);
+    color: var(--ap-danger);
+    font-size: 1.85rem;
+    margin: 0 auto var(--ap-space-4);
+}
+.ap-confirm-card h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 var(--ap-space-2);
+}
+.ap-confirm-card .confirm-message {
+    color: var(--ap-text-muted);
+    font-size: 0.9rem;
+    margin: 0 0 var(--ap-space-6);
+}
+.ap-confirm-card .confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: var(--ap-space-2);
+    flex-wrap: wrap;
+}

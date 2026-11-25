@@ -1,138 +1,102 @@
 {% extends "base.html" %}
+
 {% block title %}{{ client.get_full_name }} — AtelierPro{% endblock %}
 {% block page_title %}{{ client.get_full_name }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Fiche client" hero_title=client.get_full_name hero_meta=client.telephone hero_action_url=client.get_edit_url hero_action_icon="pencil" hero_action_label="Modifier" %}
+<div class="mb-3">
+    <a href="{% url 'clients:list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à la liste</span>
+</div>
 
+{# --- En-tête avec identité + actions --- #}
+<div class="ap-detail-header">
+    <div class="detail-top">
+        <span class="ap-avatar ap-avatar-lg">{{ client.prenom|first|upper }}{{ client.nom|first|upper }}</span>
+        <div class="detail-info">
+            <h2>{{ client.get_full_name }}</h2>
+            <div class="detail-meta">
+                Client depuis le {{ client.created_at|date:"d/m/Y" }}
+                {% if client.ville %}· <i class="bi bi-geo-alt"></i> {{ client.ville }}{% endif %}
+            </div>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'measurements:create' client.pk %}" class="btn-ap-outline">
+                <i class="bi bi-rulers me-1"></i> Nouvelle mesure
+            </a>
+            <a href="{% url 'clients:update' client.pk %}" class="btn-ap-outline">
+                <i class="bi bi-pencil me-1"></i> Modifier
+            </a>
+            <a href="{% url 'clients:delete' client.pk %}" class="btn-icon btn-icon-danger" title="Supprimer">
+                <i class="bi bi-trash"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="detail-info-grid">
+        <div class="detail-info-item">
+            <div class="detail-info-label">Téléphone</div>
+            <div class="detail-info-value mono">{{ client.telephone|default:"—" }}</div>
+        </div>
+        <div class="detail-info-item">
+            <div class="detail-info-label">WhatsApp</div>
+            <div class="detail-info-value mono">{{ client.whatsapp|default:"—" }}</div>
+        </div>
+        <div class="detail-info-item">
+            <div class="detail-info-label">Email</div>
+            <div class="detail-info-value">{{ client.email|default:"—" }}</div>
+        </div>
+        <div class="detail-info-item">
+            <div class="detail-info-label">Genre</div>
+            <div class="detail-info-value">{{ client.get_genre_display|default:"—" }}</div>
+        </div>
+    </div>
+
+    {% if client.adresse %}
+    <div class="detail-info-grid" style="border-top: none; padding-top: 0; margin-top: 0;">
+        <div class="detail-info-item" style="grid-column: 1 / -1;">
+            <div class="detail-info-label">Adresse</div>
+            <div class="detail-info-value">{{ client.adresse|linebreaksbr }}</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{# --- Grille : notes + mesures + commandes --- #}
 <div class="row g-3">
-    <div class="col-12 col-lg-5">
-        <div class="ap-card h-100">
-
-            {# ============================================================ #}
-            {# AVATAR XL + IDENTITÉ                                         #}
-            {# ============================================================ #}
-            <div class="d-flex align-items-center gap-3 mb-4 pb-3" style="border-bottom: 1px solid var(--ap-border, #e5e7eb);">
-                <div class="ap-avatar ap-avatar-lg" style="width: 80px; height: 80px; font-size: 28px; flex-shrink: 0;">
-                    {% if client.photo %}
-                        <img src="{{ client.photo.url }}" alt="{{ client.get_full_name }}"
-                             style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-                    {% else %}
-                        {{ client.nom|first|upper }}{{ client.prenom|first|upper }}
-                    {% endif %}
-                </div>
-                <div class="flex-grow-1 min-w-0">
-                    <h3 class="ap-card-title mb-1" style="font-size: 1.1rem;">
-                        {{ client.get_full_name }}
-                    </h3>
-                    {% if client.genre %}
-                    <p class="mb-0 small ap-text-muted">
-                        <i class="bi bi-person me-1"></i>{{ client.get_genre_display }}
-                    </p>
-                    {% endif %}
-                </div>
-            </div>
-
-            <h3 class="ap-card-title"><i class="bi bi-person-vcard"></i> Coordonnées</h3>
-            <dl class="row mb-0 mt-3 small">
-                <dt class="col-4 ap-text-muted">Téléphone</dt>
-                <dd class="col-8">{{ client.telephone|default:"—" }}</dd>
-                <dt class="col-4 ap-text-muted">WhatsApp</dt>
-                <dd class="col-8">{{ client.whatsapp|default:"—" }}</dd>
-                <dt class="col-4 ap-text-muted">Email</dt>
-                <dd class="col-8">{{ client.email|default:"—" }}</dd>
-                <dt class="col-4 ap-text-muted">Ville</dt>
-                <dd class="col-8">{{ client.ville|default:"—" }}</dd>
-                <dt class="col-4 ap-text-muted">Adresse</dt>
-                <dd class="col-8">{{ client.adresse|linebreaksbr|default:"—" }}</dd>
-                <dt class="col-4 ap-text-muted">Genre</dt>
-                <dd class="col-8">{{ client.get_genre_display|default:"—" }}</dd>
-                <dt class="col-4 ap-text-muted">Client depuis</dt>
-                <dd class="col-8">{{ client.created_at|date:"d/m/Y" }}</dd>
-            </dl>
-        </div>
-    </div>
-
-    <div class="col-12 col-lg-7">
-        <div class="ap-card h-100">
+    {% if client.notes %}
+    <div class="col-12">
+        <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-sticky"></i> Notes</h3>
-            {% if client.notes %}
-                <p class="mb-0 small mt-3">{{ client.notes|linebreaksbr }}</p>
-            {% else %}
-                <div class="ap-empty ap-empty-sm">
-                    <i class="bi bi-chat-left-text"></i>
-                    <p>Aucune note pour ce client</p>
-                </div>
-            {% endif %}
+            <p class="small mb-0">{{ client.notes|linebreaksbr }}</p>
         </div>
     </div>
+    {% endif %}
 
-    <div class="col-12">
-        <div class="ap-card">
-            <div class="ap-card-header">
-                <div>
-                    <h3 class="ap-card-title"><i class="bi bi-receipt"></i> Commandes</h3>
-                    <p class="ap-card-subtitle">Historique des commandes de ce client.</p>
-                </div>
-                <a href="{% url 'orders:create' %}" class="btn btn-sm btn-ap-outline">
-                    <i class="bi bi-plus-lg me-1"></i> Nouvelle
-                </a>
-            </div>
-            {% with orders=client.orders.all %}
-            {% if orders %}
-            <table class="table table-sm align-middle mb-0">
-                <thead class="table-light">
-                    <tr><th>Référence</th><th>Statut</th><th>Date</th><th class="text-end">Total</th></tr>
-                </thead>
-                <tbody>
-                    {% for o in orders %}
-                    <tr>
-                        <td><a href="{% url 'orders:detail' o.pk %}" class="fw-semibold">{{ o.reference }}</a></td>
-                        <td><span class="ap-badge ap-badge-neutral">{{ o.get_status_display }}</span></td>
-                        <td class="small ap-text-muted">{{ o.order_date|date:"d/m/Y" }}</td>
-                        <td class="text-end small fw-semibold">{{ o.total_amount|floatformat:0 }} FCFA</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <div class="ap-empty ap-empty-sm">
-                <i class="bi bi-inbox"></i>
-                <p>Aucune commande pour ce client</p>
-            </div>
-            {% endif %}
-            {% endwith %}
-        </div>
-    </div>
-
-    <div class="col-12">
-        <div class="ap-card">
-            <div class="ap-card-header">
-                <div>
-                    <h3 class="ap-card-title"><i class="bi bi-rulers"></i> Mesures</h3>
-                    <p class="ap-card-subtitle">Fiches de mesures versionnées de ce client.</p>
-                </div>
-                <a href="{% url 'measurements:create' client.pk %}" class="btn btn-sm btn-ap-outline">
-                    <i class="bi bi-plus-lg me-1"></i> Nouvelle prise
+    {# Mesures #}
+    <div class="col-12 col-lg-6">
+        <div class="ap-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="ap-card-title mb-0"><i class="bi bi-rulers"></i> Mesures</h3>
+                <a href="{% url 'measurements:create' client.pk %}" class="btn-icon" title="Nouvelle mesure">
+                    <i class="bi bi-plus-lg"></i>
                 </a>
             </div>
             {% with measurements=client.measurements.all %}
             {% if measurements %}
-            <table class="table table-sm align-middle mb-0">
-                <thead class="table-light">
-                    <tr><th>Type</th><th>Version</th><th>Date</th><th class="text-end">Actions</th></tr>
-                </thead>
+            <table class="ap-table" style="margin: 0 -16px; width: calc(100% + 32px);">
                 <tbody>
                     {% for m in measurements %}
                     <tr>
-                        <td class="fw-semibold">{{ m.garment_type.name }}</td>
+                        <td style="padding-left: 16px;">
+                            <a href="{% url 'measurements:detail' m.pk %}" class="cell-primary">{{ m.garment_type.name }}</a>
+                        </td>
                         <td><span class="ap-badge ap-badge-neutral">v{{ m.version }}</span></td>
-                        <td class="small ap-text-muted">{{ m.created_at|date:"d/m/Y" }}</td>
-                        <td class="text-end">
-                            <a href="{% url 'measurements:detail' m.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir">
-                                <i class="bi bi-eye"></i>
-                            </a>
-                            <a href="{% url 'measurements:pdf' m.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary" title="PDF">
+                        <td class="cell-muted">{{ m.created_at|date:"d/m/Y" }}</td>
+                        <td class="cell-actions" style="padding-right: 16px;">
+                            <a href="{% url 'measurements:pdf' m.pk %}" target="_blank" class="btn-icon" title="PDF">
                                 <i class="bi bi-file-earmark-pdf"></i>
                             </a>
                         </td>
@@ -141,10 +105,39 @@
                 </tbody>
             </table>
             {% else %}
-            <div class="ap-empty ap-empty-sm">
-                <i class="bi bi-rulers"></i>
-                <p>Aucune fiche de mesures pour ce client</p>
+            <p class="ap-text-muted small mb-0">Aucune fiche de mesures pour ce client.</p>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+    {# Commandes #}
+    <div class="col-12 col-lg-6">
+        <div class="ap-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="ap-card-title mb-0"><i class="bi bi-receipt"></i> Commandes</h3>
+                <a href="{% url 'orders:create' %}" class="btn-icon" title="Nouvelle commande">
+                    <i class="bi bi-plus-lg"></i>
+                </a>
             </div>
+            {% with orders=client.orders.all %}
+            {% if orders %}
+            <table class="ap-table" style="margin: 0 -16px; width: calc(100% + 32px);">
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td style="padding-left: 16px;">
+                            <a href="{% url 'orders:detail' o.pk %}" class="cell-primary">{{ o.reference }}</a>
+                        </td>
+                        <td><span class="ap-badge ap-badge-neutral">{{ o.get_status_display }}</span></td>
+                        <td class="cell-muted">{{ o.order_date|date:"d/m/Y" }}</td>
+                        <td class="cell-actions mono" style="padding-right: 16px;">{{ o.total_amount|floatformat:0 }} F</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="ap-text-muted small mb-0">Aucune commande pour ce client.</p>
             {% endif %}
             {% endwith %}
         </div>
