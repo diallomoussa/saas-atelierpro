@@ -1,41 +1,59 @@
 {% extends "base.html" %}
+
 {% block title %}Dépenses — AtelierPro{% endblock %}
 {% block page_title %}Dépenses{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Finances" hero_title="Dépenses" hero_meta="Toutes les sorties d'argent de votre atelier" hero_action_url="/payments/depenses/nouvelle/" hero_action_icon="plus-lg" hero_action_label="Nouvelle dépense" %}
-
-{% if expenses %}
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Catégorie</th>
-                    <th>Description</th>
-                    <th class="text-end">Montant</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for e in expenses %}
-                <tr>
-                    <td class="small">{{ e.expense_date|date:"d/m/Y" }}</td>
-                    <td><span class="ap-badge ap-badge-neutral">{{ e.get_category_display }}</span></td>
-                    <td class="fw-semibold">{{ e.description }}</td>
-                    <td class="text-end fw-semibold ap-mono text-danger">- {{ e.amount|floatformat:0 }} FCFA</td>
-                    <td class="text-end">
-                        <a href="{% url 'payments:expense_delete' e.pk %}" class="btn btn-sm btn-outline-danger" title="Archiver">
-                            <i class="bi bi-trash"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Finances</div>
+            <h1>Dépenses</h1>
+            <p class="page-subtitle">{{ expenses|length }} dépense{{ expenses|length|pluralize }} enregistrée{{ expenses|length|pluralize }}</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'payments:payment_list' %}" class="btn-ap-outline">
+                <i class="bi bi-arrow-down-circle me-1"></i> Voir les paiements
+            </a>
+            <a href="{% url 'payments:expense_create' %}" class="btn-ap-primary">
+                <i class="bi bi-plus-lg me-1"></i> Nouvelle dépense
+            </a>
+        </div>
     </div>
 </div>
+
+{% if expenses %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Catégorie</th>
+                <th>Description</th>
+                <th style="text-align: right;">Montant</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in expenses %}
+            <tr>
+                <td class="cell-muted">{{ e.expense_date|date:"d/m/Y" }}</td>
+                <td><span class="ap-badge ap-badge-neutral">{{ e.get_category_display }}</span></td>
+                <td>{{ e.description }}</td>
+                <td class="mono" style="text-align: right; font-weight: 600; color: var(--ap-danger);">
+                    -{{ e.amount|floatformat:0 }} FCFA
+                </td>
+                <td class="cell-actions">
+                    <a href="{% url 'payments:expense_delete' e.pk %}" class="btn-icon btn-icon-danger" title="Archiver">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
 {% include "partials/_pagination.html" %}
 
 {% else %}
@@ -43,8 +61,8 @@
     <div class="ap-placeholder">
         <i class="bi bi-receipt"></i>
         <h3>Aucune dépense</h3>
-        <p>Enregistrez vos dépenses (tissu, loyer, salaires…) pour suivre la rentabilité.</p>
-        <a href="{% url 'payments:expense_create' %}" class="btn btn-ap-primary mt-3">
+        <p>Enregistrez vos dépenses pour suivre la rentabilité de votre atelier.</p>
+        <a href="{% url 'payments:expense_create' %}" class="btn-ap-primary mt-3">
             <i class="bi bi-plus-lg me-1"></i> Nouvelle dépense
         </a>
     </div>

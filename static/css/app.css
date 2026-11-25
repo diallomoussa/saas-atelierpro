@@ -1941,3 +1941,87 @@ code, pre, .ap-mono {
 .ap-badge-priority-normal { background: var(--ap-info-bg); color: #075985; }
 .ap-badge-priority-high   { background: var(--ap-warning-bg); color: #92400e; }
 .ap-badge-priority-urgent { background: var(--ap-danger-bg); color: #991b1b; }
+/* ==================================================================
+   30. PAIEMENTS — journal + tabs
+   ================================================================== */
+.ap-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--ap-border);
+    margin-bottom: var(--ap-space-6);
+    overflow-x: auto;
+}
+.ap-tabs .tab {
+    padding: 12px 18px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ap-text-muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-tabs .tab:hover {
+    color: var(--ap-text);
+    background: var(--ap-surface-alt);
+    text-decoration: none;
+}
+.ap-tabs .tab.active {
+    color: var(--ap-indigo-600);
+    border-bottom-color: var(--ap-indigo-600);
+    font-weight: 600;
+}
+
+/* Journal de caisse — ligne entrée/sortie */
+.journal-row-in { border-left: 3px solid var(--ap-success); }
+.journal-row-out { border-left: 3px solid var(--ap-danger); }
+.journal-amount-in { color: var(--ap-success); font-weight: 600; }
+.journal-amount-out { color: var(--ap-danger); font-weight: 600; }
+.journal-balance { font-family: var(--ap-font-mono); font-weight: 600; }
+
+/* Bloc commande dans formulaire de paiement */
+.ap-order-summary {
+    background: var(--ap-surface-alt);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: var(--ap-space-4);
+    margin-bottom: var(--ap-space-4);
+}
+.ap-order-summary .order-ref {
+    font-family: var(--ap-font-mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ap-text);
+    margin-bottom: var(--ap-space-1);
+}
+.ap-order-summary .order-client {
+    font-size: 0.9rem;
+    color: var(--ap-text-muted);
+    margin-bottom: var(--ap-space-3);
+}
+.ap-order-summary .order-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--ap-space-2);
+    padding-top: var(--ap-space-3);
+    border-top: 1px solid var(--ap-border);
+}
+.ap-order-summary .order-kpis .kpi {
+    text-align: center;
+}
+.ap-order-summary .order-kpis .kpi-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+.ap-order-summary .order-kpis .kpi-value {
+    font-family: var(--ap-font-mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ap-text);
+}
+.ap-order-summary .order-kpis .kpi-value.success { color: var(--ap-success); }
+.ap-order-summary .order-kpis .kpi-value.danger { color: var(--ap-danger); }

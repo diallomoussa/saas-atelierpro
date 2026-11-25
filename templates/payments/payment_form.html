@@ -1,77 +1,87 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% url 'orders:detail' order.pk as url_order %}
-{% include "partials/_page_hero.html" with hero_greeting="Paiement" hero_title="Enregistrer un paiement" hero_meta="Commande "|add:order.reference hero_action_url=url_order hero_action_icon="arrow-left" hero_action_label="Retour à la commande" %}
+<div class="mb-3">
+    <a href="{% url 'orders:detail' order.pk %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à la commande</span>
+</div>
 
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-7">
-
-        <div class="ap-card mb-3" style="background: var(--ap-surface-alt);">
-            <div class="row text-center">
-                <div class="col-4 border-end">
-                    <div class="stat-label">Total</div>
-                    <div class="stat-value ap-mono" style="font-size: 20px;">{{ order.total_amount|floatformat:0 }}</div>
+    <div class="col-12 col-lg-8 col-xl-7">
+        {# --- Récapitulatif commande --- #}
+        <div class="ap-order-summary mb-3">
+            <div class="order-ref">{{ order.reference }}</div>
+            <div class="order-client">
+                {{ order.client.get_full_name }}
+                {% if order.delivery_date %}· Livraison {{ order.delivery_date|date:"d/m/Y" }}{% endif %}
+            </div>
+            <div class="order-kpis">
+                <div class="kpi">
+                    <div class="kpi-label">Total</div>
+                    <div class="kpi-value">{{ order.total_amount|floatformat:0 }}</div>
                 </div>
-                <div class="col-4 border-end">
-                    <div class="stat-label">Déjà payé</div>
-                    <div class="stat-value ap-mono text-success" style="font-size: 20px;">{{ order.advance_amount|floatformat:0 }}</div>
+                <div class="kpi">
+                    <div class="kpi-label">Déjà payé</div>
+                    <div class="kpi-value success">{{ order.advance_amount|floatformat:0 }}</div>
                 </div>
-                <div class="col-4">
-                    <div class="stat-label">Solde restant</div>
-                    <div class="stat-value ap-mono text-danger" style="font-size: 20px;">{{ order.balance_due|floatformat:0 }}</div>
+                <div class="kpi">
+                    <div class="kpi-label">Solde</div>
+                    <div class="kpi-value danger">{{ order.balance_due|floatformat:0 }}</div>
                 </div>
             </div>
         </div>
 
-        <div class="ap-card">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
             {% if form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
             </div>
             {% endif %}
 
-            <form method="post" novalidate>
-                {% csrf_token %}
-
+            <div class="ap-form-card">
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-cash"></i> Détails du paiement</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.amount.id_for_label }}">{{ form.amount.label }} (FCFA)</label>
+                    <h3><i class="bi bi-cash-coin"></i> Nouveau paiement</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.amount.id_for_label }}">{{ form.amount.label }} *</label>
                             {{ form.amount }}
                             {{ form.amount.errors }}
-                            {% if form.amount.help_text %}<div class="form-text">{{ form.amount.help_text }}</div>{% endif %}
+                            {% if form.amount.help_text %}
+                            <div class="ap-text-muted small mt-1">{{ form.amount.help_text }}</div>
+                            {% endif %}
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div>
                             <label class="form-label" for="{{ form.method.id_for_label }}">{{ form.method.label }}</label>
                             {{ form.method }}
                             {{ form.method.errors }}
                         </div>
-                        <div class="col-12">
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.reference.id_for_label }}">{{ form.reference.label }}</label>
                             {{ form.reference }}
                             {{ form.reference.errors }}
-                            <div class="form-text">Optionnel. Ex : numéro de transaction, référence du chèque…</div>
-                        </div>
-                                                <div class="col-12">
-                            <label class="form-label" for="{{ form.treasury_account.id_for_label }}">Compte de trésorerie</label>
-                            {{ form.treasury_account }}
-                            {{ form.treasury_account.errors }}
-                            <div class="form-text">Optionnel. Ex : Caisse principale, Orange Money…</div>
+                            <div class="ap-text-muted small mt-1">Numéro de transaction, reçu externe, etc. (optionnel).</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="ap-form-actions">
-                    <a href="{% url 'orders:detail' order.pk %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">Enregistrer le paiement</button>
+                    <a href="{% url 'orders:detail' order.pk %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">
+                        <i class="bi bi-check2 me-1"></i> Enregistrer le paiement
+                    </button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

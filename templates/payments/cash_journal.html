@@ -1,88 +1,103 @@
 {% extends "base.html" %}
+
 {% block title %}Journal de caisse — AtelierPro{% endblock %}
 {% block page_title %}Journal de caisse{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Finances" hero_title="Journal de caisse" hero_meta="Mouvements consolidés (entrées et sorties)" hero_action_url="/payments/" hero_action_icon="arrow-left" hero_action_label="Retour aux paiements" %}
-
-<div class="ap-toolbar mb-4">
-    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+<div class="ap-page-header">
+    <div class="header-row">
         <div>
-            <label class="form-label small mb-1">Du</label>
-            <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="form-control form-control-sm" style="width: 160px;">
+            <div class="page-eyebrow">Finances</div>
+            <h1>Journal de caisse</h1>
+            <p class="page-subtitle">Du {{ start|date:"d/m/Y" }} au {{ end|date:"d/m/Y" }}</p>
         </div>
-        <div>
-            <label class="form-label small mb-1">Au</label>
-            <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="form-control form-control-sm" style="width: 160px;">
+        <div class="page-actions">
+            <a href="{% url 'payments:payment_list' %}" class="btn-ap-outline">
+                <i class="bi bi-arrow-left me-1"></i> Paiements
+            </a>
+            <a href="{% url 'payments:expense_list' %}" class="btn-ap-outline">
+                <i class="bi bi-arrow-right me-1"></i> Dépenses
+            </a>
         </div>
-        <button type="submit" class="btn btn-ap-outline" style="margin-top: 22px;">
-            <i class="bi bi-funnel me-1"></i> Filtrer
-        </button>
-    </form>
+    </div>
 </div>
 
-<!-- KPI du journal -->
+{# --- Filtre période --- #}
+<form method="get" class="ap-toolbar">
+    <div>
+        <label class="form-label">Du</label>
+        <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <div>
+        <label class="form-label">Au</label>
+        <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <button type="submit" class="btn-ap-outline"><i class="bi bi-funnel me-1"></i> Filtrer</button>
+</form>
+
+{# --- KPI période --- #}
 <div class="row g-3 mb-4">
     <div class="col-12 col-md-4">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-emerald"><i class="bi bi-arrow-down-circle"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Total Entrées</div>
-                <div class="stat-value text-success ap-mono">{{ total_income|floatformat:0 }}</div>
-                <div class="stat-hint">FCFA</div>
-            </div>
+        <div class="ap-stat ap-stat--success">
+            <div class="stat-label"><i class="bi bi-arrow-down-circle"></i> Entrées</div>
+            <div class="stat-value">{{ total_income|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
         </div>
     </div>
     <div class="col-12 col-md-4">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-red"><i class="bi bi-arrow-up-circle"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Total Sorties</div>
-                <div class="stat-value text-danger ap-mono">{{ total_expenses|floatformat:0 }}</div>
-                <div class="stat-hint">FCFA</div>
-            </div>
+        <div class="ap-stat ap-stat--danger">
+            <div class="stat-label"><i class="bi bi-arrow-up-circle"></i> Sorties</div>
+            <div class="stat-value">{{ total_expenses|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
         </div>
     </div>
     <div class="col-12 col-md-4">
-        <div class="ap-stat">
-            <div class="ap-stat-icon {% if balance >= 0 %}ap-stat-icon-brass{% else %}ap-stat-icon-red{% endif %}">
-                <i class="bi bi-wallet2"></i>
-            </div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Solde</div>
-                <div class="stat-value ap-mono {% if balance >= 0 %}text-dark{% else %}text-danger{% endif %}">{{ balance|floatformat:0 }}</div>
-                <div class="stat-hint">FCFA</div>
-            </div>
+        <div class="ap-stat {% if balance >= 0 %}ap-stat--success{% else %}ap-stat--danger{% endif %}">
+            <div class="stat-label"><i class="bi bi-wallet2"></i> Solde</div>
+            <div class="stat-value">{{ balance|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
         </div>
     </div>
 </div>
 
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Libellé</th>
-                    <th class="text-end">Entrée</th>
-                    <th class="text-end">Sortie</th>
-                    <th class="text-end">Solde</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for e in entries %}
-                <tr>
-                    <td class="small">{{ e.date|date:"d/m/Y" }}</td>
-                    <td>{{ e.label }}</td>
-                    <td class="text-end text-success ap-mono">{% if e.type == 'in' %}+ {{ e.amount|floatformat:0 }}{% endif %}</td>
-                    <td class="text-end text-danger ap-mono">{% if e.type == 'out' %}- {{ e.amount|floatformat:0 }}{% endif %}</td>
-                    <td class="text-end fw-semibold ap-mono">{{ e.balance|floatformat:0 }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5" class="text-center ap-text-muted py-4">Aucune transaction sur la période.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+{# --- Tableau journal --- #}
+{% if entries %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th style="width: 100px;">Date</th>
+                <th>Libellé</th>
+                <th style="text-align: right; width: 120px;">Entrée</th>
+                <th style="text-align: right; width: 120px;">Sortie</th>
+                <th style="text-align: right; width: 140px;">Solde</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in entries %}
+            <tr class="{% if e.type == 'in' %}journal-row-in{% else %}journal-row-out{% endif %}">
+                <td class="cell-muted">{{ e.date|date:"d/m/Y" }}</td>
+                <td>{{ e.label }}</td>
+                <td style="text-align: right;" class="journal-amount-in">
+                    {% if e.type == 'in' %}+{{ e.amount|floatformat:0 }}{% endif %}
+                </td>
+                <td style="text-align: right;" class="journal-amount-out">
+                    {% if e.type == 'out' %}-{{ e.amount|floatformat:0 }}{% endif %}
+                </td>
+                <td style="text-align: right;" class="journal-balance">{{ e.balance|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-journal-text"></i>
+        <h3>Aucune transaction</h3>
+        <p>Aucune entrée ni sortie sur la période sélectionnée.</p>
     </div>
 </div>
+{% endif %}
 {% endblock %}

@@ -1,43 +1,63 @@
 {% extends "base.html" %}
+
 {% block title %}Paiements — AtelierPro{% endblock %}
 {% block page_title %}Paiements{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Finances" hero_title="Paiements" hero_meta="Tous les paiements enregistrés sur vos commandes" hero_action_url="/payments/journal/" hero_action_icon="journal-text" hero_action_label="Journal de caisse" %}
-
-{% if payments %}
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Commande</th>
-                    <th>Client</th>
-                    <th>Mode</th>
-                    <th class="text-end">Montant</th>
-                    <th class="text-end">Reçu</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for p in payments %}
-                <tr>
-                    <td class="small">{{ p.payment_date|date:"d/m/Y" }}</td>
-                    <td><a href="{% url 'orders:detail' p.order.pk %}" class="fw-semibold ap-mono">{{ p.order.reference }}</a></td>
-                    <td>{{ p.order.client.get_full_name }}</td>
-                    <td><span class="ap-badge ap-badge-info">{{ p.get_method_display }}</span></td>
-                    <td class="text-end fw-semibold ap-mono text-success">+ {{ p.amount|floatformat:0 }} FCFA</td>
-                    <td class="text-end">
-                        <a href="{% url 'payments:receipt' p.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Télécharger le reçu">
-                            <i class="bi bi-file-earmark-pdf"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Finances</div>
+            <h1>Paiements</h1>
+            <p class="page-subtitle">Tous les règlements reçus</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'payments:expense_list' %}" class="btn-ap-outline">
+                <i class="bi bi-arrow-up-circle me-1"></i> Voir les dépenses
+            </a>
+            <a href="{% url 'payments:cash_journal' %}" class="btn-ap-primary">
+                <i class="bi bi-journal-text me-1"></i> Journal de caisse
+            </a>
+        </div>
     </div>
 </div>
+
+{% if payments %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Commande</th>
+                <th>Client</th>
+                <th style="text-align: right;">Montant</th>
+                <th>Mode</th>
+                <th class="cell-actions">Reçu</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in payments %}
+            <tr>
+                <td class="cell-muted">{{ p.payment_date|date:"d/m/Y" }}</td>
+                <td class="cell-primary">
+                    <a href="{% url 'orders:detail' p.order.pk %}" class="mono">{{ p.order.reference }}</a>
+                </td>
+                <td>{{ p.order.client.get_full_name }}</td>
+                <td class="mono" style="text-align: right; font-weight: 600; color: var(--ap-success);">
+                    +{{ p.amount|floatformat:0 }} FCFA
+                </td>
+                <td><span class="ap-badge ap-badge-info">{{ p.get_method_display }}</span></td>
+                <td class="cell-actions">
+                    <a href="{% url 'payments:receipt' p.pk %}" target="_blank" class="btn-icon" title="Reçu PDF">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
 {% include "partials/_pagination.html" %}
 
 {% else %}
@@ -45,9 +65,9 @@
     <div class="ap-placeholder">
         <i class="bi bi-cash-coin"></i>
         <h3>Aucun paiement</h3>
-        <p>Les paiements que vous enregistrez sur vos commandes apparaîtront ici.</p>
-        <a href="{% url 'orders:list' %}" class="btn btn-ap-primary mt-3">
-            Voir les commandes
+        <p>Les paiements enregistrés sur vos commandes apparaîtront ici.</p>
+        <a href="{% url 'orders:list' %}" class="btn-ap-primary mt-3">
+            <i class="bi bi-receipt me-1"></i> Voir les commandes
         </a>
     </div>
 </div>

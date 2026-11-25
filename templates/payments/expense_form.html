@@ -1,62 +1,67 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Dépenses" hero_title=page_title hero_meta="Enregistrez une sortie d'argent" hero_action_url="/payments/depenses/" hero_action_icon="arrow-left" hero_action_label="Retour aux dépenses" %}
+<div class="mb-3">
+    <a href="{% url 'payments:expense_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux dépenses</span>
+</div>
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-7">
-        <div class="ap-card">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
             {% if form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
             </div>
             {% endif %}
 
-            <form method="post" enctype="multipart/form-data" novalidate>
-                {% csrf_token %}
-
+            <div class="ap-form-card">
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-receipt"></i> Détails de la dépense</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                    <h3><i class="bi bi-arrow-up-circle"></i> Dépense</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }} *</label>
                             {{ form.category }}
-                            {{ form.category.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.amount.id_for_label }}">{{ form.amount.label }} (FCFA)</label>
+                        <div>
+                            <label class="form-label" for="{{ form.amount.id_for_label }}">{{ form.amount.label }} *</label>
                             {{ form.amount }}
                             {{ form.amount.errors }}
                         </div>
-                        <div class="col-12">
-                            <label class="form-label required" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.description.id_for_label }}">{{ form.description.label }} *</label>
                             {{ form.description }}
                             {{ form.description.errors }}
                         </div>
-                        <div class="col-12">
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.receipt_file.id_for_label }}">{{ form.receipt_file.label }}</label>
                             {{ form.receipt_file }}
                             {{ form.receipt_file.errors }}
-                            <div class="form-text">Optionnel. Photo ou scan du justificatif.</div>
-                        </div>
-                                                <div class="col-12">
-                            <label class="form-label" for="{{ form.treasury_account.id_for_label }}">Compte de trésorerie</label>
-                            {{ form.treasury_account }}
-                            {{ form.treasury_account.errors }}
-                            <div class="form-text">Optionnel. De quel compte sort l'argent ?</div>
+                            <div class="ap-text-muted small mt-1">Facture, reçu papier scanné (optionnel).</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="ap-form-actions">
-                    <a href="{% url 'payments:expense_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">Enregistrer la dépense</button>
+                    <a href="{% url 'payments:expense_list' %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">
+                        <i class="bi bi-check2 me-1"></i> Enregistrer la dépense
+                    </button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

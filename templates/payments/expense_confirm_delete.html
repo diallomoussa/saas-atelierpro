@@ -1,26 +1,26 @@
 {% extends "base.html" %}
+
 {% block title %}Archiver une dépense — AtelierPro{% endblock %}
 {% block page_title %}Archiver la dépense{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Dépenses" hero_title="Archiver la dépense" hero_meta=object.description hero_action_url="/payments/depenses/" hero_action_icon="arrow-left" hero_action_label="Retour aux dépenses" %}
-
-<div class="row justify-content-center mt-4">
-    <div class="col-12 col-lg-6">
-        <div class="ap-danger-card">
-            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
-            <p class="ap-text-muted small mb-4">
-                Vous êtes sur le point d'archiver la dépense <strong class="text-dark">{{ object.description }}</strong> de <strong>{{ object.amount|floatformat:0 }} FCFA</strong>.
-            </p>
-            <form method="post" class="d-flex justify-content-end gap-2">
-                {% csrf_token %}
-                <a href="{% url 'payments:expense_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                <button type="submit" class="btn btn-danger">
-                    <i class="bi bi-trash me-1"></i> Archiver la dépense
-                </button>
-            </form>
-        </div>
+<div class="ap-confirm-card">
+    <div class="ap-confirm-icon">
+        <i class="bi bi-exclamation-triangle"></i>
     </div>
+    <h2>Archiver « {{ object.description }} » ?</h2>
+    <p class="confirm-message">
+        Dépense de <strong>{{ object.amount|floatformat:0 }} FCFA</strong> — {{ object.get_category_display }}.<br>
+        Elle sera retirée de la liste mais reste en base pour l'audit.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="confirm-actions">
+            <a href="{% url 'payments:expense_list' %}" class="btn-ap-outline">Annuler</a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-archive me-1"></i> Archiver
+            </button>
+        </div>
+    </form>
 </div>
 {% endblock %}
