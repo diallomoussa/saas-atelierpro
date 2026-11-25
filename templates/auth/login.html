@@ -1,52 +1,40 @@
 {% extends "base_auth.html" %}
 
 {% block title %}Connexion — AtelierPro{% endblock %}
-{% block auth_title %}Connexion{% endblock %}
-{% block auth_subtitle %}Accédez à votre espace atelier.{% endblock %}
+{% block form_title %}Connexion{% endblock %}
+{% block form_subtitle %}Accédez à votre espace atelier.{% endblock %}
 
-{% block auth_content %}
+{% block content %}
 <form method="post" novalidate>
     {% csrf_token %}
 
     {% if form.non_field_errors %}
-        <div class="ap-alert ap-alert-error mb-3">
-            <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-            <div class="ap-alert-text">
-                {% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}
-            </div>
-        </div>
+        <ul class="ap-messages">
+            {% for error in form.non_field_errors %}
+            <li class="ap-alert ap-alert-error"><i class="bi bi-x-circle-fill"></i><span>{{ error }}</span></li>
+            {% endfor %}
+        </ul>
     {% endif %}
 
     <p>
         <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-        <div class="input-icon-wrapper">
-            <i class="bi bi-envelope"></i>
-            {{ form.username }}
-        </div>
+        {{ form.username }}
         {{ form.username.errors }}
     </p>
 
     <p>
         <label for="{{ form.password.id_for_label }}">Mot de passe</label>
-        <div class="input-icon-wrapper">
-            <i class="bi bi-lock"></i>
-            {{ form.password }}
-        </div>
+        {{ form.password }}
         {{ form.password.errors }}
     </p>
 
-    <button type="submit" class="btn-submit mt-4">
-        <i class="bi bi-box-arrow-in-right me-2"></i> Se connecter
-    </button>
+    <button type="submit">Se connecter</button>
 </form>
-{% endblock %}
 
-{% block auth_footer %}
-<div class="auth-footer text-center mt-4 pt-4" style="border-top: 1px solid var(--ap-border);">
-    <a href="{% url 'accounts:password_reset' %}" class="small text-decoration-none">Mot de passe oublié ?</a>
-</div>
-<div class="auth-back text-center mt-3">
-    <span class="text-muted small">Pas encore de compte ?</span>
-    <a href="{% url 'accounts:signup' %}" class="fw-semibold small text-decoration-none">Créer un atelier →</a>
+<div class="auth-links">
+    <a href="{% url 'accounts:password_reset' %}">Mot de passe oublié ?</a>
+    <br><br>
+    <span style="color: var(--ap-text-muted);">Pas encore de compte ?</span>
+    <a href="{% url 'accounts:signup' %}">Créer un atelier</a>
 </div>
 {% endblock %}

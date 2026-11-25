@@ -1,17 +1,12 @@
 {% if messages %}
 <ul class="ap-messages">
     {% for message in messages %}
-    <li class="ap-alert ap-alert-{{ message.tags|default:'info' }}" data-autodismiss>
-        <div class="ap-alert-icon">
-            {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
-            {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
-            {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-x-circle-fill"></i>
-            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
-        </div>
-        <span class="ap-alert-text">{{ message }}</span>
-        <button type="button" class="ap-alert-close" onclick="this.parentElement.remove()" aria-label="Fermer">
-            <i class="bi bi-x"></i>
-        </button>
+    <li class="ap-alert ap-alert-{{ message.tags|default:'info' }}">
+        {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+        {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+        {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-x-circle-fill"></i>
+        {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+        <span>{{ message }}</span>
     </li>
     {% endfor %}
 </ul>

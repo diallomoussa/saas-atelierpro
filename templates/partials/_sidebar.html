@@ -1,21 +1,14 @@
 {% load static %}
 <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
     <a href="{% url 'dashboard:home' %}" class="sidebar-brand">
-        <span class="brand-logo" style="background: transparent; padding: 0;">
-            {% if current_tenant.tenant_settings.logo %}
-                <img src="{{ current_tenant.tenant_settings.logo.url }}" alt="{{ current_tenant.name }}" 
-                     style="width: 100%; height: 100%; object-fit: contain; border-radius: var(--ap-radius-lg); background: #fff; padding: 2px;">
-            {% else %}
-                <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
-            {% endif %}
-        </span>
-        <span class="brand-text">
-            <span class="brand-name">{{ current_tenant.name|default:"AtelierPro" }}</span>
-            <span class="brand-sub">Console atelier</span>
+        <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+        <span>
+            <span class="brand-name">AtelierPro</span>
+            <span class="brand-sub">Gestion d'atelier</span>
         </span>
     </a>
 
-    <div class="offcanvas-header d-lg-none">
+    <div class="offcanvas-header d-lg-none text-white">
         <h5 class="offcanvas-title" id="appSidebarLabel">Menu</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Fermer"></button>
     </div>
@@ -49,21 +42,9 @@
                 <i class="bi bi-cash-stack"></i>
                 <span>Paiements</span>
             </a>
-            <a href="{% url 'payments:treasury_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'treasury_list' or request.resolver_match.url_name == 'treasury_create' or request.resolver_match.url_name == 'treasury_update' or request.resolver_match.url_name == 'treasury_transfer_create' or request.resolver_match.url_name == 'treasury_transfer_list' %}active{% endif %}">
-                <i class="bi bi-wallet2"></i>
-                <span>Trésorerie</span>
-            </a>
             <a href="{% url 'inventory:item_list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'inventory' %}active{% endif %}">
                 <i class="bi bi-box-seam"></i>
                 <span>Stocks</span>
-            </a>
-            <a href="{% url 'catalog:item_list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'catalog' %}active{% endif %}">
-                <i class="bi bi-tags"></i>
-                <span>Catalogue</span>
-            </a>
-            <a href="{% url 'catalog:public_list' request.tenant.slug %}" target="_blank" class="sidebar-link">
-                <i class="bi bi-box-arrow-up-right"></i>
-                <span>Voir ma boutique</span>
             </a>
             <a href="{% url 'employees:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'employees' %}active{% endif %}">
                 <i class="bi bi-person-badge"></i>
@@ -76,13 +57,8 @@
                 <span>Rapports</span>
             </a>
 
-            <a href="{% url 'dashboard:accounting' %}" class="sidebar-link {% if request.resolver_match.url_name == 'accounting' %}active{% endif %}">
-                <i class="bi bi-calculator"></i>
-                <span>Comptabilité</span>
-            </a>
-
             <div class="sidebar-section">Configuration</div>
-            <a href="{% url 'tenants:settings_general' %}" class="sidebar-link {% if request.resolver_match.url_name == 'settings_general' or request.resolver_match.url_name == 'garment_type_list' or request.resolver_match.url_name == 'garment_type_create' or request.resolver_match.url_name == 'garment_type_update' or request.resolver_match.url_name == 'stage_list' %}active{% endif %}">
+            <a href="{% url 'tenants:settings_general' %}" class="sidebar-link {% if request.resolver_match.url_name == 'settings_general' or 'garment_type' in request.resolver_match.url_name|default:'' %}active{% endif %}">
                 <i class="bi bi-sliders"></i>
                 <span>Paramètres</span>
             </a>
@@ -90,16 +66,9 @@
 
         {% if current_tenant %}
         <div class="sidebar-footer">
-            <div class="sidebar-tenant">
-                <div class="sidebar-tenant-avatar">{{ current_tenant.name|first|upper }}</div>
-                <div class="sidebar-tenant-info">
-                    <div class="sidebar-tenant-name">{{ current_tenant.name }}</div>
-                    {% with sub=current_tenant.current_subscription %}
-                        {% if sub %}
-                        <div class="sidebar-tenant-plan">{{ sub.plan.name }}</div>
-                        {% endif %}
-                    {% endwith %}
-                </div>
+            <div class="tenant-info">
+                <i class="bi bi-shop"></i>
+                <span>{{ current_tenant.name }}</span>
             </div>
         </div>
         {% endif %}

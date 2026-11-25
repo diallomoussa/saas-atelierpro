@@ -1,248 +1,190 @@
 {% extends "base.html" %}
 {% load static %}
-{% load humanize %}
 
 {% block title %}Tableau de bord — AtelierPro{% endblock %}
 {% block page_title %}Tableau de bord{% endblock %}
 
 {% block content %}
-{# ============ HERO BANNER ============ #}
-<div class="ap-hero">
-    <div class="ap-hero-content">
-        <div class="ap-hero-greeting">Bonjour, {{ user.first_name|default:user.email }} 👋</div>
-        <h2 class="ap-hero-title">{{ current_tenant.name }}</h2>
+{# ------------------------------------------------------------------ #}
+{# Bandeau de bienvenue premium                                       #}
+{# ------------------------------------------------------------------ #}
+<div class="ap-welcome mb-4">
+    <h1>Bonjour, {{ user.first_name|default:user.email }} 👋</h1>
+    <p class="welcome-sub">
+        {% if current_tenant %}
+            Voici l'activité de <strong>{{ current_tenant.name }}</strong>.
+        {% else %}
+            Voici l'activité de votre atelier.
+        {% endif %}
+    </p>
+    {% if current_tenant %}
         {% with sub=current_tenant.current_subscription %}
             {% if sub %}
-            <div class="ap-hero-meta">
-                <span class="ap-badge ap-badge-brass">{{ sub.plan.name }}</span>
-                <span class="ap-hero-meta-text">
-                    {{ sub.get_status_display }}
-                    {% if sub.is_trial and sub.trial_ends_at %}
-                        · essai jusqu'au {{ sub.trial_ends_at|date:"d/m/Y" }}
-                    {% endif %}
-                </span>
+            <div class="welcome-meta">
+                <span><i class="bi bi-box"></i> Formule <strong>{{ sub.plan.name }}</strong></span>
+                <span><i class="bi bi-tag"></i> {{ sub.get_status_display }}</span>
+                {% if sub.is_trial and sub.trial_ends_at %}
+                <span><i class="bi bi-clock-history"></i> Essai jusqu'au <strong>{{ sub.trial_ends_at|date:"d/m/Y" }}</strong></span>
+                {% endif %}
             </div>
             {% endif %}
         {% endwith %}
-    </div>
-    <div class="ap-hero-actions">
-        <a href="{% url 'orders:create' %}" class="btn btn-ap-brass">
-            <i class="bi bi-plus-lg me-1"></i> Nouvelle commande
-        </a>
-        <a href="{% url 'clients:create' %}" class="btn btn-ap-ghost-light">
-            <i class="bi bi-person-plus me-1"></i> Nouveau client
-        </a>
-    </div>
+    {% endif %}
 </div>
 
-{# ============ BANNIÈRES D'ALERTES ============ #}
+{# ------------------------------------------------------------------ #}
+{# Alertes (retards / stocks critiques)                                #}
+{# ------------------------------------------------------------------ #}
 {% if kpis.overdue or low_stock %}
-<div class="ap-alert-grid">
+<div class="row g-2 mb-4">
     {% if kpis.overdue %}
-    <a href="{% url 'orders:list' %}?overdue=1" class="ap-alert ap-alert-warning">
-        <div class="ap-alert-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-        <div class="ap-alert-body">
-            <strong>{{ kpis.overdue }} commande{{ kpis.overdue|pluralize }} en retard</strong>
-            <span>Cliquez pour voir les commandes concernées</span>
-        </div>
-        <i class="bi bi-chevron-right ap-alert-arrow"></i>
-    </a>
+    <div class="col-12 col-md-6">
+        <a href="{% url 'orders:list' %}?status=confirmed" class="ap-alert ap-alert-warning text-decoration-none d-block">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span><strong>{{ kpis.overdue }}</strong> commande(s) en retard de livraison.</span>
+        </a>
+    </div>
     {% endif %}
     {% if low_stock %}
-    <a href="{% url 'inventory:item_list' %}?low=1" class="ap-alert ap-alert-warning">
-        <div class="ap-alert-icon"><i class="bi bi-box-seam-fill"></i></div>
-        <div class="ap-alert-body">
-            <strong>{{ low_stock|length }} article{{ low_stock|length|pluralize }} en stock bas</strong>
-            <span>Cliquez pour réapprovisionner</span>
-        </div>
-        <i class="bi bi-chevron-right ap-alert-arrow"></i>
-    </a>
+    <div class="col-12 col-md-6">
+        <a href="{% url 'inventory:item_list' %}?low=1" class="ap-alert ap-alert-warning text-decoration-none d-block">
+            <i class="bi bi-box-seam"></i>
+            <span><strong>{{ low_stock|length }}</strong> article(s) sous le seuil de stock.</span>
+        </a>
+    </div>
     {% endif %}
 </div>
 {% endif %}
 
-{# ============ KPI GRID ============ #}
+{# ------------------------------------------------------------------ #}
+{# KPIs — 6 cartes                                                     #}
+{# ------------------------------------------------------------------ #}
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
+    <div class="col-6 col-md-4 col-xl-2">
         <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-indigo"><i class="bi bi-receipt"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Commandes</div>
-                <div class="stat-value">{{ kpis.total_orders }}</div>
-                <div class="stat-hint">{{ kpis.in_progress }} en cours</div>
-            </div>
+            <div class="stat-label"><i class="bi bi-receipt"></i> Commandes</div>
+            <div class="stat-value">{{ kpis.total_orders }}</div>
+            <div class="stat-hint">{{ kpis.in_progress }} en cours</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
+    <div class="col-6 col-md-4 col-xl-2">
         <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-cyan"><i class="bi bi-people"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Clients</div>
-                <div class="stat-value">{{ kpis.clients_total }}</div>
-                <div class="stat-hint">actifs</div>
-            </div>
+            <div class="stat-label"><i class="bi bi-people"></i> Clients</div>
+            <div class="stat-value">{{ kpis.clients_total }}</div>
+            <div class="stat-hint">actifs</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-emerald"><i class="bi bi-cash-coin"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">CA du mois</div>
-                <div class="stat-value">{{ kpis.revenue_month|floatformat:0 }}</div>
-                <div class="stat-hint">FCFA · ce mois-ci</div>
-            </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ap-stat ap-stat--success">
+            <div class="stat-label"><i class="bi bi-cash-coin"></i> CA du mois</div>
+            <div class="stat-value">{{ kpis.revenue_month|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-amber"><i class="bi bi-arrow-up-circle"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Dépenses</div>
-                <div class="stat-value">{{ kpis.expenses_month|floatformat:0 }}</div>
-                <div class="stat-hint">FCFA · ce mois-ci</div>
-            </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ap-stat ap-stat--danger">
+            <div class="stat-label"><i class="bi bi-arrow-up-circle"></i> Dépenses</div>
+            <div class="stat-value">{{ kpis.expenses_month|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-brass"><i class="bi bi-wallet2"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Bénéfice</div>
-                <div class="stat-value {% if kpis.profit_month < 0 %}text-danger{% endif %}">{{ kpis.profit_month|floatformat:0 }}</div>
-                <div class="stat-hint">FCFA · ce mois-ci</div>
-            </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ap-stat {% if kpis.profit_month < 0 %}ap-stat--danger{% else %}ap-stat--success{% endif %}">
+            <div class="stat-label"><i class="bi bi-wallet2"></i> Bénéfice</div>
+            <div class="stat-value">{{ kpis.profit_month|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-red"><i class="bi bi-exclamation-triangle"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">En retard</div>
-                <div class="stat-value {% if kpis.overdue %}text-danger{% endif %}">{{ kpis.overdue }}</div>
-                <div class="stat-hint">commandes</div>
-            </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ap-stat {% if kpis.overdue > 0 %}ap-stat--danger{% endif %}">
+            <div class="stat-label"><i class="bi bi-exclamation-triangle"></i> En retard</div>
+            <div class="stat-value">{{ kpis.overdue }}</div>
+            <div class="stat-hint">commandes</div>
         </div>
     </div>
 </div>
 
-{# ============ GRAPHIQUES ============ #}
-<div class="ap-charts-grid">
-    <div class="ap-card ap-card-chart">
-        <div class="ap-card-header">
-            <div>
-                <h3 class="ap-card-title"><i class="bi bi-graph-up"></i> Chiffre d'affaires</h3>
-                <p class="ap-card-subtitle">6 derniers mois</p>
-            </div>
+{# ------------------------------------------------------------------ #}
+{# Graphiques                                                          #}
+{# ------------------------------------------------------------------ #}
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-graph-up"></i> Chiffre d'affaires — 6 derniers mois</h3>
+            <div style="position:relative;height:280px;"><canvas id="salesChart"></canvas></div>
         </div>
-        <div class="ap-chart-container"><canvas id="salesChart"></canvas></div>
     </div>
-    <div class="ap-card ap-card-chart">
-        <div class="ap-card-header">
-            <div>
-                <h3 class="ap-card-title"><i class="bi bi-pie-chart"></i> Commandes par statut</h3>
-                <p class="ap-card-subtitle">Répartition actuelle</p>
-            </div>
+    <div class="col-12 col-lg-5">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-pie-chart"></i> Commandes par statut</h3>
+            <div style="position:relative;height:280px;"><canvas id="statusChart"></canvas></div>
         </div>
-        <div class="ap-chart-container"><canvas id="statusChart"></canvas></div>
     </div>
 </div>
 
-{# ============ ACTIVITÉ ============ #}
-<div class="ap-activity-grid">
-    <div class="ap-card">
-        <div class="ap-card-header">
+{# ------------------------------------------------------------------ #}
+{# Listes — activité, livraisons, stock                                #}
+{# ------------------------------------------------------------------ #}
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-clock-history"></i> Dernières commandes</h3>
-            <a href="{% url 'orders:list' %}" class="ap-card-link">Voir tout →</a>
-        </div>
-        {% if activity.recent_orders %}
-        <ul class="ap-activity-list">
-            {% for o in activity.recent_orders %}
-            <li class="ap-activity-item">
-                <a href="{% url 'orders:detail' o.pk %}" class="ap-activity-link">
-                    <div class="ap-activity-body">
-                        <span class="ap-activity-title">{{ o.reference }}</span>
-                        <span class="ap-activity-meta">{{ o.client.get_full_name }}</span>
-                    </div>
+            {% if activity.recent_orders %}
+            <ul class="list-unstyled mb-0 small">
+                {% for o in activity.recent_orders %}
+                <li class="d-flex justify-content-between align-items-center border-bottom py-2" style="border-color: var(--ap-border) !important;">
+                    <a href="{% url 'orders:detail' o.pk %}"><strong>{{ o.reference }}</strong> — {{ o.client.get_full_name }}</a>
                     <span class="ap-badge ap-badge-neutral">{{ o.get_status_display }}</span>
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        <div class="ap-empty ap-empty-sm"><i class="bi bi-inbox"></i><p>Aucune commande</p></div>
-        {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="ap-text-muted small mb-0">Aucune commande.</p>{% endif %}
+        </div>
     </div>
-
-    <div class="ap-card">
-        <div class="ap-card-header">
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-cash-stack"></i> Derniers paiements</h3>
-            <a href="{% url 'payments:payment_list' %}" class="ap-card-link">Voir tout →</a>
+            {% if activity.recent_payments %}
+            <ul class="list-unstyled mb-0 small">
+                {% for p in activity.recent_payments %}
+                <li class="d-flex justify-content-between align-items-center border-bottom py-2" style="border-color: var(--ap-border) !important;">
+                    <a href="{% url 'orders:detail' p.order.pk %}">{{ p.order.reference }} — {{ p.order.client.get_full_name }}</a>
+                    <span class="ap-mono" style="color: var(--ap-success);">+{{ p.amount|floatformat:0 }} F</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="ap-text-muted small mb-0">Aucun paiement.</p>{% endif %}
         </div>
-        {% if activity.recent_payments %}
-        <ul class="ap-activity-list">
-            {% for p in activity.recent_payments %}
-            <li class="ap-activity-item">
-                <a href="{% url 'orders:detail' p.order.pk %}" class="ap-activity-link">
-                    <div class="ap-activity-body">
-                        <span class="ap-activity-title">{{ p.order.reference }}</span>
-                        <span class="ap-activity-meta">{{ p.order.client.get_full_name }}</span>
-                    </div>
-                    <span class="stat-value text-success" style="font-size:14px;">+{{ p.amount|floatformat:0 }}</span>
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        <div class="ap-empty ap-empty-sm"><i class="bi bi-inbox"></i><p>Aucun paiement</p></div>
-        {% endif %}
     </div>
-
-    <div class="ap-card">
-        <div class="ap-card-header">
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-truck"></i> Prochaines livraisons</h3>
-            <a href="{% url 'orders:list' %}" class="ap-card-link">Voir tout →</a>
+            {% if upcoming %}
+            <ul class="list-unstyled mb-0 small">
+                {% for o in upcoming %}
+                <li class="d-flex justify-content-between align-items-center border-bottom py-2" style="border-color: var(--ap-border) !important;">
+                    <a href="{% url 'orders:detail' o.pk %}">{{ o.reference }} — {{ o.client.get_full_name }}</a>
+                    <span class="ap-text-muted ap-mono">{{ o.delivery_date|date:"d/m/Y" }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="ap-text-muted small mb-0">Aucune livraison à venir.</p>{% endif %}
         </div>
-        {% if upcoming %}
-        <ul class="ap-activity-list">
-            {% for o in upcoming %}
-            <li class="ap-activity-item">
-                <a href="{% url 'orders:detail' o.pk %}" class="ap-activity-link">
-                    <div class="ap-activity-body">
-                        <span class="ap-activity-title">{{ o.reference }}</span>
-                        <span class="ap-activity-meta">{{ o.client.get_full_name }}</span>
-                    </div>
-                    <span class="ap-activity-meta">{{ o.delivery_date|date:"d/m/Y" }}</span>
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        <div class="ap-empty ap-empty-sm"><i class="bi bi-check2-circle"></i><p>Aucune livraison à venir</p></div>
-        {% endif %}
     </div>
-
-    <div class="ap-card">
-        <div class="ap-card-header">
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-exclamation-diamond"></i> Stock critique</h3>
-            <a href="{% url 'inventory:item_list' %}?low=1" class="ap-card-link">Voir tout →</a>
-        </div>
-        {% if low_stock %}
-        <ul class="ap-activity-list">
-            {% for item in low_stock %}
-            <li class="ap-activity-item">
-                <a href="{% url 'inventory:item_detail' item.pk %}" class="ap-activity-link">
-                    <div class="ap-activity-body">
-                        <span class="ap-activity-title">{{ item.name }}</span>
-                        <span class="ap-activity-meta">{{ item.get_category_display }}</span>
-                    </div>
+            {% if low_stock %}
+            <ul class="list-unstyled mb-0 small">
+                {% for item in low_stock %}
+                <li class="d-flex justify-content-between align-items-center border-bottom py-2" style="border-color: var(--ap-border) !important;">
+                    <a href="{% url 'inventory:item_detail' item.pk %}">{{ item.name }}</a>
                     <span class="ap-badge ap-badge-warning">{{ item.quantity|floatformat:2 }} {{ item.get_unit_display|slice:":1" }}</span>
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        <div class="ap-empty ap-empty-sm"><i class="bi bi-check2-circle"></i><p>Stock sain</p></div>
-        {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="ap-text-muted small mb-0">Aucune alerte.</p>{% endif %}
+        </div>
     </div>
 </div>
 

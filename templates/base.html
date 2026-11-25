@@ -7,7 +7,8 @@
     <meta name="theme-color" content="#0b1428">
     <title>{% block title %}AtelierPro{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
-    <link rel="preload" href="{% static 'vendor/fonts/inter.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="{% static 'vendor/fonts/inter-variable.woff2' %}" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
@@ -19,20 +20,11 @@
         <div class="app-main">
             {% include "partials/_topbar.html" %}
             <main class="app-content">
-                {% if current_tenant and current_tenant.current_subscription.is_trial_expired %}
-                <div class="ap-alert ap-alert-warning mb-3" style="border-left-color: var(--ap-danger); background: var(--ap-danger-bg); color: #991b1b;">
-                    <div class="ap-alert-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-                    <div class="ap-alert-text">
-                        <strong>Votre essai gratuit a expiré.</strong>
-                        Contactez-nous pour activer votre abonnement et continuer à utiliser AtelierPro sans interruption.
-                    </div>
-                </div>
-                {% endif %}
                 {% include "partials/_messages.html" %}
                 {% block content %}{% endblock %}
             </main>
             <footer class="app-footer">
-                <span>&copy; 2025 AtelierPro — Tous droits réservés</span>
+                &copy; 2025 AtelierPro — Tous droits réservés
             </footer>
         </div>
     </div>

@@ -1,243 +1,33 @@
-{% extends "base.html" %}
+{% extends "base_auth.html" %}
 {% block title %}Mon profil — AtelierPro{% endblock %}
-{% block page_title %}Mon profil{% endblock %}
-
+{% block form_title %}Mon profil{% endblock %}
+{% block form_subtitle %}{{ user.email }}{% endblock %}
 {% block content %}
-{% url 'dashboard:home' as url_dashboard %}
-{% url 'accounts:profile_edit' as url_edit %}
-{% include "partials/_page_hero.html" with hero_greeting="Mon compte" hero_title="Mon profil" hero_meta="Consultez et gérez vos informations personnelles" hero_action_url=url_edit hero_action_icon="pencil" hero_action_label="Modifier le profil" hero_action_url_2=url_dashboard hero_action_icon_2="speedometer2" hero_action_label_2="Tableau de bord" %}
-
-<!-- CARTE DE PROFIL -->
-<div class="ap-card mb-4" style="border-left: 4px solid var(--ap-indigo-600);">
-    <div class="d-flex align-items-center gap-4 flex-wrap">
-        <div class="ap-avatar" style="width: 100px; height: 100px; font-size: 36px; border-radius: 50%; box-shadow: 0 8px 24px rgba(59,91,219,0.25);">
-            {% if user.photo %}
-                <img src="{{ user.photo.url }}" alt="Avatar">
-            {% else %}
-                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
-            {% endif %}
-        </div>
-        <div class="flex-grow-1">
-            <h2 style="font-size: 26px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em;">
-                {{ user.first_name }} {{ user.last_name }}
-            </h2>
-            <p class="ap-text-muted mb-3" style="font-size: 15px;">{{ user.email }}</p>
-            <div class="d-flex gap-2 flex-wrap">
-                <span class="ap-badge ap-badge-brass">
-                    <i class="bi bi-shop me-1"></i>{{ user.get_role_display }}
-                </span>
-                {% if user.is_superuser %}
-                <span class="ap-badge ap-badge-warning">
-                    <i class="bi bi-star-fill me-1"></i>Superutilisateur
-                </span>
-                {% endif %}
-                {% if user.is_active %}
-                <span class="ap-badge ap-badge-success">
-                    <i class="bi bi-check-circle-fill me-1"></i>Compte actif
-                </span>
-                {% else %}
-                <span class="ap-badge ap-badge-danger">
-                    <i class="bi bi-x-circle-fill me-1"></i>Inactif
-                </span>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- STATISTIQUES -->
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-indigo"><i class="bi bi-receipt"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Commandes</div>
-                <div class="stat-value">{{ stat_commandes }}</div>
-                <div class="stat-hint">au total</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-cyan"><i class="bi bi-people"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Clients</div>
-                <div class="stat-value">{{ stat_clients }}</div>
-                <div class="stat-hint">enregistrés</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-amber"><i class="bi bi-bell"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Notifications</div>
-                <div class="stat-value">{{ stat_notifications }}</div>
-                <div class="stat-hint">non lues</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-emerald"><i class="bi bi-calendar-check"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Membre depuis</div>
-                <div class="stat-value" style="font-size: 20px;">{{ user.date_joined|date:"d/m/Y" }}</div>
-                <div class="stat-hint">{{ user.date_joined|timesince }}</div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- LAYOUT 2 COLONNES -->
-<div class="row g-3">
-    <!-- Colonne principale -->
-    <div class="col-12 col-lg-8">
-        <!-- Informations personnelles -->
-        <div class="ap-card">
-            <h3 class="ap-card-title"><i class="bi bi-person-vcard"></i> Informations personnelles</h3>
-            <div class="row g-4 mt-2">
-                <div class="col-12 col-md-6">
-                    <div class="ap-text-muted small text-uppercase mb-1" style="letter-spacing: 0.05em; font-weight: 600;">Nom complet</div>
-                    <div class="fw-semibold">{{ user.first_name }} {{ user.last_name }}</div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <div class="ap-text-muted small text-uppercase mb-1" style="letter-spacing: 0.05em; font-weight: 600;">Email</div>
-                    <div class="fw-semibold">{{ user.email }}</div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <div class="ap-text-muted small text-uppercase mb-1" style="letter-spacing: 0.05em; font-weight: 600;">Téléphone</div>
-                    <div class="fw-semibold ap-mono">{{ user.phone|default:"—" }}</div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <div class="ap-text-muted small text-uppercase mb-1" style="letter-spacing: 0.05em; font-weight: 600;">Rôle principal</div>
-                    <div class="fw-semibold">{{ user.get_role_display }}</div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <div class="ap-text-muted small text-uppercase mb-1" style="letter-spacing: 0.05em; font-weight: 600;">Compte créé le</div>
-                    <div class="fw-semibold">{{ user.date_joined|date:"d/m/Y à H:i" }}</div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <div class="ap-text-muted small text-uppercase mb-1" style="letter-spacing: 0.05em; font-weight: 600;">Dernière connexion</div>
-                    <div class="fw-semibold">{{ user.last_login|date:"d/m/Y à H:i"|default:"Première visite" }}</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Atelier -->
+<div class="ap-card" style="margin-bottom: var(--ap-space-6);">
+    <dl class="row mb-0 small">
+        <dt class="col-4 ap-text-muted">Nom complet</dt>
+        <dd class="col-8">{{ user.full_name }}</dd>
+        <dt class="col-4 ap-text-muted">Email</dt>
+        <dd class="col-8">{{ user.email }}</dd>
+        <dt class="col-4 ap-text-muted">Rôle</dt>
+        <dd class="col-8">{{ user.get_role_display }}</dd>
         {% if user.tenant %}
-        <div class="ap-card mt-3">
-            <h3 class="ap-card-title"><i class="bi bi-shop"></i> Mon atelier</h3>
-            <div class="d-flex align-items-center gap-3 mt-3 pb-3" style="border-bottom: 1px solid var(--ap-border);">
-                {% if user.tenant.tenant_settings.logo %}
-                <div class="ap-avatar ap-avatar-lg" style="width: 56px; height: 56px; background: #fff; border: 1px solid var(--ap-border);">
-                    <img src="{{ user.tenant.tenant_settings.logo.url }}" alt="{{ user.tenant.name }}">
-                </div>
-                {% endif %}
-                <div>
-                    <div class="fw-bold" style="font-size: 16px;">{{ user.tenant.name }}</div>
-                    <div class="ap-text-muted small">{{ user.tenant.slug }}</div>
-                </div>
-            </div>
-            <dl class="row small mb-0 mt-3">
-                <dt class="col-5 ap-text-muted">Statut</dt>
-                <dd class="col-7"><span class="ap-badge ap-badge-{% if user.tenant.status == 'active' %}success{% elif user.tenant.status == 'trial' %}info{% else %}neutral{% endif %}">{{ user.tenant.get_status_display }}</span></dd>
-                <dt class="col-5 ap-text-muted">Formule</dt>
-                <dd class="col-7">{% with sub=user.tenant.current_subscription %}{% if sub %}{{ sub.plan.name }}{% else %}—{% endif %}{% endwith %}</dd>
-                <dt class="col-5 ap-text-muted">Créé le</dt>
-                <dd class="col-7">{{ user.tenant.created_at|date:"d/m/Y" }}</dd>
-            </dl>
-        </div>
+        <dt class="col-4 ap-text-muted">Atelier</dt>
+        <dd class="col-8">{{ user.tenant.name }}</dd>
+        {% else %}
+        <dt class="col-4 ap-text-muted">Atelier</dt>
+        <dd class="col-8"><em>Administrateur SaaS</em></dd>
         {% endif %}
-
-        <!-- Activité récente -->
-        <div class="ap-card mt-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <h3 class="ap-card-title mb-0"><i class="bi bi-clock-history"></i> Activité récente</h3>
-                <a href="{% url 'notifications:list' %}" class="ap-card-link">Voir tout →</a>
-            </div>
-            {% if recent_activity %}
-            <ul class="ap-activity-list mt-3">
-                {% for n in recent_activity %}
-                <li class="ap-activity-item">
-                    <div class="py-2">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <span class="fw-semibold small">{{ n.title }}</span>
-                            <span class="ap-text-muted small">{{ n.created_at|timesince }}</span>
-                        </div>
-                        {% if n.message %}<div class="ap-text-muted small mt-1">{{ n.message }}</div>{% endif %}
-                    </div>
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <div class="ap-empty ap-empty-sm mt-3">
-                <i class="bi bi-bell-slash"></i>
-                <p>Aucune activité récente</p>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Colonne latérale -->
-    <div class="col-12 col-lg-4">
-        <!-- Actions rapides -->
-        <div class="ap-card">
-            <h3 class="ap-card-title"><i class="bi bi-lightning-charge"></i> Actions rapides</h3>
-            <div class="row g-2 mt-2">
-                <div class="col-6">
-                    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-ap-outline w-100 d-flex flex-column align-items-center py-3" style="height: auto;">
-                        <i class="bi bi-pencil-square" style="font-size: 22px; margin-bottom: 6px;"></i>
-                        <span class="small">Modifier</span>
-                    </a>
-                </div>
-                <div class="col-6">
-                    <a href="{% url 'accounts:password_reset' %}" class="btn btn-ap-outline w-100 d-flex flex-column align-items-center py-3" style="height: auto;">
-                        <i class="bi bi-shield-lock" style="font-size: 22px; margin-bottom: 6px;"></i>
-                        <span class="small">Mot de passe</span>
-                    </a>
-                </div>
-                <div class="col-6">
-                    <a href="{% url 'notifications:list' %}" class="btn btn-ap-outline w-100 d-flex flex-column align-items-center py-3" style="height: auto;">
-                        <i class="bi bi-bell" style="font-size: 22px; margin-bottom: 6px;"></i>
-                        <span class="small">Notifications</span>
-                    </a>
-                </div>
-                <div class="col-6">
-                    <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-danger w-100 d-flex flex-column align-items-center py-3" style="height: auto;">
-                            <i class="bi bi-box-arrow-right" style="font-size: 22px; margin-bottom: 6px;"></i>
-                            <span class="small">Déconnexion</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sécurité -->
-        <div class="ap-card mt-3">
-            <h3 class="ap-card-title"><i class="bi bi-shield-check"></i> Sécurité</h3>
-            <p class="ap-text-muted small mt-2 mb-3">
-                Votre mot de passe est sécurisé. Pensez à le changer régulièrement.
-            </p>
-            <a href="{% url 'accounts:password_reset' %}" class="btn btn-ap-primary w-100">
-                <i class="bi bi-key me-1"></i> Changer mon mot de passe
-            </a>
-        </div>
-
-        <!-- Information (SaaS admin) -->
-        {% if user.is_saas_admin %}
-        <div class="ap-card mt-3" style="background: var(--ap-indigo-50); border-color: var(--ap-indigo-100);">
-            <h3 class="ap-card-title" style="color: var(--ap-indigo-700);"><i class="bi bi-shield-lock"></i> Console SaaS</h3>
-            <p class="ap-text-muted small mt-2 mb-3">
-                Vous êtes administrateur de la plateforme.
-            </p>
-            <a href="{% url 'saas_admin:dashboard' %}" class="btn btn-ap-primary w-100">
-                <i class="bi bi-speedometer2 me-1"></i> Accéder à la console
-            </a>
-        </div>
-        {% endif %}
-    </div>
+    </dl>
+</div>
+<div class="auth-links">
+    <a href="{% url 'dashboard:home' %}">Retour au tableau de bord</a>
+    <br><br>
+    <a href="{% url 'accounts:logout' %}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+        Se déconnecter
+    </a>
+    <form id="logout-form" method="post" action="{% url 'accounts:logout' %}" style="display:none;">
+        {% csrf_token %}
+    </form>
 </div>
 {% endblock %}

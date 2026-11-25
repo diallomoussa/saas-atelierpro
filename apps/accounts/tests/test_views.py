@@ -82,8 +82,10 @@ def test_profile_accessible_when_logged_in(client, owner):
     assert response.status_code == 200
     content = response.content.decode()
     assert "owner@example.com" in content
-    assert "Mon profil" in content
-    assert "Informations personnelles" in content
+    # Le nouveau profile (Phase 2) affiche les informations sous forme de
+    # liste de définitions : "Nom complet", "Email", "Rôle", "Atelier".
+    assert "Nom complet" in content
+    assert "Rôle" in content
 
 @pytest.mark.django_db
 def test_profile_update_identity(client, owner):

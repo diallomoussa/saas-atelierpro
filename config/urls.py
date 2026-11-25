@@ -59,3 +59,12 @@ if settings.DEBUG:
 # ------------------------------------------------------------------
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Handlers d'erreur personnalisés (404, 403, 500)
+handler403 = "django.views.defaults.permission_denied"
+handler404 = "django.views.defaults.page_not_found"
+handler500 = "django.views.defaults.server_error"
+
+# Alternative pour utiliser nos templates templates/errors/*.html :
+# (Django les trouve automatiquement s'ils sont nommés 403.html, 404.html, 500.html
+#  dans un dossier "templates" — c'est déjà le cas ici.)

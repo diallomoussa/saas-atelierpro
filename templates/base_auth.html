@@ -4,282 +4,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1428">
     <title>{% block title %}AtelierPro{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
-    <link rel="preload" href="{% static 'vendor/fonts/inter.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="{% static 'vendor/fonts/inter-variable.woff2' %}" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
-    <style>
-        .auth-shell {
-            min-height: 100vh;
-            display: grid;
-            grid-template-columns: 1fr;
-        }
-        @media (min-width: 992px) {
-            .auth-shell { grid-template-columns: 42% 58%; }
-        }
-
-        /* Panneau gauche (visuel) */
-        .auth-visual {
-            display: none;
-            position: relative;
-            background: linear-gradient(135deg, var(--ap-ink-900) 0%, var(--ap-ink-700) 100%);
-            color: #fff;
-            padding: 48px;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-        }
-        @media (min-width: 992px) {
-            .auth-visual { display: flex; }
-        }
-        .auth-visual::before {
-            content: '';
-            position: absolute; inset: 0;
-            background:
-                radial-gradient(ellipse at top right, rgba(201, 169, 97, 0.25) 0%, transparent 60%),
-                radial-gradient(ellipse at bottom left, rgba(59, 91, 219, 0.35) 0%, transparent 60%);
-            pointer-events: none;
-        }
-        .auth-visual > * { position: relative; z-index: 1; }
-
-        .auth-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 700;
-            font-size: 18px;
-            color: #fff;
-            text-decoration: none;
-        }
-        .auth-brand:hover { color: #fff; text-decoration: none; }
-        .auth-brand img {
-            width: 40px; height: 40px;
-            background: rgba(255,255,255,0.08);
-            border-radius: var(--ap-radius-lg);
-            padding: 4px;
-        }
-
-        .auth-tagline {
-            font-size: 32px;
-            font-weight: 800;
-            line-height: 1.15;
-            letter-spacing: -0.03em;
-            margin: 32px 0 16px;
-        }
-        .auth-tagline-accent {
-            color: var(--ap-brass-500);
-            display: block;
-        }
-        .auth-lead {
-            font-size: 16px;
-            color: rgba(255,255,255,0.75);
-            max-width: 420px;
-            line-height: 1.6;
-        }
-        .auth-features {
-            list-style: none;
-            padding: 0;
-            margin: 32px 0 0;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            font-size: 14px;
-            color: rgba(255,255,255,0.85);
-        }
-        .auth-features li {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .auth-features i {
-            color: var(--ap-brass-500);
-            font-size: 16px;
-        }
-
-        .auth-visual-footer {
-            font-size: 12px;
-            color: rgba(255,255,255,0.5);
-        }
-
-        /* Panneau droit (formulaire) */
-        .auth-form-panel {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 32px 20px;
-            background: var(--ap-bg);
-        }
-        .auth-form-wrapper {
-            width: 100%;
-            max-width: 420px;
-            animation: ap-fadein 300ms var(--ap-ease);
-        }
-        .auth-form-header {
-            margin-bottom: 32px;
-            text-align: center;
-        }
-        @media (min-width: 992px) {
-            .auth-form-header { text-align: left; }
-        }
-        .auth-form-header h1 {
-            font-size: 26px;
-            font-weight: 700;
-            color: var(--ap-text);
-            letter-spacing: -0.02em;
-            margin: 0 0 8px;
-        }
-        .auth-form-header p {
-            font-size: 14px;
-            color: var(--ap-text-muted);
-            margin: 0;
-        }
-
-        /* Formulaires dans le panneau auth */
-        .auth-form-wrapper form p { margin-bottom: 16px; }
-        .auth-form-wrapper label {
-            display: block;
-            font-weight: 500;
-            margin-bottom: 6px;
-            color: var(--ap-text);
-            font-size: 13px;
-        }
-        .auth-form-wrapper input[type="email"],
-        .auth-form-wrapper input[type="password"],
-        .auth-form-wrapper input[type="text"] {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid var(--ap-border-strong);
-            border-radius: var(--ap-radius);
-            font-size: 14px;
-            font-family: var(--ap-font);
-            transition: all var(--ap-duration-fast) var(--ap-ease);
-            background: #fff;
-            color: var(--ap-text);
-        }
-        .auth-form-wrapper input:focus {
-            outline: none;
-            border-color: var(--ap-indigo-600);
-            box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.15);
-        }
-        .auth-form-wrapper .btn-submit {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            background: var(--ap-indigo-600);
-            color: #fff;
-            padding: 11px 16px;
-            border: 1px solid var(--ap-indigo-600);
-            border-radius: var(--ap-radius);
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all var(--ap-duration-fast) var(--ap-ease);
-            margin-top: 8px;
-            text-decoration: none;
-        }
-        .auth-form-wrapper .btn-submit:hover {
-            background: var(--ap-indigo-700);
-            border-color: var(--ap-indigo-700);
-            color: #fff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(59, 91, 219, 0.25);
-        }
-        .auth-form-wrapper .auth-footer {
-            margin-top: 24px;
-            padding-top: 24px;
-            border-top: 1px solid var(--ap-border);
-            text-align: center;
-            font-size: 13px;
-            color: var(--ap-text-muted);
-        }
-        .auth-form-wrapper .auth-footer a {
-            color: var(--ap-indigo-600);
-            font-weight: 500;
-        }
-        .auth-form-wrapper .auth-footer a:hover {
-            color: var(--ap-indigo-700);
-        }
-        .auth-form-wrapper .auth-back {
-            margin-top: 16px;
-            text-align: center;
-            font-size: 13px;
-        }
-        .auth-form-wrapper .auth-back a {
-            color: var(--ap-text-muted);
-        }
-        .auth-form-wrapper .auth-back a:hover {
-            color: var(--ap-text);
-        }
-        .auth-form-wrapper .errorlist {
-            list-style: none;
-            padding: 0;
-            margin: 6px 0 0;
-            color: var(--ap-danger);
-            font-size: 12px;
-        }
-        .auth-form-wrapper .help-text {
-            font-size: 12px;
-            color: var(--ap-text-muted);
-            margin-top: 6px;
-        }
-        .auth-form-wrapper .ap-messages { margin-bottom: 20px; }
-    </style>
 </head>
 <body>
     <div class="auth-shell">
-        <aside class="auth-visual">
-            <a href="/" class="auth-brand">
+        <!-- Panneau gauche brandé -->
+        <aside class="auth-aside">
+            <a href="/" class="aside-brand">
                 <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
-                AtelierPro
+                <span>AtelierPro</span>
             </a>
 
-            <div>
-                <h2 class="auth-tagline">
-                    La gestion de votre atelier,
-                    <span class="auth-tagline-accent">enfin simplifiée.</span>
-                </h2>
-                <p class="auth-lead">
-                    Clients, mesures, commandes, paiements, production — pilotez toute votre activité depuis un espace unique, sécurisé et conçu pour les ateliers d'Afrique de l'Ouest.
+            <div class="aside-content">
+                <h2>{% block aside_title %}Gérez votre atelier avec élégance.{% endblock %}</h2>
+                <p class="aside-tagline">
+                    {% block aside_tagline %}
+                        Clients, mesures, commandes, production, paiements et stocks —
+                        tout dans un seul outil, pensé pour les ateliers de couture d'Afrique de l'Ouest.
+                    {% endblock %}
                 </p>
-                <ul class="auth-features">
-                    <li><i class="bi bi-check-circle-fill"></i> Essai gratuit de 14 jours</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Aucune carte bancaire requise</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Données hébergées et sécurisées</li>
+                <ul class="aside-points">
+                    <li><i class="bi bi-check-circle-fill"></i> <span>Suivi complet des commandes</span></li>
+                    <li><i class="bi bi-check-circle-fill"></i> <span>Fiches de mesures professionnelles</span></li>
+                    <li><i class="bi bi-check-circle-fill"></i> <span>Paiements, dépenses et bénéfices en temps réel</span></li>
+                    <li><i class="bi bi-check-circle-fill"></i> <span>Documents imprimables en un clic</span></li>
                 </ul>
             </div>
 
-            <p class="auth-visual-footer">&copy; 2025 AtelierPro — Tous droits réservés</p>
+            <p class="aside-footer">&copy; 2025 AtelierPro — Tous droits réservés</p>
         </aside>
 
-        <main class="auth-form-panel">
-            <div class="auth-form-wrapper">
-                <div class="auth-form-header">
-                    <h1>{% block auth_title %}Connexion{% endblock %}</h1>
-                    <p>{% block auth_subtitle %}Accédez à votre espace atelier.{% endblock %}</p>
-                </div>
+        <!-- Panneau droit : formulaire -->
+        <main class="auth-main">
+            <div class="auth-form-wrap">
+                <a href="/" class="auth-mobile-brand">
+                    <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+                    <span>AtelierPro</span>
+                </a>
+
+                <h1>{% block form_title %}Connexion{% endblock %}</h1>
+                <p class="auth-subtitle">{% block form_subtitle %}{% endblock %}</p>
 
                 {% if messages %}
                 <ul class="ap-messages">
                     {% for message in messages %}
                     <li class="ap-alert ap-alert-{{ message.tags|default:'info' }}">
-                        <div class="ap-alert-icon">
-                            {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
-                            {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
-                            {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-x-circle-fill"></i>
-                            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
-                        </div>
-                        <span class="ap-alert-text">{{ message }}</span>
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>{{ message }}</span>
                     </li>
                     {% endfor %}
                 </ul>
                 {% endif %}
 
-                {% block auth_content %}{% endblock %}
-
-                {% block auth_footer %}{% endblock %}
+                {% block content %}{% endblock %}
             </div>
         </main>
     </div>

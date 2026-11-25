@@ -4,8 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1428">
     <title>{% block title %}AtelierPro{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    <link rel="preload" as="font" type="font/woff2" href="{% static 'vendor/fonts/inter-variable.woff2' %}" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
@@ -13,40 +16,30 @@
 </head>
 <body>
     <div class="public-shell">
-        <header class="public-header">
-            <a href="/" class="public-brand">
+        <nav class="public-nav">
+            <a href="/" class="nav-brand">
                 <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
                 <span>AtelierPro</span>
             </a>
-            <nav class="public-nav">
-                {% if user.is_authenticated %}
-                    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-light btn-sm">
-                        <i class="bi bi-speedometer2 me-1"></i> Tableau de bord
-                    </a>
-                    <span class="text-white-50 small mx-2">{{ user.first_name }} {{ user.last_name }}</span>
-                    <form method="post" action="{% url 'accounts:logout' %}" class="m-0 d-inline">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-light btn-sm text-dark">
-                            <i class="bi bi-box-arrow-right me-1"></i> Déconnexion
-                        </button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-sm">Se connecter</a>
-                    <a href="{% url 'accounts:signup' %}" class="btn btn-light btn-sm text-dark">Créer un atelier</a>
-                {% endif %}
-            </nav>
-        </header>
+            <div class="nav-links">
+                <a href="{% url 'accounts:login' %}" class="btn-ap-outline" style="padding: 8px 18px; font-size: 0.88rem;">
+                    Se connecter
+                </a>
+                <a href="{% url 'accounts:signup' %}" class="btn-ap-primary" style="padding: 8px 18px; font-size: 0.88rem;">
+                    Créer un atelier
+                </a>
+            </div>
+        </nav>
 
-        <main class="public-main">
+        <main style="flex: 1;">
             {% block content %}{% endblock %}
         </main>
 
         <footer class="public-footer">
-            &copy; 2025 AtelierPro — Tous droits réservés
+            &copy; 2025 AtelierPro — Tous droits réservés ·
+            <a href="{% url 'accounts:login' %}">Connexion</a>
         </footer>
     </div>
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
-    <script src="{% static 'js/app.js' %}"></script>
-    {% block extra_scripts %}{% endblock %}
 </body>
 </html>

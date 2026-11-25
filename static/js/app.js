@@ -1,23 +1,25 @@
 /* ============================================================
-   AtelierPro — JS commun
+   AtelierPro — JS commun (v2)
    ============================================================ */
 (function () {
     "use strict";
 
-    // Auto-dismiss des alertes après 6 secondes
-    document.querySelectorAll(".ap-alert[data-autodismiss]").forEach(function (el) {
-        setTimeout(function () {
-            el.style.transition = "opacity 0.3s ease";
-            el.style.opacity = "0";
-            setTimeout(function () { el.remove(); }, 300);
-        }, 6000);
-    });
+    // Topbar scroll-aware (ombre subtile au scroll)
+    const topbar = document.getElementById("appTopbar");
+    if (topbar) {
+        const onScroll = () => {
+            if (window.scrollY > 8) topbar.classList.add("scrolled");
+            else topbar.classList.remove("scrolled");
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+    }
 
-    // Confirmation générique sur les liens/boutons avec data-confirm
+    // Confirmation générique via data-confirm
     document.querySelectorAll("[data-confirm]").forEach(function (el) {
         el.addEventListener("click", function (evt) {
-            var message = el.getAttribute("data-confirm") || "Confirmer cette action ?";
-            if (!window.confirm(message)) {
+            const msg = el.getAttribute("data-confirm") || "Confirmer cette action ?";
+            if (!window.confirm(msg)) {
                 evt.preventDefault();
                 evt.stopPropagation();
             }
