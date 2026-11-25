@@ -1,32 +1,26 @@
 {% extends "base.html" %}
+
 {% block title %}Archiver une commande — AtelierPro{% endblock %}
 {% block page_title %}Archiver la commande{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Commande" hero_title="Archiver la commande" hero_meta=object.reference hero_action_url="/orders/" hero_action_icon="arrow-left" hero_action_label="Retour aux commandes" %}
-
-<div class="row justify-content-center mt-4">
-    <div class="col-12 col-lg-6">
-        <div class="ap-danger-card">
-            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
-            <p class="ap-text-muted small mb-4">
-                Vous êtes sur le point d'archiver la commande <strong class="text-dark ap-mono">{{ object.reference }}</strong>.
-            </p>
-            <div class="ap-alert ap-alert-info mb-4" style="font-size: 13px;">
-                <div class="ap-alert-icon"><i class="bi bi-info-circle-fill"></i></div>
-                <div class="ap-alert-text">
-                    L'archivage est <strong>logique</strong> : la commande disparaît des listes, mais son historique (paiements, production) reste conservé.
-                </div>
-            </div>
-            <form method="post" class="d-flex justify-content-end gap-2">
-                {% csrf_token %}
-                <a href="{% url 'orders:list' %}" class="btn btn-outline-secondary">Annuler</a>
-                <button type="submit" class="btn btn-danger">
-                    <i class="bi bi-trash me-1"></i> Archiver la commande
-                </button>
-            </form>
-        </div>
+<div class="ap-confirm-card">
+    <div class="ap-confirm-icon">
+        <i class="bi bi-exclamation-triangle"></i>
     </div>
+    <h2>Archiver « {{ object.reference }} » ?</h2>
+    <p class="confirm-message">
+        La commande sera retirée de la liste. Son historique (paiements, production)
+        reste conservé en base pour l'audit.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="confirm-actions">
+            <a href="{% url 'orders:list' %}" class="btn-ap-outline">Annuler</a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-archive me-1"></i> Archiver
+            </button>
+        </div>
+    </form>
 </div>
 {% endblock %}

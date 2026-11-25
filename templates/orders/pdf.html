@@ -1,138 +1,292 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Bon de commande {{ order.reference }}</title>
-    <style>
-        @page {
-            size: A4;
-            margin: 20mm;
-            @bottom-center {
-                content: "AtelierPro — Document généré le {{ "now"|date:"d/m/Y à H:i" }}";
-                font-family: "DejaVu Sans", Arial, sans-serif;
-                font-size: 8pt;
-                color: #9ca3af;
-            }
-        }
-        body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.5; }
+<meta charset="UTF-8">
+<title>Bon de commande {{ order.reference }}</title>
+<style>
+@page { size: A4; margin: 18mm 16mm; }
+* { box-sizing: border-box; }
+body {
+    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+    color: #1c1917;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    margin: 0;
+}
+.brand-bar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 6mm;
+    background: linear-gradient(180deg, #0b1428, #3b5bdb);
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-left: 8mm;
+    padding-bottom: 12pt;
+    border-bottom: 2px solid #0b1428;
+    margin-bottom: 18pt;
+}
+.header .brand h1 {
+    margin: 0;
+    font-size: 18pt;
+    font-weight: 700;
+    color: #0b1428;
+    letter-spacing: -0.02em;
+}
+.header .brand .sub {
+    font-size: 9pt;
+    color: #78716c;
+    margin-top: 2pt;
+}
+.header .meta {
+    text-align: right;
+    font-size: 9pt;
+    color: #78716c;
+    line-height: 1.6;
+}
+.header .meta .doc-type {
+    font-size: 10pt;
+    font-weight: 600;
+    color: #3b5bdb;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4pt;
+}
+.header .meta .ref {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13pt;
+    font-weight: 700;
+    color: #0b1428;
+    margin-bottom: 4pt;
+}
+.main-content { margin-left: 8mm; }
 
-        .header-table { width: 100%; border-bottom: 2px solid #1f3a5f; margin-bottom: 20pt; padding-bottom: 10pt; }
-        .header-table td { vertical-align: middle; }
-        
-        .header-logo-cell { width: 170pt; }
-        .logo { max-width: 160pt; max-height: 60pt; width: auto; height: auto; display: block; }
-        .logo-fallback {
-            width: 50pt; height: 50pt; background: #1f3a5f; color: white; font-weight: bold;
-            font-size: 18pt; text-align: center; line-height: 50pt; border-radius: 8pt;
-        }
+.info-blocks {
+    display: flex;
+    gap: 12pt;
+    margin-bottom: 18pt;
+}
+.info-block {
+    flex: 1;
+    background: #fafaf8;
+    border-left: 3pt solid #c9a961;
+    padding: 10pt 12pt;
+    border-radius: 4pt;
+}
+.info-block .block-label {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: #78716c;
+    margin-bottom: 4pt;
+}
+.info-block .block-title {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #0b1428;
+    margin-bottom: 2pt;
+}
+.info-block .block-detail {
+    font-size: 9.5pt;
+    color: #57534e;
+    line-height: 1.5;
+}
+.info-block .block-detail.mono { font-family: "JetBrains Mono", monospace; font-size: 9pt; }
 
-        .header-info-cell h1 { margin: 0; font-size: 16pt; color: #1f3a5f; font-weight: bold; }
-        .header-info-cell p { margin: 2pt 0 0 0; font-size: 9pt; color: #6b7280; }
-        
-        .header-meta-cell { text-align: right; font-size: 9pt; color: #6b7280; }
-        .header-meta-cell strong { color: #1f3a5f; font-size: 10pt; }
+.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12pt;
+}
+.items-table thead th {
+    background: #0b1428;
+    color: #fff;
+    padding: 8pt 10pt;
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    text-align: left;
+}
+.items-table thead th.num { text-align: right; }
+.items-table tbody td {
+    padding: 8pt 10pt;
+    border-bottom: 1px solid #e7e5e0;
+    font-size: 10pt;
+}
+.items-table tbody td.num {
+    text-align: right;
+    font-family: "JetBrains Mono", monospace;
+}
+.items-table tbody td.muted { color: #78716c; font-size: 9pt; }
+.items-table tfoot td {
+    padding: 10pt;
+    font-size: 11pt;
+    font-weight: 700;
+    background: #fafaf8;
+    border-top: 2px solid #0b1428;
+}
+.items-table tfoot td.num {
+    text-align: right;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13pt;
+    color: #0b1428;
+}
 
-        .doc-title { text-align: center; margin-bottom: 20pt; }
-        .doc-title h2 { font-size: 14pt; color: #1f2937; margin: 0; text-transform: uppercase; letter-spacing: 1pt; }
+.notes-block {
+    background: #fef9e7;
+    border-left: 3pt solid #d97706;
+    padding: 10pt 12pt;
+    border-radius: 4pt;
+    margin-bottom: 16pt;
+}
+.notes-block .label {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 4pt;
+}
+.notes-block .content {
+    font-size: 9.5pt;
+    line-height: 1.55;
+    color: #1c1917;
+}
 
-        .info-block { display: flex; justify-content: space-between; gap: 12pt; margin-bottom: 20pt; }
-        .info-box { flex: 1; background: #f9fafb; border-left: 4px solid #3b5bdb; padding: 12pt 15pt; }
-        .info-box span { color: #6b7280; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; display: block; margin-bottom: 3pt; }
-        .info-box p { margin: 2pt 0; font-size: 9.5pt; }
+.signatures {
+    display: flex;
+    justify-content: space-between;
+    gap: 20pt;
+    margin-top: 30pt;
+}
+.signatures .sig-block {
+    flex: 1;
+    border-top: 1px solid #1c1917;
+    padding-top: 6pt;
+    font-size: 9pt;
+    color: #78716c;
+    text-align: center;
+}
+.signatures .sig-block .sig-label {
+    font-weight: 600;
+    color: #1c1917;
+    margin-bottom: 2pt;
+}
 
-        table.items { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 15pt; }
-        table.items th, table.items td { padding: 10pt 12pt; text-align: left; border-bottom: 1px solid #e5e7eb; }
-        table.items th { background: #f3f4f6; color: #374151; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; border-top: 1px solid #e5e7eb; }
-        table.items td.num { text-align: right; font-weight: 500; }
-        table.items td.num-strong { text-align: right; font-weight: bold; color: #1f3a5f; }
-        .total-row td { background: #e8eef7; font-size: 11pt; padding: 12pt; font-weight: bold; color: #1f3a5f; }
-
-        .notes { background: #fffbeb; border: 1px solid #fde68a; padding: 12pt; border-radius: 4pt; font-size: 9.5pt; margin-top: 15pt; }
-        .notes strong { color: #92400e; display: block; margin-bottom: 4pt; }
-    </style>
+.footer {
+    margin-top: 24pt;
+    padding-top: 8pt;
+    border-top: 1px solid #e7e5e0;
+    font-size: 8pt;
+    color: #a8a29e;
+    text-align: center;
+    margin-left: 8mm;
+}
+.footer .brand-footer { font-weight: 600; color: #78716c; }
+</style>
 </head>
 <body>
+<div class="brand-bar"></div>
 
-    <table class="header-table">
-        <tr>
-            <td class="header-logo-cell">
-                {% if tenant.tenant_settings.logo %}
-                    <!-- Utilisation de l'URL absolue pour garantir le chargement dans WeasyPrint -->
-                    <img src="{{ request.scheme }}://{{ request.get_host }}{{ tenant.tenant_settings.logo.url }}" class="logo" alt="Logo">
-                {% else %}
-                    <div class="logo-fallback">AP</div>
-                {% endif %}
-            </td>
-            <td class="header-info-cell">
-                <h1>{{ tenant.name }}</h1>
-                {% if tenant.tenant_settings.phone %}<p>Tél : {{ tenant.tenant_settings.phone }}</p>{% endif %}
-                {% if tenant.tenant_settings.address %}<p>{{ tenant.tenant_settings.address|linebreaksbr }}</p>{% endif %}
-            </td>
-            <td class="header-meta-cell">
-                <strong>Bon de commande</strong><br>
-                Réf : <span style="font-family: 'DejaVu Sans Mono', monospace;">{{ order.reference }}</span><br>
-                Date : {{ order.order_date|date:"d/m/Y" }}
-            </td>
-        </tr>
-    </table>
-
-    <div class="doc-title">
-        <h2>Bon de commande</h2>
+<div class="header">
+    <div class="brand">
+        <h1>{{ tenant.name }}</h1>
+        {% if tenant.tenant_settings.address %}
+        <div class="sub">{{ tenant.tenant_settings.address|truncatechars:80 }}</div>
+        {% endif %}
+        {% if tenant.tenant_settings.phone %}
+        <div class="sub">Tél. {{ tenant.tenant_settings.phone }}</div>
+        {% endif %}
     </div>
+    <div class="meta">
+        <div class="doc-type">Bon de commande</div>
+        <div class="ref">{{ order.reference }}</div>
+        <div>Émis le {{ order.order_date|date:"d/m/Y" }}</div>
+    </div>
+</div>
 
-    <div class="info-block">
-        <div class="info-box">
-            <span>Client</span>
-            <p><strong>{{ order.client.get_full_name }}</strong></p>
-            {% if order.client.telephone %}<p>Tél : {{ order.client.telephone }}</p>{% endif %}
-            {% if order.client.ville %}<p>{{ order.client.ville }}</p>{% endif %}
+<div class="main-content">
+    <div class="info-blocks">
+        <div class="info-block">
+            <div class="block-label">Client</div>
+            <div class="block-title">{{ order.client.get_full_name }}</div>
+            {% if order.client.telephone %}
+            <div class="block-detail mono">{{ order.client.telephone }}</div>
+            {% endif %}
+            {% if order.client.ville %}
+            <div class="block-detail">{{ order.client.ville }}</div>
+            {% endif %}
         </div>
-        <div class="info-box">
-            <span>Livraison</span>
-            <p><strong>{% if order.delivery_date %}{{ order.delivery_date|date:"d/m/Y" }}{% else %}Non définie{% endif %}</strong></p>
-            <p>Priorité : {{ order.get_priority_display }}</p>
-            <p>Statut : {{ order.get_status_display }}</p>
+        <div class="info-block">
+            <div class="block-label">Livraison</div>
+            <div class="block-title">
+                {% if order.delivery_date %}{{ order.delivery_date|date:"d/m/Y" }}{% else %}À définir{% endif %}
+            </div>
+            <div class="block-detail">Priorité : {{ order.get_priority_display }}</div>
+            <div class="block-detail">Statut : {{ order.get_status_display }}</div>
         </div>
     </div>
 
-    <table class="items">
+    <table class="items-table">
         <thead>
             <tr>
                 <th>Description</th>
-                <th style="text-align: center; width: 60pt;">Qté</th>
-                <th style="text-align: right; width: 90pt;">Prix unitaire</th>
-                <th style="text-align: right; width: 90pt;">Total</th>
+                <th class="num" style="width: 60pt;">Qté</th>
+                <th class="num" style="width: 90pt;">P.U.</th>
+                <th class="num" style="width: 100pt;">Total</th>
+                <th style="width: 100pt;">Mesures</th>
             </tr>
         </thead>
         <tbody>
             {% for item in order.items.all %}
             {% if not item.is_deleted %}
             <tr>
-                <td>
-                    {{ item.description }}
-                    {% if item.measurement %}
-                    <br><span style="color: #6b7280; font-size: 8.5pt;">Mesures : {{ item.measurement.garment_type.name }} v{{ item.measurement.version }}</span>
-                    {% endif %}
+                <td>{{ item.description }}</td>
+                <td class="num">{{ item.quantity }}</td>
+                <td class="num">{{ item.unit_price|floatformat:0 }} F</td>
+                <td class="num">{{ item.line_total|floatformat:0 }} F</td>
+                <td class="muted">
+                    {% if item.measurement %}{{ item.measurement.garment_type.name }} v{{ item.measurement.version }}{% else %}—{% endif %}
                 </td>
-                <td style="text-align: center;">{{ item.quantity }}</td>
-                <td class="num">{{ item.unit_price|floatformat:0 }} FCFA</td>
-                <td class="num">{{ item.line_total|floatformat:0 }} FCFA</td>
             </tr>
             {% endif %}
             {% endfor %}
-            <tr class="total-row">
-                <td colspan="3" style="text-align: right;">TOTAL</td>
-                <td class="num-strong" style="font-size: 12pt;">{{ order.total_amount|floatformat:0 }} FCFA</td>
-            </tr>
         </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="num" style="text-align: right;">TOTAL</td>
+                <td class="num">{{ order.total_amount|floatformat:0 }} FCFA</td>
+                <td></td>
+            </tr>
+        </tfoot>
     </table>
 
     {% if order.notes %}
-    <div class="notes">
-        <strong>Notes :</strong>
-        {{ order.notes|linebreaksbr }}
+    <div class="notes-block">
+        <div class="label">Notes</div>
+        <div class="content">{{ order.notes|linebreaksbr }}</div>
     </div>
     {% endif %}
 
+    <div class="signatures">
+        <div class="sig-block">
+            <div class="sig-label">Signature du client</div>
+            <div>Date et signature</div>
+        </div>
+        <div class="sig-block">
+            <div class="sig-label">Cachet de l'atelier</div>
+            <div>{{ tenant.name }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    Document généré le {% now "d/m/Y à H:i" %} ·
+    <span class="brand-footer">AtelierPro</span>
+</div>
 </body>
 </html>

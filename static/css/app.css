@@ -1809,3 +1809,135 @@ code, pre, .ap-mono {
     color: var(--ap-text-muted);
     line-height: 1.7;
 }
+/* ==================================================================
+   29. COMMANDES — formset articles + totals
+   ================================================================== */
+.ap-formset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ap-space-3);
+    margin-bottom: var(--ap-space-4);
+}
+.ap-formset-row {
+    background: var(--ap-surface-alt);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: var(--ap-space-3);
+    display: grid;
+    grid-template-columns: 2fr 80px 120px 1fr 40px;
+    gap: var(--ap-space-2);
+    align-items: end;
+}
+@media (max-width: 768px) {
+    .ap-formset-row {
+        grid-template-columns: 1fr 1fr;
+    }
+    .ap-formset-row > :nth-child(1),
+    .ap-formset-row > :nth-child(4) {
+        grid-column: 1 / -1;
+    }
+}
+.ap-formset-row .form-label {
+    font-size: 0.7rem;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ap-text-muted);
+}
+.ap-formset-row input,
+.ap-formset-row select {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+}
+.ap-formset-row .row-delete {
+    justify-self: end;
+    background: transparent;
+    border: 1px solid var(--ap-border-strong);
+    color: var(--ap-text-muted);
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ap-radius);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-formset-row .row-delete:hover {
+    background: var(--ap-danger-bg);
+    border-color: var(--ap-danger);
+    color: var(--ap-danger);
+}
+
+.ap-formset-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--ap-space-3);
+    flex-wrap: wrap;
+}
+
+/* Bloc total calculé */
+.ap-total-block {
+    background: linear-gradient(135deg, var(--ap-ink-900), var(--ap-ink-800));
+    color: var(--ap-text-inverse);
+    padding: var(--ap-space-4) var(--ap-space-5);
+    border-radius: var(--ap-radius-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--ap-space-3);
+    flex-wrap: wrap;
+}
+.ap-total-block .total-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.6);
+    font-weight: 600;
+}
+.ap-total-block .total-value {
+    font-family: var(--ap-font-mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ap-text-inverse);
+    letter-spacing: -0.02em;
+}
+
+/* Tableau articles (fiche commande) */
+.ap-items-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.ap-items-table thead th {
+    padding: 10px 12px;
+    background: var(--ap-surface-alt);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    font-weight: 600;
+    text-align: left;
+    border-bottom: 1px solid var(--ap-border);
+}
+.ap-items-table tbody td {
+    padding: 12px;
+    border-bottom: 1px solid var(--ap-border);
+    font-size: 0.88rem;
+}
+.ap-items-table tbody tr:last-child td { border-bottom: none; }
+.ap-items-table tbody tr:hover { background: rgba(59,91,219,0.03); }
+.ap-items-table .num { text-align: right; font-family: var(--ap-font-mono); }
+.ap-items-table tfoot td {
+    padding: 12px;
+    font-weight: 600;
+    background: var(--ap-surface-alt);
+    font-size: 0.9rem;
+}
+.ap-items-table tfoot .num { font-size: 1.05rem; color: var(--ap-text); }
+
+/* Badges priorité */
+.ap-badge-priority-low    { background: #f0fdf4; color: #166534; }
+.ap-badge-priority-normal { background: var(--ap-info-bg); color: #075985; }
+.ap-badge-priority-high   { background: var(--ap-warning-bg); color: #92400e; }
+.ap-badge-priority-urgent { background: var(--ap-danger-bg); color: #991b1b; }

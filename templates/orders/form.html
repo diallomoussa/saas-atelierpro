@@ -1,106 +1,155 @@
 {% extends "base.html" %}
-{% load static %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Commandes" hero_title=page_title hero_meta="Renseignez les informations et les articles de la commande." hero_action_url="/orders/" hero_action_icon="arrow-left" hero_action_label="Retour aux commandes" %}
+<div class="mb-3">
+    <a href="{% url 'orders:list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux commandes</span>
+</div>
 
 <div class="row justify-content-center">
-    <div class="col-12 col-xl-11">
-        <div class="ap-card">
-            {% if form.non_field_errors or formset.non_form_errors %}
+    <div class="col-12 col-xl-10">
+        <form method="post" novalidate id="orderForm">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">
-                    {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
-                    {% for e in formset.non_form_errors %}{{ e }}<br>{% endfor %}
-                </div>
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
             </div>
             {% endif %}
 
-            <form method="post" novalidate id="orderForm">
-                {% csrf_token %}
-
+            {# --- En-tête commande --- #}
+            <div class="ap-form-card mb-3">
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-info-circle"></i> Informations générales</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.client.id_for_label }}">{{ form.client.label }}</label>
-                            {{ form.client }}{{ form.client.errors }}
+                    <h3><i class="bi bi-clipboard-check"></i> Informations</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.client.id_for_label }}">{{ form.client.label }} *</label>
+                            {{ form.client }}
+                            {{ form.client.errors }}
                         </div>
-                        <div class="col-12 col-md-3">
+                        <div>
                             <label class="form-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
-                            {{ form.status }}{{ form.status.errors }}
+                            {{ form.status }}
                         </div>
-                        <div class="col-12 col-md-3">
+                        <div>
                             <label class="form-label" for="{{ form.priority.id_for_label }}">{{ form.priority.label }}</label>
-                            {{ form.priority }}{{ form.priority.errors }}
+                            {{ form.priority }}
                         </div>
-                        <div class="col-12 col-md-3">
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ form.order_date.id_for_label }}">{{ form.order_date.label }}</label>
-                            {{ form.order_date }}{{ form.order_date.errors }}
+                            {{ form.order_date }}
                         </div>
-                        <div class="col-12 col-md-3">
+                        <div>
                             <label class="form-label" for="{{ form.delivery_date.id_for_label }}">{{ form.delivery_date.label }}</label>
-                            {{ form.delivery_date }}{{ form.delivery_date.errors }}
+                            {{ form.delivery_date }}
+                        </div>
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                            {{ form.notes }}
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="ap-form-section">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="ap-form-section-title mb-0"><i class="bi bi-list-check"></i> Articles commandés</h4>
-                        <button type="button" class="btn btn-sm btn-ap-outline" id="addItemBtn"><i class="bi bi-plus-lg me-1"></i> Ajouter un article</button>
-                    </div>
+            {# --- Articles --- #}
+            <div class="ap-form-card mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="ap-card-title mb-0"><i class="bi bi-list-check"></i> Articles commandés</h3>
+                    <button type="button" class="btn-ap-outline btn-sm" id="addItemBtn" style="padding:6px 14px; font-size:0.82rem;">
+                        <i class="bi bi-plus-lg me-1"></i> Ajouter un article
+                    </button>
+                </div>
 
-                    {{ formset.management_form }}
-                    <div id="formsetContainer">
-                        {% for form_item in formset %}
-                        <div class="order-item" style="border: 1px solid var(--ap-border); border-radius: var(--ap-radius-lg); padding: 16px; margin-bottom: 12px; background: var(--ap-surface-alt);">
-                            {{ form_item.id }}
-                            <div class="row g-3 align-items-end">
-                                <div class="col-12 col-md-4"><label class="form-label small">Description *</label>{{ form_item.description }}{{ form_item.description.errors }}</div>
-                                <div class="col-4 col-md-1"><label class="form-label small">Qté</label>{{ form_item.quantity }}{{ form_item.quantity.errors }}</div>
-                                <div class="col-8 col-md-2"><label class="form-label small">Prix unit. (FCFA)</label>{{ form_item.unit_price }}{{ form_item.unit_price.errors }}</div>
-                                <div class="col-12 col-md-3"><label class="form-label small">Mesures associées</label>{{ form_item.measurement }}{{ form_item.measurement.errors }}</div>
-                                <div class="col-12 col-md-2 text-end"><button type="button" class="btn btn-sm btn-outline-danger w-100 remove-item"><i class="bi bi-trash"></i></button>{% if formset.can_delete %}{{ form_item.DELETE }}{% endif %}</div>
-                            </div>
+                {{ formset.management_form }}
+                <div id="formsetContainer" class="ap-formset">
+                    {% for form_item in formset %}
+                    <div class="ap-formset-row">
+                        {{ form_item.id }}
+                        <div>
+                            <label class="form-label">Description *</label>
+                            {{ form_item.description }}
                         </div>
-                        {% endfor %}
+                        <div>
+                            <label class="form-label">Qté</label>
+                            {{ form_item.quantity }}
+                        </div>
+                        <div>
+                            <label class="form-label">Prix unitaire</label>
+                            {{ form_item.unit_price }}
+                        </div>
+                        <div>
+                            <label class="form-label">Mesures</label>
+                            {{ form_item.measurement }}
+                        </div>
+                        <button type="button" class="row-delete" title="Supprimer cette ligne">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                        {% if formset.can_delete %}{{ form_item.DELETE }}{% endif %}
                     </div>
+                    {% endfor %}
                 </div>
+            </div>
 
-                <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-sticky"></i> Notes (optionnel)</h4>
-                    <div class="row g-3">
-                        <div class="col-12"><label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>{{ form.notes }}{{ form.notes.errors }}</div>
-                    </div>
+            {# --- Total calculé + Actions --- #}
+            <div class="ap-total-block mb-3">
+                <div>
+                    <div class="total-label">Total commande (calculé)</div>
+                    <div class="total-value" id="liveTotal">0 FCFA</div>
                 </div>
+                <div class="text-end" style="font-size:0.8rem; color: rgba(255,255,255,0.6);">
+                    Vérifié à l'enregistrement
+                </div>
+            </div>
 
-                <div class="ap-form-actions">
-                    <a href="{% url 'orders:list' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
-                </div>
-            </form>
-        </div>
+            <div class="ap-form-actions" style="background: var(--ap-surface); padding: var(--ap-space-4) var(--ap-space-6); border-radius: var(--ap-radius-lg); box-shadow: var(--ap-shadow-xs);">
+                <a href="{% url 'orders:list' %}" class="btn-ap-outline">Annuler</a>
+                <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
+            </div>
+        </form>
     </div>
 </div>
 
+<!-- Template HTML pour les nouvelles lignes -->
 <template id="emptyItemTemplate">
-    <div class="order-item" style="border: 1px solid var(--ap-border); border-radius: var(--ap-radius-lg); padding: 16px; margin-bottom: 12px; background: var(--ap-surface-alt);">
-        <div class="row g-3 align-items-end">
-            <div class="col-12 col-md-4"><label class="form-label small">Description *</label><input type="text" name="items-__prefix__-description" class="form-control" placeholder="Ex. Chemise brodée"></div>
-            <div class="col-4 col-md-1"><label class="form-label small">Qté</label><input type="number" name="items-__prefix__-quantity" class="form-control" value="1" min="1"></div>
-            <div class="col-8 col-md-2"><label class="form-label small">Prix unit. (FCFA)</label><input type="number" name="items-__prefix__-unit_price" class="form-control" step="0.01" min="0"></div>
-            <div class="col-12 col-md-3"><label class="form-label small">Mesures associées</label><select name="items-__prefix__-measurement" class="form-select measurement-select"><option value="">— Aucune —</option></select></div>
-            <div class="col-12 col-md-2 text-end"><button type="button" class="btn btn-sm btn-outline-danger w-100 remove-item"><i class="bi bi-trash"></i></button></div>
+    <div class="ap-formset-row">
+        <div>
+            <label class="form-label">Description *</label>
+            <input type="text" name="items-__prefix__-description" class="form-control" placeholder="Ex. Chemise brodée">
         </div>
-        <input type="hidden" name="items-__prefix__-id"><input type="hidden" name="items-__prefix__-DELETE">
+        <div>
+            <label class="form-label">Qté</label>
+            <input type="number" name="items-__prefix__-quantity" class="form-control" value="1" min="1">
+        </div>
+        <div>
+            <label class="form-label">Prix unitaire</label>
+            <input type="number" name="items-__prefix__-unit_price" class="form-control" step="1" min="0">
+        </div>
+        <div>
+            <label class="form-label">Mesures</label>
+            <select name="items-__prefix__-measurement" class="form-select">
+                <option value="">— Aucune —</option>
+            </select>
+        </div>
+        <button type="button" class="row-delete" title="Supprimer cette ligne">
+            <i class="bi bi-trash"></i>
+        </button>
+        <input type="hidden" name="items-__prefix__-id">
+        <input type="hidden" name="items-__prefix__-DELETE">
     </div>
 </template>
 {% endblock %}
 
 {% block extra_scripts %}
+{% load static %}
 <script src="{% static 'js/orders.js' %}"></script>
 {% endblock %}
