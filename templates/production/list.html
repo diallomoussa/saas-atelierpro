@@ -1,68 +1,73 @@
 {% extends "base.html" %}
+
 {% block title %}Production — AtelierPro{% endblock %}
 {% block page_title %}Production{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Atelier" hero_title="Production" hero_meta="Suivi des commandes en cours de fabrication" hero_action_url="/production/stages/" hero_action_icon="sliders" hero_action_label="Configurer les étapes" %}
-
-{% if orders %}
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Référence</th>
-                    <th>Client</th>
-                    <th>Statut</th>
-                    <th>Avancement</th>
-                    <th>Livraison</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for o in orders %}
-                <tr>
-                    <td>
-                        <a href="{% url 'orders:detail' o.pk %}" class="fw-semibold ap-mono">{{ o.reference }}</a>
-                    </td>
-                    <td>{{ o.client.get_full_name }}</td>
-                    <td>
-                        {% if o.status == 'delivered' %}<span class="ap-badge ap-badge-success">{{ o.get_status_display }}</span>
-                        {% elif o.status == 'cancelled' %}<span class="ap-badge ap-badge-danger">{{ o.get_status_display }}</span>
-                        {% elif o.status == 'in_production' %}<span class="ap-badge ap-badge-warning">{{ o.get_status_display }}</span>
-                        {% elif o.status == 'completed' %}<span class="ap-badge ap-badge-info">{{ o.get_status_display }}</span>
-                        {% elif o.status == 'confirmed' %}<span class="ap-badge ap-badge-info">{{ o.get_status_display }}</span>
-                        {% else %}<span class="ap-badge ap-badge-neutral">{{ o.get_status_display }}</span>{% endif %}
-                    </td>
-                    <td style="min-width: 180px;">
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="progress flex-grow-1" style="height: 8px; background-color: var(--ap-border);">
-                                {% if o.progress_summary.percent == 100 %}
-                                    <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
-                                {% else %}
-                                    <div class="progress-bar" role="progressbar" style="width: {{ o.progress_summary.percent }}%; background-color: var(--ap-indigo-600);" aria-valuenow="{{ o.progress_summary.percent }}" aria-valuemin="0" aria-valuemax="100"></div>
-                                {% endif %}
-                            </div>
-                            <span class="small ap-text-muted ap-mono">{{ o.progress_summary.done }}/{{ o.progress_summary.total }}</span>
-                        </div>
-                    </td>
-                    <td class="small">
-                        {% if o.delivery_date %}
-                            {{ o.delivery_date|date:"d/m/Y" }}
-                            {% if o.is_overdue %}<span class="ap-badge ap-badge-danger ms-1">En retard</span>{% endif %}
-                        {% else %}—{% endif %}
-                    </td>
-                    <td class="text-end">
-                        <a href="{% url 'orders:detail' o.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir la fiche commande">
-                            <i class="bi bi-eye"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Atelier</div>
+            <h1>Production</h1>
+            <p class="page-subtitle">Suivi de l'avancement des commandes en cours</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'production:stage_list' %}" class="btn-ap-outline">
+                <i class="bi bi-sliders me-1"></i> Configurer les étapes
+            </a>
+        </div>
     </div>
 </div>
+
+{% if orders %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Client</th>
+                <th>Statut</th>
+                <th>Avancement</th>
+                <th>Livraison</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td class="cell-primary">
+                    <a href="{% url 'orders:detail' o.pk %}" class="mono">{{ o.reference }}</a>
+                </td>
+                <td>{{ o.client.get_full_name }}</td>
+                <td>
+                    <span class="ap-badge ap-badge-{% if o.status == 'delivered' %}success{% elif o.status == 'cancelled' %}danger{% elif o.status == 'in_production' %}warning{% elif o.status == 'completed' %}info{% else %}neutral{% endif %}">
+                        {{ o.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    <div class="ap-progress">
+                        <div class="progress-track">
+                            <div class="progress-fill {% if o.progress_summary.percent == 100 %}complete{% endif %}"
+                                 style="width: {{ o.progress_summary.percent }}%;"></div>
+                        </div>
+                        <span class="progress-label">{{ o.progress_summary.done }}/{{ o.progress_summary.total }}</span>
+                    </div>
+                </td>
+                <td class="cell-muted">
+                    {{ o.delivery_date|date:"d/m/Y"|default:"—" }}
+                    {% if o.is_overdue %}<span class="ap-badge ap-badge-danger ms-1">Retard</span>{% endif %}
+                </td>
+                <td class="cell-actions">
+                    <a href="{% url 'orders:detail' o.pk %}" class="btn-icon" title="Suivre">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
 {% include "partials/_pagination.html" %}
 
 {% else %}
@@ -70,9 +75,9 @@
     <div class="ap-placeholder">
         <i class="bi bi-gear-wide-connected"></i>
         <h3>Aucune commande en production</h3>
-        <p>Les commandes confirmées apparaîtront ici automatiquement.</p>
-        <a href="{% url 'orders:list' %}" class="btn btn-ap-primary mt-3">
-            Voir les commandes
+        <p>Confirmez une commande pour la voir apparaître ici et lancer sa production.</p>
+        <a href="{% url 'orders:list' %}" class="btn-ap-primary mt-3">
+            <i class="bi bi-receipt me-1"></i> Voir les commandes
         </a>
     </div>
 </div>

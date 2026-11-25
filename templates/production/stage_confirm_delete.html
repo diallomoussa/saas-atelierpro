@@ -1,34 +1,28 @@
 {% extends "base.html" %}
+
 {% block title %}Archiver une étape — AtelierPro{% endblock %}
 {% block page_title %}Archiver l'étape{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title="Archiver l'étape" hero_meta=object.name hero_action_url="/production/stages/" hero_action_icon="arrow-left" hero_action_label="Retour aux étapes" %}
-
 {% include "settings/_settings_tabs.html" with active_tab="stages" %}
 
-<div class="row justify-content-center mt-4">
-    <div class="col-12 col-lg-6">
-        <div class="ap-danger-card">
-            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
-            <p class="ap-text-muted small mb-4">
-                Vous êtes sur le point d'archiver l'étape <strong class="text-dark">{{ object.name }}</strong>.
-            </p>
-            <div class="ap-alert ap-alert-info mb-4" style="font-size: 13px;">
-                <div class="ap-alert-icon"><i class="bi bi-info-circle-fill"></i></div>
-                <div class="ap-alert-text">
-                    L'archivage est <strong>logique</strong> : l'étape disparaît des nouvelles commandes, mais reste dans l'historique des commandes existantes.
-                </div>
-            </div>
-            <form method="post" class="d-flex justify-content-end gap-2">
-                {% csrf_token %}
-                <a href="{% url 'production:stage_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                <button type="submit" class="btn btn-danger">
-                    <i class="bi bi-trash me-1"></i> Archiver l'étape
-                </button>
-            </form>
-        </div>
+<div class="ap-confirm-card">
+    <div class="ap-confirm-icon">
+        <i class="bi bi-exclamation-triangle"></i>
     </div>
+    <h2>Archiver « {{ object.name }} » ?</h2>
+    <p class="confirm-message">
+        L'étape disparaîtra des nouvelles commandes mais restera visible dans l'historique
+        des commandes existantes (aucune perte de données).
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="confirm-actions">
+            <a href="{% url 'production:stage_list' %}" class="btn-ap-outline">Annuler</a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-archive me-1"></i> Archiver
+            </button>
+        </div>
+    </form>
 </div>
 {% endblock %}

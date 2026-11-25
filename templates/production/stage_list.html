@@ -1,50 +1,82 @@
 {% extends "base.html" %}
-{% block title %}Étapes de production — AtelierPro{% endblock %}
-{% block page_title %}Étapes de production{% endblock %}
+
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title="Étapes de production" hero_meta="Définissez les étapes par lesquelles passe chaque commande" hero_action_url="/production/stages/nouveau/" hero_action_icon="plus-lg" hero_action_label="Nouvelle étape" %}
-
 {% include "settings/_settings_tabs.html" with active_tab="stages" %}
 
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th style="width: 80px;">Ordre</th>
-                    <th>Nom de l'étape</th>
-                    <th>Active</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for s in stages %}
-                <tr>
-                    <td class="ap-mono text-muted">{{ s.order }}</td>
-                    <td class="fw-semibold">{{ s.name }}</td>
-                    <td>
-                        {% if s.is_active %}<span class="ap-badge ap-badge-success">Oui</span>
-                        {% else %}<span class="ap-badge ap-badge-neutral">Non</span>{% endif %}
-                    </td>
-                    <td class="text-end text-nowrap">
-                        <a href="{% url 'production:stage_update' s.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
-                            <i class="bi bi-pencil"></i>
-                        </a>
-                        <a href="{% url 'production:stage_delete' s.pk %}" class="btn btn-sm btn-outline-danger" title="Archiver">
-                            <i class="bi bi-trash"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4" class="text-center ap-text-muted py-4">
-                        Aucune étape configurée.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<div class="mb-3">
+    <a href="{% url 'production:list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à la production</span>
+</div>
+
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Configuration</div>
+            <h1>Étapes de production</h1>
+            <p class="page-subtitle">Définissez le flux de travail de votre atelier</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'production:stage_create' %}" class="btn-ap-primary">
+                <i class="bi bi-plus-lg me-1"></i> Nouvelle étape
+            </a>
+        </div>
     </div>
 </div>
+
+{% if stages %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th style="width: 80px;">Ordre</th>
+                <th>Nom</th>
+                <th>Statut</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in stages %}
+            <tr>
+                <td>
+                    <span class="ap-badge ap-badge-neutral mono">{{ s.order }}</span>
+                </td>
+                <td class="cell-primary">{{ s.name }}</td>
+                <td>
+                    {% if s.is_active %}
+                        <span class="ap-badge ap-badge-success">Active</span>
+                    {% else %}
+                        <span class="ap-badge ap-badge-neutral">Inactive</span>
+                    {% endif %}
+                </td>
+                <td class="cell-actions">
+                    <a href="{% url 'production:stage_update' s.pk %}" class="btn-icon" title="Modifier">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'production:stage_delete' s.pk %}" class="btn-icon btn-icon-danger" title="Archiver">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-gear-wide-connected"></i>
+        <h3>Aucune étape configurée</h3>
+        <p>Les 5 étapes standards (Découpe, Assemblage, Couture, Finitions, Contrôle qualité) sont créées automatiquement à la première visite de la page Production.</p>
+        <a href="{% url 'production:stage_create' %}" class="btn-ap-primary mt-3">
+            <i class="bi bi-plus-lg me-1"></i> Créer une étape
+        </a>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

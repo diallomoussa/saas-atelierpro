@@ -1,59 +1,65 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title=page_title hero_meta="Les étapes s'affichent dans l'ordre défini pour chaque commande" hero_action_url="/production/stages/" hero_action_icon="arrow-left" hero_action_label="Retour aux étapes" %}
-
 {% include "settings/_settings_tabs.html" with active_tab="stages" %}
 
+<div class="mb-3">
+    <a href="{% url 'production:stage_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux étapes</span>
+</div>
+
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-7">
-        <div class="ap-card">
+    <div class="col-12 col-lg-6">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
             {% if form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">
-                    {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
-                </div>
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
             </div>
             {% endif %}
 
-            <form method="post" novalidate>
-                {% csrf_token %}
-
+            <div class="ap-form-card">
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-tag"></i> Détails de l'étape</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-8">
-                            <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                    <h3><i class="bi bi-gear"></i> Étape</h3>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
                             {{ form.name }}
                             {{ form.name.errors }}
+                            <div class="ap-text-muted small mt-1">Ex. Découpe, Couture, Finitions…</div>
                         </div>
-                        <div class="col-12 col-md-4">
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ form.order.id_for_label }}">{{ form.order.label }}</label>
                             {{ form.order }}
                             {{ form.order.errors }}
-                            <div class="form-text">Ordre d'affichage (1 en premier).</div>
+                            <div class="ap-text-muted small mt-1">Ordre d'affichage (1 en premier).</div>
                         </div>
-                        <div class="col-12 mt-4">
+                        <div style="display: flex; align-items: end; padding-bottom: 4px;">
                             <div class="form-check">
                                 {{ form.is_active }}
                                 <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
                                     Étape active
                                 </label>
-                                <div class="form-text">Les étapes inactives ne sont pas appliquées aux nouvelles commandes.</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="ap-form-actions">
-                    <a href="{% url 'production:stage_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                    <a href="{% url 'production:stage_list' %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

@@ -2025,3 +2025,79 @@ code, pre, .ap-mono {
 }
 .ap-order-summary .order-kpis .kpi-value.success { color: var(--ap-success); }
 .ap-order-summary .order-kpis .kpi-value.danger { color: var(--ap-danger); }
+
+/* ==================================================================
+   31. PRODUCTION — barre de progression + filter pills
+   ================================================================== */
+.ap-progress {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-2);
+    min-width: 160px;
+}
+.ap-progress .progress-track {
+    flex: 1;
+    height: 8px;
+    background: var(--ap-border);
+    border-radius: var(--ap-radius-full);
+    overflow: hidden;
+}
+.ap-progress .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ap-indigo-500), var(--ap-indigo-700));
+    border-radius: var(--ap-radius-full);
+    transition: width var(--ap-dur-slow) var(--ap-ease);
+}
+.ap-progress .progress-fill.complete {
+    background: linear-gradient(90deg, #10b981, #059669);
+}
+.ap-progress .progress-label {
+    font-family: var(--ap-font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ap-text-muted);
+    min-width: 44px;
+    text-align: right;
+}
+
+/* Filter pills (remplace les selects pour filtres visuels) */
+.ap-filter-pills {
+    display: flex;
+    gap: var(--ap-space-2);
+    flex-wrap: wrap;
+    margin-bottom: var(--ap-space-4);
+}
+.ap-filter-pills .pill {
+    padding: 6px 14px;
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-full);
+    background: var(--ap-surface);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ap-text-muted);
+    text-decoration: none;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+    white-space: nowrap;
+}
+.ap-filter-pills .pill:hover {
+    border-color: var(--ap-indigo-600);
+    color: var(--ap-indigo-600);
+    text-decoration: none;
+}
+.ap-filter-pills .pill.active {
+    background: var(--ap-indigo-600);
+    border-color: var(--ap-indigo-600);
+    color: var(--ap-text-inverse);
+}
+.ap-filter-pills .pill .count {
+    margin-left: 6px;
+    padding: 1px 6px;
+    background: rgba(255,255,255,0.2);
+    border-radius: var(--ap-radius-full);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+.ap-filter-pills .pill:not(.active) .count {
+    background: var(--ap-surface-alt);
+    color: var(--ap-text-muted);
+}
