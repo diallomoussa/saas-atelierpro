@@ -72,15 +72,39 @@ class EmployeeCreateView(TenantFormMixin, CreateView):
     success_url = reverse_lazy("employees:list")
 
     def form_valid(self, form):
-        messages.success(self.request, "Employé créé.")
-        return super().form_valid(form)
+        # Assigne explicitement le tenant (sécurité en plus du mixin)
+        form.instance.tenant = self.request.tenant
+        try:
+            response = super().form_valid(form)
+            messages.success(self.request, f"Employé « {form.instance.get_full_name()} » créé.")
+            return response
+        except Exception as exc:
+            # Capture toute erreur silencieuse (ex. IntegrityError, ValidationError tardive)
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.exception("Erreur à la création d'un employé : %s", exc)
+            messages.error(
+                self.request,
+                f"Impossible de créer l'employé : {exc}",
+            )
+            return self.form_invalid(form)
+
+    def form_invalid(self, form):
+        # Loggue les erreurs pour diagnostic
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning("Formulaire employé invalide : %s", form.errors.as_json())
+        messages.error(
+            self.request,
+            "Le formulaire contient des erreurs. Vérifiez les champs ci-dessous.",
+        )
+        return super().form_invalid(form)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = "Nouvel employé"
         ctx["submit_label"] = "Créer"
         return ctx
-
 
 class EmployeeUpdateView(TenantFormMixin, UpdateView):
     model = Employee

@@ -19,6 +19,7 @@
             <h2>{{ employee.get_full_name }}</h2>
             <div class="employee-meta">
                 <span><i class="bi bi-briefcase"></i> {{ employee.get_function_display }}</span>
+                {% if employee.salary_type %}<span><i class="bi bi-cash-coin"></i> {{ employee.get_salary_type_display }}</span>{% endif %}
                 {% if employee.phone %}<span><i class="bi bi-telephone"></i> {{ employee.phone }}</span>{% endif %}
                 {% if employee.hire_date %}<span><i class="bi bi-calendar-event"></i> Depuis {{ employee.hire_date|date:"d/m/Y" }}</span>{% endif %}
                 {% if employee.is_active %}

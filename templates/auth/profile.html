@@ -1,33 +1,126 @@
-{% extends "base_auth.html" %}
-{% block title %}Mon profil — AtelierPro{% endblock %}
-{% block form_title %}Mon profil{% endblock %}
-{% block form_subtitle %}{{ user.email }}{% endblock %}
-{% block content %}
-<div class="ap-card" style="margin-bottom: var(--ap-space-6);">
-    <dl class="row mb-0 small">
-        <dt class="col-4 ap-text-muted">Nom complet</dt>
-        <dd class="col-8">{{ user.full_name }}</dd>
-        <dt class="col-4 ap-text-muted">Email</dt>
-        <dd class="col-8">{{ user.email }}</dd>
-        <dt class="col-4 ap-text-muted">Rôle</dt>
-        <dd class="col-8">{{ user.get_role_display }}</dd>
-        {% if user.tenant %}
-        <dt class="col-4 ap-text-muted">Atelier</dt>
-        <dd class="col-8">{{ user.tenant.name }}</dd>
-        {% else %}
-        <dt class="col-4 ap-text-muted">Atelier</dt>
-        <dd class="col-8"><em>Administrateur SaaS</em></dd>
-        {% endif %}
-    </dl>
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1428">
+    <title>Mon profil — AtelierPro</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    <link rel="preload" as="font" type="font/woff2" href="{% static 'vendor/fonts/inter-variable.woff2' %}" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="ap-profile-layout">
+    {# --- Panneau gauche brandé --- #}
+    <aside class="ap-profile-aside">
+        <a href="/" class="aside-brand">
+            <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+            <span>AtelierPro</span>
+        </a>
+
+        <div class="aside-content">
+            <h2>Votre espace personnel.</h2>
+            <p>Gérez votre profil et accédez rapidement à votre atelier.</p>
+            <ul class="aside-points">
+                <li><i class="bi bi-shield-check"></i> <span>Vos données sont sécurisées</span></li>
+                <li><i class="bi bi-people"></i> <span>Rejoignez votre équipe en un clic</span></li>
+                <li><i class="bi bi-clock-history"></i> <span>Activité récente toujours disponible</span></li>
+            </ul>
+        </div>
+
+        <p class="aside-footer">&copy; 2025 AtelierPro — Tous droits réservés</p>
+    </aside>
+
+    {# --- Panneau droit : profil --- #}
+    <main class="ap-profile-main">
+        <div class="ap-profile-wrap">
+            <a href="/" class="ap-profile-mobile-brand">
+                <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+                <span>AtelierPro</span>
+            </a>
+
+            {# En-tête de profil #}
+            <div class="ap-profile-header">
+                <div class="ap-profile-avatar">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+                <h1 class="ap-profile-name">{{ user.full_name }}</h1>
+                <p class="ap-profile-email">{{ user.email }}</p>
+                <div class="ap-profile-badges">
+                    <span class="ap-badge ap-badge-info">{{ user.get_role_display }}</span>
+                    {% if user.tenant %}
+                    <span class="ap-badge ap-badge-brass">{{ user.tenant.name }}</span>
+                    {% else %}
+                    <span class="ap-badge ap-badge-neutral">Administrateur SaaS</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Section Identité #}
+            <div class="ap-profile-section">
+                <h3><i class="bi bi-person"></i> Identité</h3>
+                <div class="ap-profile-row">
+                    <span class="profile-label">Nom complet</span>
+                    <span class="profile-value">{{ user.full_name }}</span>
+                </div>
+                <div class="ap-profile-row">
+                    <span class="profile-label">Email</span>
+                    <span class="profile-value mono">{{ user.email }}</span>
+                </div>
+                {% if user.phone %}
+                <div class="ap-profile-row">
+                    <span class="profile-label">Téléphone</span>
+                    <span class="profile-value mono">{{ user.phone }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            {# Section Compte #}
+            <div class="ap-profile-section">
+                <h3><i class="bi bi-shield-lock"></i> Compte</h3>
+                <div class="ap-profile-row">
+                    <span class="profile-label">Rôle</span>
+                    <span class="profile-value">{{ user.get_role_display }}</span>
+                </div>
+                <div class="ap-profile-row">
+                    <span class="profile-label">Atelier</span>
+                    <span class="profile-value">
+                        {% if user.tenant %}{{ user.tenant.name }}{% else %}<em>Administrateur SaaS</em>{% endif %}
+                    </span>
+                </div>
+                {% if user.tenant and user.tenant.current_subscription %}
+                <div class="ap-profile-row">
+                    <span class="profile-label">Formule</span>
+                    <span class="profile-value">{{ user.tenant.current_subscription.plan.name }}</span>
+                </div>
+                {% endif %}
+                <div class="ap-profile-row">
+                    <span class="profile-label">Inscrit le</span>
+                    <span class="profile-value mono">{{ user.date_joined|date:"d/m/Y" }}</span>
+                </div>
+            </div>
+
+            {# Actions #}
+            <div class="ap-profile-actions">
+                <a href="{% url 'accounts:profile_edit' %}" class="btn-profile-primary">
+                    <i class="bi bi-pencil"></i> Modifier mon profil
+                </a>
+                <a href="{% url 'dashboard:home' %}" class="btn-profile-secondary">
+                    <i class="bi bi-speedometer2"></i> Retour au tableau de bord
+                </a>
+                <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-profile-danger w-100">
+                        <i class="bi bi-box-arrow-right"></i> Se déconnecter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
 </div>
-<div class="auth-links">
-    <a href="{% url 'dashboard:home' %}">Retour au tableau de bord</a>
-    <br><br>
-    <a href="{% url 'accounts:logout' %}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-        Se déconnecter
-    </a>
-    <form id="logout-form" method="post" action="{% url 'accounts:logout' %}" style="display:none;">
-        {% csrf_token %}
-    </form>
-</div>
-{% endblock %}
+</body>
+</html>

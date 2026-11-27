@@ -1,170 +1,176 @@
 {% extends "base.html" %}
+{% load humanize %}
+
 {% block title %}Rapports — AtelierPro{% endblock %}
 {% block page_title %}Rapports{% endblock %}
 
 {% block content %}
-{% url 'dashboard:report_pdf' as pdf_base %}
-{% url 'dashboard:report_excel' as excel_base %}
-{% with start_str=data.start_date|date:"Y-m-d" end_str=data.end_date|date:"Y-m-d" %}
-  {% with pdf_url=pdf_base|add:"?start="|add:start_str|add:"&end="|add:end_str excel_url=excel_base|add:"?start="|add:start_str|add:"&end="|add:end_str %}
-    {% include "partials/_page_hero.html" with hero_greeting="Analyse" hero_title="Rapports" hero_meta="Synthèse financière et activité de la période" hero_action_url=pdf_url hero_action_icon="file-earmark-pdf" hero_action_label="Exporter PDF" hero_action_url_2=excel_url hero_action_icon_2="file-earmark-excel" hero_action_label_2="Exporter Excel" %}
-  {% endwith %}
-{% endwith %}
-
-<div class="ap-toolbar mb-4">
-    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+<div class="ap-page-header">
+    <div class="header-row">
         <div>
-            <label class="form-label small mb-1">Du</label>
-            <input type="date" name="start" value="{{ data.start_date|date:'Y-m-d' }}" class="form-control form-control-sm" style="width: 160px;">
+            <div class="page-eyebrow">Analyse</div>
+            <h1>Rapports</h1>
+            <p class="page-subtitle">
+                Synthèse financière et activité — du {{ data.start_date|date:"d/m/Y" }} au {{ data.end_date|date:"d/m/Y" }}
+            </p>
         </div>
-        <div>
-            <label class="form-label small mb-1">Au</label>
-            <input type="date" name="end" value="{{ data.end_date|date:'Y-m-d' }}" class="form-control form-control-sm" style="width: 160px;">
+        <div class="page-actions">
+            <a href="{% url 'dashboard:report_pdf' %}?start={{ data.start_date|date:'Y-m-d' }}&end={{ data.end_date|date:'Y-m-d' }}"
+               target="_blank" class="btn-ap-outline">
+                <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+            </a>
+            <a href="{% url 'dashboard:report_excel' %}?start={{ data.start_date|date:'Y-m-d' }}&end={{ data.end_date|date:'Y-m-d' }}"
+               class="btn-ap-primary">
+                <i class="bi bi-file-earmark-excel me-1"></i> Excel
+            </a>
         </div>
-        <button type="submit" class="btn btn-ap-outline" style="margin-top: 22px;">
-            <i class="bi bi-funnel me-1"></i> Filtrer
-        </button>
-    </form>
+    </div>
 </div>
 
-<!-- KPI de la période -->
+{# --- Barre de filtres --- #}
+<form method="get" class="ap-toolbar" style="margin-bottom: var(--ap-space-5);">
+    <div>
+        <label class="form-label">Du</label>
+        <input type="date" name="start" value="{{ data.start_date|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <div>
+        <label class="form-label">Au</label>
+        <input type="date" name="end" value="{{ data.end_date|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <button type="submit" class="btn-ap-outline"><i class="bi bi-funnel me-1"></i> Filtrer</button>
+</form>
+
+{# --- 4 KPIs --- #}
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-emerald"><i class="bi bi-cash-coin"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Chiffre d'affaires</div>
-                <div class="stat-value">{{ data.revenue|floatformat:0 }}</div>
-                <div class="stat-hint">FCFA</div>
-            </div>
+        <div class="ap-stat ap-stat--success">
+            <div class="stat-label"><i class="bi bi-cash-coin"></i> Chiffre d'affaires</div>
+            <div class="stat-value">{{ data.revenue|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ap-stat ap-stat--danger">
+            <div class="stat-label"><i class="bi bi-arrow-up-circle"></i> Dépenses</div>
+            <div class="stat-value">{{ data.expenses|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ap-stat {% if data.profit >= 0 %}ap-stat--success{% else %}ap-stat--danger{% endif %}">
+            <div class="stat-label"><i class="bi bi-wallet2"></i> Bénéfice</div>
+            <div class="stat-value">{{ data.profit|floatformat:0 }}</div>
+            <div class="stat-hint">FCFA</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-red"><i class="bi bi-arrow-up-circle"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Dépenses</div>
-                <div class="stat-value">{{ data.expenses|floatformat:0 }}</div>
-                <div class="stat-hint">FCFA</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-brass"><i class="bi bi-wallet2"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Bénéfice</div>
-                <div class="stat-value {% if data.profit < 0 %}text-danger{% endif %}">{{ data.profit|floatformat:0 }}</div>
-                <div class="stat-hint">FCFA</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-indigo"><i class="bi bi-receipt"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Commandes</div>
-                <div class="stat-value">{{ data.orders_count }}</div>
-                <div class="stat-hint">{{ data.orders_total_amount|floatformat:0 }} FCFA</div>
-            </div>
+            <div class="stat-label"><i class="bi bi-receipt"></i> Commandes</div>
+            <div class="stat-value">{{ data.orders_count }}</div>
+            <div class="stat-hint">{{ data.orders_total_amount|floatformat:0 }} FCFA</div>
         </div>
     </div>
 </div>
 
-<!-- Répartitions -->
+{# --- Grille --- #}
 <div class="row g-3">
+    {# Commandes par statut #}
     <div class="col-12 col-lg-6">
-        <div class="ap-card">
+        <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-pie-chart"></i> Commandes par statut</h3>
             {% if data.orders_by_status %}
-            <table class="table table-sm mb-0 mt-3">
+            <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
                 <tbody>
                     {% for row in data.orders_by_status %}
                     <tr>
-                        <td>{{ row.label }}</td>
-                        <td class="text-end fw-semibold ap-mono">{{ row.total }}</td>
+                        <td style="padding-left: 24px;">{{ row.label }}</td>
+                        <td class="mono" style="text-align: right; padding-right: 24px; font-weight: 600;">
+                            {{ row.total }}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% else %}
-            <div class="ap-empty ap-empty-sm mt-3">
-                <i class="bi bi-inbox"></i>
-                <p>Aucune commande sur la période</p>
-            </div>
+            <p class="ap-text-muted small mb-0">Aucune commande sur la période.</p>
             {% endif %}
         </div>
     </div>
 
+    {# Dépenses par catégorie #}
     <div class="col-12 col-lg-6">
-        <div class="ap-card">
+        <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-arrow-up-circle"></i> Dépenses par catégorie</h3>
             {% if data.expenses_by_category %}
-            <table class="table table-sm mb-0 mt-3">
+            <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
                 <tbody>
                     {% for row in data.expenses_by_category %}
                     <tr>
-                        <td>{{ row.label }}</td>
-                        <td class="text-end text-danger fw-semibold ap-mono">-{{ row.total|floatformat:0 }} FCFA</td>
+                        <td style="padding-left: 24px;">{{ row.label }}</td>
+                        <td class="mono" style="text-align: right; padding-right: 24px; font-weight: 600; color: var(--ap-danger);">
+                            -{{ row.total|floatformat:0 }} F
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% else %}
-            <div class="ap-empty ap-empty-sm mt-3">
-                <i class="bi bi-inbox"></i>
-                <p>Aucune dépense sur la période</p>
-            </div>
+            <p class="ap-text-muted small mb-0">Aucune dépense sur la période.</p>
             {% endif %}
         </div>
     </div>
 
+    {# Top employés #}
     <div class="col-12 col-lg-6">
-        <div class="ap-card">
+        <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-trophy"></i> Top employés</h3>
             <p class="ap-card-subtitle">Tâches terminées sur la période.</p>
             {% if data.top_employees %}
-            <table class="table table-sm mb-0 mt-3">
+            <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
                 <tbody>
                     {% for row in data.top_employees %}
                     <tr>
-                        <td>{{ row.name }}</td>
-                        <td class="text-end fw-semibold ap-mono">{{ row.tasks }}</td>
+                        <td style="padding-left: 24px;">
+                            <div class="ap-identity">
+                                <span class="ap-avatar ap-avatar-sm">{{ row.name|slice:":1"|upper }}</span>
+                                <span class="name">{{ row.name }}</span>
+                            </div>
+                        </td>
+                        <td class="mono" style="text-align: right; padding-right: 24px; font-weight: 600;">
+                            {{ row.tasks }} tâche{{ row.tasks|pluralize }}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% else %}
-            <div class="ap-empty ap-empty-sm mt-3">
-                <i class="bi bi-inbox"></i>
-                <p>Aucune tâche terminée sur la période</p>
-            </div>
+            <p class="ap-text-muted small mb-0">Aucune tâche terminée sur la période.</p>
             {% endif %}
         </div>
     </div>
 
+    {# Paiements récents #}
     <div class="col-12 col-lg-6">
-        <div class="ap-card">
+        <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-clock-history"></i> Paiements récents</h3>
             {% if data.payments %}
-            <table class="table table-sm mb-0 mt-3">
+            <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
                 <tbody>
                     {% for p in data.payments|slice:":10" %}
                     <tr>
-                        <td class="small">
-                            <span class="ap-text-muted">{{ p.payment_date|date:"d/m/Y" }}</span>
-                            <span class="ap-mono ms-2">{{ p.order.reference }}</span>
+                        <td style="padding-left: 24px;" class="cell-muted">
+                            {{ p.payment_date|date:"d/m/Y" }}
+                            <span class="mono" style="margin-left: 8px;">{{ p.order.reference }}</span>
                         </td>
-                        <td class="text-end fw-semibold text-success ap-mono">+{{ p.amount|floatformat:0 }} F</td>
+                        <td class="mono" style="text-align: right; padding-right: 24px; font-weight: 600; color: var(--ap-success);">
+                            +{{ p.amount|floatformat:0 }} F
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% else %}
-            <div class="ap-empty ap-empty-sm mt-3">
-                <i class="bi bi-inbox"></i>
-                <p>Aucun paiement sur la période</p>
-            </div>
+            <p class="ap-text-muted small mb-0">Aucun paiement sur la période.</p>
             {% endif %}
         </div>
     </div>

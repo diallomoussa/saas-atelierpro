@@ -1,69 +1,99 @@
-{% extends "base.html" %}
-{% block title %}Modifier mon profil — AtelierPro{% endblock %}
-{% block page_title %}Modifier mon profil{% endblock %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1428">
+    <title>Modifier mon profil — AtelierPro</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    <link rel="preload" as="font" type="font/woff2" href="{% static 'vendor/fonts/inter-variable.woff2' %}" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="ap-profile-layout">
+    <aside class="ap-profile-aside">
+        <a href="/" class="aside-brand">
+            <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+            <span>AtelierPro</span>
+        </a>
+        <div class="aside-content">
+            <h2>Modifier votre profil.</h2>
+            <p>Mettez à jour vos informations personnelles. Vos modifications sont visibles immédiatement.</p>
+            <ul class="aside-points">
+                <li><i class="bi bi-shield-check"></i> <span>Vos données sont sécurisées</span></li>
+                <li><i class="bi bi-check-circle"></i> <span>Modifications immédiates</span></li>
+                <li><i class="bi bi-arrow-left-right"></i> <span>Retour possible à tout moment</span></li>
+            </ul>
+        </div>
+        <p class="aside-footer">&copy; 2025 AtelierPro — Tous droits réservés</p>
+    </aside>
 
-{% block content %}
-{% url 'accounts:profile' as url_profile %}
-{% include "partials/_page_hero.html" with hero_greeting="Mon compte" hero_title="Modifier mon profil" hero_meta="Mettez à jour vos informations personnelles" hero_action_url=url_profile hero_action_icon="arrow-left" hero_action_label="Retour au profil" %}
+    <main class="ap-profile-main">
+        <div class="ap-profile-wrap">
+            <a href="/" class="ap-profile-mobile-brand">
+                <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+                <span>AtelierPro</span>
+            </a>
 
-<div class="row justify-content-center">
-    <div class="col-12 col-lg-8">
-        <div class="ap-card">
-            {% if form.non_field_errors %}
-            <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            <div class="ap-profile-header">
+                <div class="ap-profile-avatar">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+                <h1 class="ap-profile-name">Modifier mon profil</h1>
+                <p class="ap-profile-email">Mettez à jour vos informations</p>
             </div>
-            {% endif %}
 
-            <form method="post" enctype="multipart/form-data" novalidate>
+            <form method="post" novalidate>
                 {% csrf_token %}
 
-                <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-person-circle"></i> Photo de profil</h4>
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="ap-avatar ap-avatar-lg" style="width: 80px; height: 80px; font-size: 28px;">
-                            {% if user.photo %}
-                                <img src="{{ user.photo.url }}" alt="Avatar">
-                            {% else %}
-                                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
-                            {% endif %}
-                        </div>
-                        <div class="flex-grow-1">
-                            <label class="form-label" for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
-                            {{ form.photo }}
-                            {{ form.photo.errors }}
-                            <div class="form-text">Optionnel. JPG, PNG (max 2 Mo). Apparaît dans la barre de navigation.</div>
-                        </div>
+                {% if form.non_field_errors %}
+                <div class="ap-alert ap-alert-error mb-3">
+                    <i class="bi bi-x-circle-fill"></i>
+                    <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+                </div>
+                {% endif %}
+
+                <div class="ap-profile-section">
+                    <h3><i class="bi bi-person"></i> Identité</h3>
+                    <div style="margin-bottom: var(--ap-space-3);">
+                        <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} *</label>
+                        {{ form.first_name }}
+                        {{ form.first_name.errors }}
                     </div>
+                    <div style="margin-bottom: var(--ap-space-3);">
+                        <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }} *</label>
+                        {{ form.last_name }}
+                        {{ form.last_name.errors }}
+                    </div>
+                    <div style="margin-bottom: var(--ap-space-3);">
+                        <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+                    {% if form.phone %}
+                    <div>
+                        <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                        {{ form.phone }}
+                        {{ form.phone.errors }}
+                    </div>
+                    {% endif %}
                 </div>
 
-                <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-person"></i> Identité</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
-                            {{ form.first_name }}{{ form.first_name.errors }}
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
-                            {{ form.last_name }}{{ form.last_name.errors }}
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
-                            {{ form.phone }}{{ form.phone.errors }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="ap-form-actions">
-                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">
-                        <i class="bi bi-check-lg me-1"></i> Enregistrer les modifications
+                <div class="ap-profile-actions">
+                    <button type="submit" class="btn-profile-primary">
+                        <i class="bi bi-check2"></i> Enregistrer
                     </button>
+                    <a href="{% url 'accounts:profile' %}" class="btn-profile-secondary">
+                        <i class="bi bi-arrow-left"></i> Annuler
+                    </a>
                 </div>
             </form>
         </div>
-    </div>
+    </main>
 </div>
-{% endblock %}
+</body>
+</html>

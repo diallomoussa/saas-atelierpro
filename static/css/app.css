@@ -2631,3 +2631,303 @@ code, pre, .ap-mono {
     display: block;
     margin-bottom: var(--ap-space-2);
 }
+/* ==================================================================
+   36. PROFIL UTILISATEUR — layout premium
+   ================================================================== */
+.ap-profile-layout {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 991px) {
+    .ap-profile-layout { grid-template-columns: 1fr; }
+}
+
+/* Panneau gauche (branding + rappel) */
+.ap-profile-aside {
+    background: linear-gradient(135deg, var(--ap-ink-900) 0%, var(--ap-ink-950) 60%, var(--ap-indigo-700) 130%);
+    color: var(--ap-text-inverse);
+    padding: var(--ap-space-8);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+.ap-profile-aside::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    right: -120px;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,97,0.2), transparent 65%);
+    pointer-events: none;
+}
+.ap-profile-aside::after {
+    content: "";
+    position: absolute;
+    bottom: -180px;
+    left: -180px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,91,219,0.25), transparent 65%);
+    pointer-events: none;
+}
+@media (max-width: 991px) {
+    .ap-profile-aside { padding: var(--ap-space-6); }
+}
+.ap-profile-aside > * { position: relative; z-index: 1; }
+
+.ap-profile-aside .aside-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-3);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ap-text-inverse);
+    text-decoration: none;
+}
+.ap-profile-aside .aside-brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--ap-radius);
+}
+
+.ap-profile-aside .aside-content h2 {
+    font-size: 1.85rem;
+    color: var(--ap-text-inverse);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    margin: 0 0 var(--ap-space-4);
+}
+.ap-profile-aside .aside-content p {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.6;
+    margin: 0 0 var(--ap-space-6);
+}
+.ap-profile-aside .aside-points {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ap-space-3);
+}
+.ap-profile-aside .aside-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ap-space-3);
+    color: rgba(255,255,255,0.85);
+    font-size: 0.9rem;
+}
+.ap-profile-aside .aside-points li i {
+    color: var(--ap-brass-400);
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.ap-profile-aside .aside-footer {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.75rem;
+}
+
+/* Panneau droit (profil) */
+.ap-profile-main {
+    background: var(--ap-surface);
+    padding: var(--ap-space-10) var(--ap-space-8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+}
+@media (max-width: 991px) {
+    .ap-profile-main { padding: var(--ap-space-6) var(--ap-space-4); }
+}
+
+.ap-profile-wrap {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.ap-profile-mobile-brand {
+    display: none;
+    align-items: center;
+    gap: var(--ap-space-2);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: var(--ap-space-6);
+    color: var(--ap-ink-900);
+    text-decoration: none;
+}
+.ap-profile-mobile-brand img { width: 32px; height: 32px; }
+@media (max-width: 991px) {
+    .ap-profile-mobile-brand { display: inline-flex; }
+}
+
+/* En-tête de profil */
+.ap-profile-header {
+    text-align: center;
+    margin-bottom: var(--ap-space-6);
+}
+.ap-profile-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ap-indigo-500), var(--ap-indigo-700));
+    color: var(--ap-text-inverse);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.85rem;
+    letter-spacing: 0.02em;
+    margin-bottom: var(--ap-space-3);
+    box-shadow: 0 8px 24px rgba(59,91,219,0.25);
+}
+.ap-profile-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--ap-text);
+    margin: 0 0 var(--ap-space-1);
+    letter-spacing: -0.02em;
+}
+.ap-profile-email {
+    font-size: 0.9rem;
+    color: var(--ap-text-muted);
+    margin: 0 0 var(--ap-space-3);
+}
+.ap-profile-badges {
+    display: flex;
+    gap: var(--ap-space-2);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Sections du profil */
+.ap-profile-section {
+    background: var(--ap-surface-alt);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: var(--ap-space-5);
+    margin-bottom: var(--ap-space-4);
+}
+.ap-profile-section h3 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    font-weight: 700;
+    margin: 0 0 var(--ap-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-2);
+}
+.ap-profile-section h3 i {
+    color: var(--ap-indigo-600);
+    font-size: 1rem;
+}
+
+.ap-profile-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: var(--ap-space-3);
+    padding: var(--ap-space-2) 0;
+    border-bottom: 1px solid var(--ap-border);
+    align-items: center;
+}
+.ap-profile-row:last-child { border-bottom: none; }
+.ap-profile-row .profile-label {
+    font-size: 0.85rem;
+    color: var(--ap-text-muted);
+    font-weight: 500;
+}
+.ap-profile-row .profile-value {
+    font-size: 0.92rem;
+    color: var(--ap-text);
+    font-weight: 500;
+    word-break: break-word;
+}
+.ap-profile-row .profile-value.mono {
+    font-family: var(--ap-font-mono);
+    font-size: 0.88rem;
+}
+
+/* Actions du profil */
+.ap-profile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ap-space-2);
+    margin-top: var(--ap-space-5);
+    padding-top: var(--ap-space-5);
+    border-top: 1px solid var(--ap-border);
+}
+.ap-profile-actions .btn-profile-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ap-space-2);
+    padding: 12px 20px;
+    background: var(--ap-indigo-600);
+    color: var(--ap-text-inverse);
+    border: 1px solid var(--ap-indigo-600);
+    border-radius: var(--ap-radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+    box-shadow: 0 1px 2px rgba(59,91,219,0.15);
+}
+.ap-profile-actions .btn-profile-primary:hover {
+    background: var(--ap-indigo-700);
+    color: var(--ap-text-inverse);
+    box-shadow: 0 4px 12px rgba(59,91,219,0.25);
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+.ap-profile-actions .btn-profile-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ap-space-2);
+    padding: 10px 20px;
+    background: transparent;
+    color: var(--ap-text-muted);
+    border: 1px solid var(--ap-border-strong);
+    border-radius: var(--ap-radius);
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-profile-actions .btn-profile-secondary:hover {
+    background: var(--ap-surface-alt);
+    color: var(--ap-text);
+    text-decoration: none;
+}
+.ap-profile-actions .btn-profile-danger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ap-space-2);
+    padding: 10px 20px;
+    background: transparent;
+    color: var(--ap-danger);
+    border: 1px solid var(--ap-danger-bg);
+    border-radius: var(--ap-radius);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-profile-actions .btn-profile-danger:hover {
+    background: var(--ap-danger-bg);
+    color: #991b1b;
+}
