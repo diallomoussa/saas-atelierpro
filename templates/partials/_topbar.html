@@ -9,6 +9,7 @@
 
     <div class="topbar-spacer"></div>
 
+    {# --- Cloche avec dropdown enrichi --- #}
     <div class="dropdown">
         <button class="topbar-action" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
@@ -19,21 +20,47 @@
             </span>
             {% endif %}
         </button>
-        <ul class="dropdown-menu dropdown-menu-end" style="min-width:320px;">
-            <li><h6 class="dropdown-header d-flex justify-content-between">
+        <ul class="dropdown-menu dropdown-menu-end notification-dropdown">
+            <li class="notification-dropdown-header">
                 <span>Notifications</span>
-                {% if unread_notifications_count %}<span class="badge bg-danger">{{ unread_notifications_count }}</span>{% endif %}
-            </h6></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="{% url 'notifications:list' %}">
-                <i class="bi bi-list-ul me-2"></i>Voir toutes les notifications
-            </a></li>
-            <li><a class="dropdown-item" href="{% url 'notifications:list' %}?mode=unread">
-                <i class="bi bi-bell me-2"></i>Non lues uniquement
-            </a></li>
+                {% if unread_notifications_count %}
+                <span class="count-badge">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </li>
+
+            {% if recent_notifications %}
+                {% for n in recent_notifications %}
+                <li>
+                    <a class="notification-preview {% if not n.is_read %}unread{% endif %}"
+                       href="{% url 'notifications:list' %}">
+                        <div class="preview-icon {{ n.priority }}">
+                            {% if n.priority == 'danger' %}<i class="bi bi-exclamation-octagon-fill"></i>
+                            {% elif n.priority == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+                            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+                        </div>
+                        <div class="preview-body">
+                            <div class="preview-title">{{ n.title }}</div>
+                            <div class="preview-time">{{ n.created_at|timesince }} ago</div>
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+            {% else %}
+            <li class="notification-empty">
+                <i class="bi bi-bell-slash"></i>
+                Aucune notification
+            </li>
+            {% endif %}
+
+            <li class="notification-dropdown-footer">
+                <a href="{% url 'notifications:list' %}">
+                    Voir toutes les notifications <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </li>
         </ul>
     </div>
 
+    {# --- Menu utilisateur --- #}
     <div class="dropdown">
         <button class="user-menu" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             <span class="user-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>

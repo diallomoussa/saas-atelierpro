@@ -2406,3 +2406,228 @@ code, pre, .ap-mono {
     font-size: 0.78rem;
 }
 .ap-schema-preview ul li:last-child { border-bottom: none; }
+/* ==================================================================
+   35. NOTIFICATIONS — centre + dropdown
+   ================================================================== */
+.ap-notification-feed {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    box-shadow: var(--ap-shadow-xs);
+    overflow: hidden;
+}
+.ap-notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ap-space-3);
+    padding: var(--ap-space-4) var(--ap-space-5);
+    border-bottom: 1px solid var(--ap-border);
+    position: relative;
+    transition: background-color var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-notification-item:last-child { border-bottom: none; }
+.ap-notification-item:hover { background: var(--ap-surface-alt); }
+.ap-notification-item.unread { background: #f0f4ff; }
+.ap-notification-item.unread:hover { background: #e5eaff; }
+.ap-notification-item.unread::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--ap-indigo-600);
+}
+
+.ap-notif-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--ap-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+.ap-notif-icon.danger  { background: var(--ap-danger-bg); color: #991b1b; }
+.ap-notif-icon.warning { background: var(--ap-warning-bg); color: #92400e; }
+.ap-notif-icon.info    { background: var(--ap-info-bg); color: #075985; }
+
+.ap-notif-body { flex: 1; min-width: 0; }
+.ap-notif-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--ap-space-3);
+    margin-bottom: 4px;
+}
+.ap-notif-title {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--ap-text);
+    line-height: 1.3;
+}
+.ap-notification-item:not(.unread) .ap-notif-title {
+    color: var(--ap-text-muted);
+    font-weight: 500;
+}
+.ap-notif-time {
+    font-size: 0.75rem;
+    color: var(--ap-text-light);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.ap-notif-message {
+    font-size: 0.85rem;
+    color: var(--ap-text-muted);
+    margin: 0 0 var(--ap-space-2);
+    line-height: 1.45;
+}
+.ap-notif-meta {
+    display: flex;
+    gap: var(--ap-space-2);
+    flex-wrap: wrap;
+}
+.ap-notif-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--ap-border-strong);
+    border-radius: var(--ap-radius);
+    color: var(--ap-text-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+    white-space: nowrap;
+}
+.ap-notif-action:hover {
+    background: var(--ap-indigo-600);
+    border-color: var(--ap-indigo-600);
+    color: white;
+}
+
+/* ===== Dropdown cloche enrichi ===== */
+.notification-dropdown {
+    min-width: 380px;
+    padding: 0;
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    box-shadow: var(--ap-shadow-lg);
+    overflow: hidden;
+}
+@media (max-width: 480px) {
+    .notification-dropdown { min-width: 300px; }
+}
+.notification-dropdown-header {
+    padding: var(--ap-space-3) var(--ap-space-4);
+    background: var(--ap-surface-alt);
+    border-bottom: 1px solid var(--ap-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ap-text);
+}
+.notification-dropdown-header .count-badge {
+    background: var(--ap-danger);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--ap-radius-full);
+}
+
+.notification-preview {
+    display: flex;
+    gap: var(--ap-space-3);
+    padding: var(--ap-space-3) var(--ap-space-4);
+    border-bottom: 1px solid var(--ap-border);
+    text-decoration: none;
+    color: var(--ap-text);
+    transition: background-color var(--ap-dur-fast) var(--ap-ease);
+    position: relative;
+}
+.notification-preview:last-of-type {
+    border-bottom: none;
+}
+.notification-preview:hover {
+    background: var(--ap-surface-alt);
+    text-decoration: none;
+    color: var(--ap-text);
+}
+.notification-preview.unread {
+    background: #f0f4ff;
+}
+.notification-preview.unread:hover {
+    background: #e5eaff;
+}
+.notification-preview.unread::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--ap-indigo-600);
+}
+.notification-preview .preview-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ap-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+.notification-preview .preview-icon.danger  { background: var(--ap-danger-bg); color: #991b1b; }
+.notification-preview .preview-icon.warning { background: var(--ap-warning-bg); color: #92400e; }
+.notification-preview .preview-icon.info    { background: var(--ap-info-bg); color: #075985; }
+.notification-preview .preview-body {
+    flex: 1;
+    min-width: 0;
+}
+.notification-preview .preview-title {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin-bottom: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.notification-preview:not(.unread) .preview-title {
+    color: var(--ap-text-muted);
+    font-weight: 500;
+}
+.notification-preview .preview-time {
+    font-size: 0.72rem;
+    color: var(--ap-text-light);
+}
+.notification-dropdown-footer {
+    padding: var(--ap-space-3) var(--ap-space-4);
+    background: var(--ap-surface-alt);
+    border-top: 1px solid var(--ap-border);
+    text-align: center;
+}
+.notification-dropdown-footer a {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--ap-indigo-600);
+}
+.notification-empty {
+    padding: var(--ap-space-6) var(--ap-space-4);
+    text-align: center;
+    color: var(--ap-text-muted);
+    font-size: 0.85rem;
+}
+.notification-empty i {
+    font-size: 1.8rem;
+    color: var(--ap-text-light);
+    display: block;
+    margin-bottom: var(--ap-space-2);
+}
