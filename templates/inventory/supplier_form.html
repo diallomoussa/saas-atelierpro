@@ -1,46 +1,70 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Fournisseur" hero_title=page_title hero_meta="Coordonnées du fournisseur" hero_action_url="/inventory/fournisseurs/" hero_action_icon="arrow-left" hero_action_label="Retour aux fournisseurs" %}
+<div class="mb-3">
+    <a href="{% url 'inventory:supplier_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux fournisseurs</span>
+</div>
 
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-6">
-        <div class="ap-card">
-            <form method="post" novalidate>
-                {% csrf_token %}
+    <div class="col-12 col-lg-7">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <div class="ap-form-card">
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-truck"></i> Coordonnées du fournisseur</h4>
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-                            {{ form.name }}{{ form.name.errors }}
+                    <h3><i class="bi bi-truck"></i> Fournisseur</h3>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
+                            {{ form.name }}
+                            {{ form.name.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
-                            {{ form.phone }}{{ form.phone.errors }}
+                            {{ form.phone }}
+                            {{ form.phone.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div>
                             <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
-                            {{ form.email }}{{ form.email.errors }}
+                            {{ form.email }}
+                            {{ form.email.errors }}
                         </div>
-                        <div class="col-12">
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
-                            {{ form.address }}{{ form.address.errors }}
+                            {{ form.address }}
                         </div>
-                        <div class="col-12">
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
-                            {{ form.notes }}{{ form.notes.errors }}
+                            {{ form.notes }}
                         </div>
                     </div>
                 </div>
+
                 <div class="ap-form-actions">
-                    <a href="{% url 'inventory:supplier_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                    <a href="{% url 'inventory:supplier_list' %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

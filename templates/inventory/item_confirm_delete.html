@@ -1,24 +1,26 @@
 {% extends "base.html" %}
+
 {% block title %}Archiver un article — AtelierPro{% endblock %}
 {% block page_title %}Archiver l'article{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Article" hero_title="Archiver l'article" hero_meta=object.name hero_action_url="/inventory/articles/" hero_action_icon="arrow-left" hero_action_label="Retour aux articles" %}
-
-<div class="row justify-content-center mt-4">
-    <div class="col-12 col-lg-6">
-        <div class="ap-danger-card">
-            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
-            <p class="ap-text-muted small mb-4">
-                Vous êtes sur le point d'archiver l'article <strong class="text-dark">{{ object.name }}</strong>.
-            </p>
-            <form method="post" class="d-flex justify-content-end gap-2">
-                {% csrf_token %}
-                <a href="{% url 'inventory:item_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                <button type="submit" class="btn btn-danger">Archiver</button>
-            </form>
-        </div>
+<div class="ap-confirm-card">
+    <div class="ap-confirm-icon">
+        <i class="bi bi-exclamation-triangle"></i>
     </div>
+    <h2>Archiver « {{ object.name }} » ?</h2>
+    <p class="confirm-message">
+        L'article sera retiré de la liste des stocks mais son historique de mouvements
+        reste conservé en base.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="confirm-actions">
+            <a href="{% url 'inventory:item_list' %}" class="btn-ap-outline">Annuler</a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-archive me-1"></i> Archiver
+            </button>
+        </div>
+    </form>
 </div>
 {% endblock %}

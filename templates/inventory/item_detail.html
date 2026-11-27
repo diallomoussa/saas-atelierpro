@@ -1,127 +1,126 @@
 {% extends "base.html" %}
+
 {% block title %}{{ item.name }} — AtelierPro{% endblock %}
 {% block page_title %}{{ item.name }}{% endblock %}
 
 {% block content %}
-{% url 'inventory:item_update' item.pk as url_edit %}
-{% include "partials/_page_hero.html" with hero_greeting="Article" hero_title=item.name hero_meta=item.get_category_display hero_action_url=url_edit hero_action_icon="pencil" hero_action_label="Modifier l'article" %}
+<div class="mb-3">
+    <a href="{% url 'inventory:item_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux stocks</span>
+</div>
+
+{# --- En-tête avec stock en gros --- #}
+<div class="ap-detail-header">
+    <div class="detail-top">
+        <div class="detail-info">
+            <h2>{{ item.name }}</h2>
+            <div class="detail-meta">
+                <span class="ap-badge ap-badge-neutral">{{ item.get_category_display }}</span>
+                {% if item.supplier %}· Fournisseur : {{ item.supplier.name }}{% endif %}
+            </div>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'inventory:item_update' item.pk %}" class="btn-ap-outline">
+                <i class="bi bi-pencil me-1"></i> Modifier
+            </a>
+            <a href="{% url 'inventory:item_delete' item.pk %}" class="btn-icon btn-icon-danger" title="Archiver">
+                <i class="bi bi-trash"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="ap-stock-hero">
+        <span class="stock-value {% if item.is_low_stock %}critical{% endif %}">
+            {{ item.quantity|floatformat:2 }}
+        </span>
+        <span class="stock-unit">{{ item.get_unit_display }}</span>
+    </div>
+    <p class="ap-stock-meta">
+        Seuil d'alerte : <strong class="mono">{{ item.threshold_alert|floatformat:2 }}</strong>
+        {% if item.is_low_stock %}
+        · <span class="ap-stock-indicator critical" style="vertical-align: middle;"><i class="bi bi-exclamation-triangle-fill"></i> Sous le seuil</span>
+        {% else %}
+        · <span class="ap-stock-indicator ok" style="vertical-align: middle;"><i class="bi bi-check-circle"></i> Stock OK</span>
+        {% endif %}
+    </p>
+    {% if item.purchase_price %}
+    <p class="ap-stock-meta mb-0">
+        Prix d'achat unitaire : <strong class="mono">{{ item.purchase_price|floatformat:0 }} FCFA</strong>
+    </p>
+    {% endif %}
+</div>
 
 <div class="row g-3">
+    {# --- Mouvement rapide --- #}
     <div class="col-12 col-lg-5">
-        <div class="ap-card">
-            <h3 class="ap-card-title"><i class="bi bi-box-seam"></i> État du stock</h3>
-            <div class="ap-stat mt-3 mb-3 {% if item.is_low_stock %}border-danger{% endif %}">
-                <div class="ap-stat-icon {% if item.is_low_stock %}ap-stat-icon-red{% else %}ap-stat-icon-emerald{% endif %}">
-                    <i class="bi bi-boxes"></i>
-                </div>
-                <div class="ap-stat-body">
-                    <div class="stat-label">Quantité disponible</div>
-                    <div class="stat-value ap-mono {% if item.is_low_stock %}text-danger{% endif %}">{{ item.quantity|floatformat:2 }}</div>
-                    <div class="stat-hint">{{ item.get_unit_display }} · Seuil d'alerte : {{ item.threshold_alert|floatformat:2 }}</div>
-                </div>
-            </div>
-            <dl class="row small mb-0">
-                <dt class="col-5 ap-text-muted">Catégorie</dt><dd class="col-7">{{ item.get_category_display }}</dd>
-                <dt class="col-5 ap-text-muted">Fournisseur</dt><dd class="col-7">{{ item.supplier.name|default:"—" }}</dd>
-                <dt class="col-5 ap-text-muted">Prix d'achat unitaire</dt>
-                <dd class="col-7 ap-mono">{{ item.purchase_price|floatformat:0|default:"—" }}{% if item.purchase_price %} FCFA{% endif %}</dd>
-                <dt class="col-5 ap-text-muted">Prix total</dt>
-                <dd class="col-7 ap-mono fw-semibold text-success">{{ item.total_value|floatformat:0 }} FCFA</dd>
-                {% if item.max_quantity %}
-                <dt class="col-5 ap-text-muted">Stock maximum</dt>
-                <dd class="col-7 ap-mono">{{ item.max_quantity|floatformat:0 }}</dd>
-                {% endif %}
-            </dl>
-        </div>
-
-        <div class="ap-card mt-3">
+        <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-arrow-left-right"></i> Enregistrer un mouvement</h3>
-            <form method="post" action="{% url 'inventory:movement_create' item.pk %}" class="mt-3" id="movementForm">
+            <form method="post" action="{% url 'inventory:movement_create' item.pk %}" novalidate>
                 {% csrf_token %}
-                <div class="row g-3">
-                    <div class="col-12">
-                        <label class="form-label">{{ movement_form.movement_type.label }}</label>
-                        {{ movement_form.movement_type }}
+                <div class="ap-movement-form">
+                    <div class="row-2">
+                        <div>
+                            <label class="form-label" for="{{ movement_form.movement_type.id_for_label }}">Type</label>
+                            {{ movement_form.movement_type }}
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ movement_form.quantity.id_for_label }}">Quantité</label>
+                            {{ movement_form.quantity }}
+                        </div>
                     </div>
-                    <div class="col-12">
-                        <label class="form-label">{{ movement_form.quantity.label }}</label>
-                        {{ movement_form.quantity }}
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">{{ movement_form.unit_price.label }}</label>
-                        {{ movement_form.unit_price }}
-                        {% if movement_form.unit_price.help_text %}
-                        <div class="form-text">{{ movement_form.unit_price.help_text }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">Prix total</label>
-                        <div id="movement-total" class="ap-mono fw-bold" style="padding: 9px 12px; border-radius: var(--ap-radius); border: 1px solid var(--ap-border); background: var(--ap-surface-alt); font-size: 18px;">0 FCFA</div>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">{{ movement_form.reason.label }}</label>
+                    <div class="row-full">
+                        <label class="form-label" for="{{ movement_form.reason.id_for_label }}">Motif</label>
                         {{ movement_form.reason }}
                     </div>
+                    <button type="submit" class="btn-ap-primary w-100">
+                        <i class="bi bi-check2 me-1"></i> Enregistrer
+                    </button>
                 </div>
-                <button type="submit" class="btn btn-ap-primary mt-3 w-100">Enregistrer le mouvement</button>
             </form>
         </div>
     </div>
 
+    {# --- Historique --- #}
     <div class="col-12 col-lg-7">
         <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-clock-history"></i> Historique des mouvements</h3>
             {% if movements %}
-            <table class="table table-sm align-middle mb-0 mt-3">
+            <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
                 <thead>
-                    <tr><th>Date</th><th>Type</th><th class="text-end">Quantité</th><th class="text-end">Prix total</th><th>Motif</th></tr>
+                    <tr>
+                        <th style="padding-left: 24px;">Date</th>
+                        <th>Type</th>
+                        <th style="text-align: right;">Quantité</th>
+                        <th style="padding-right: 24px;">Motif</th>
+                    </tr>
                 </thead>
                 <tbody>
                     {% for m in movements %}
                     <tr>
-                        <td class="small">{{ m.created_at|date:"d/m/Y H:i" }}</td>
+                        <td class="cell-muted" style="padding-left: 24px;">{{ m.created_at|date:"d/m/Y H:i" }}</td>
                         <td>
-                            {% if m.movement_type == 'in' %}<span class="ap-badge ap-badge-success">Entrée</span>
-                            {% elif m.movement_type == 'out' %}<span class="ap-badge ap-badge-danger">Sortie</span>
-                            {% else %}<span class="ap-badge ap-badge-info">Ajustement</span>{% endif %}
+                            {% if m.movement_type == 'in' %}
+                            <span class="ap-movement-type in"><i class="bi bi-arrow-down"></i> Entrée</span>
+                            {% elif m.movement_type == 'out' %}
+                            <span class="ap-movement-type out"><i class="bi bi-arrow-up"></i> Sortie</span>
+                            {% else %}
+                            <span class="ap-movement-type adj"><i class="bi bi-arrow-left-right"></i> Ajustement</span>
+                            {% endif %}
                         </td>
-                        <td class="text-end fw-semibold ap-mono {% if m.quantity < 0 %}text-danger{% else %}text-success{% endif %}">
-                            {% if m.quantity > 0 %}+{% endif %}{{ m.quantity|floatformat:2 }}
+                        <td class="mono" style="text-align: right; font-weight: 600; color: {% if m.quantity >= 0 %}var(--ap-success){% else %}var(--ap-danger){% endif %};">
+                            {% if m.quantity >= 0 %}+{% endif %}{{ m.quantity|floatformat:2 }}
                         </td>
-                        <td class="text-end ap-mono">
-                            {% if m.unit_price %}{{ m.total_price|floatformat:0 }} F{% else %}<span class="ap-text-light">—</span>{% endif %}
-                        </td>
-                        <td class="small ap-text-muted">{{ m.reason|default:"—" }}</td>
+                        <td class="cell-muted" style="padding-right: 24px;">{{ m.reason|default:"—" }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% else %}
-            <div class="ap-empty mt-4">
-                <i class="bi bi-clock-history"></i>
-                <p>Aucun mouvement enregistré pour cet article.</p>
-            </div>
+            <p class="ap-text-muted small mb-0">Aucun mouvement enregistré.</p>
             {% endif %}
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const qtyEl = document.getElementById('id_quantity');
-        const priceEl = document.getElementById('id_unit_price');
-        const totalEl = document.getElementById('movement-total');
-        if (!qtyEl || !priceEl || !totalEl) return;
-        function update() {
-            const qty = parseFloat(qtyEl.value) || 0;
-            const price = parseFloat(priceEl.value) || 0;
-            totalEl.textContent = new Intl.NumberFormat('fr-FR').format(Math.round(qty * price)) + ' FCFA';
-        }
-        qtyEl.addEventListener('input', update);
-        priceEl.addEventListener('input', update);
-        update();
-    });
-</script>
 {% endblock %}

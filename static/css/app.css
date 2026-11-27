@@ -2101,3 +2101,114 @@ code, pre, .ap-mono {
     background: var(--ap-surface-alt);
     color: var(--ap-text-muted);
 }
+/* ==================================================================
+   32. STOCKS — indicateur de seuil + mouvements
+   ================================================================== */
+.ap-stock-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: var(--ap-radius-full);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: var(--ap-font-mono);
+    letter-spacing: 0.02em;
+}
+.ap-stock-indicator.ok {
+    background: var(--ap-success-bg);
+    color: #065f46;
+}
+.ap-stock-indicator.low {
+    background: var(--ap-warning-bg);
+    color: #92400e;
+}
+.ap-stock-indicator.critical {
+    background: var(--ap-danger-bg);
+    color: #991b1b;
+}
+.ap-stock-indicator i {
+    font-size: 0.85rem;
+}
+
+/* Grand indicateur (page détail) */
+.ap-stock-hero {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ap-space-2);
+    margin-bottom: var(--ap-space-2);
+}
+.ap-stock-hero .stock-value {
+    font-family: var(--ap-font-mono);
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ap-text);
+    line-height: 1;
+}
+.ap-stock-hero .stock-value.low { color: var(--ap-warning); }
+.ap-stock-hero .stock-value.critical { color: var(--ap-danger); }
+.ap-stock-hero .stock-unit {
+    font-size: 0.95rem;
+    color: var(--ap-text-muted);
+    font-weight: 500;
+}
+.ap-stock-meta {
+    font-size: 0.82rem;
+    color: var(--ap-text-muted);
+}
+
+/* Formulaire de mouvement (compact) */
+.ap-movement-form {
+    background: var(--ap-surface-alt);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: var(--ap-space-4);
+    margin-top: var(--ap-space-4);
+}
+.ap-movement-form h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0 0 var(--ap-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-2);
+}
+.ap-movement-form h4 i {
+    color: var(--ap-indigo-600);
+}
+.ap-movement-form .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ap-space-3);
+    margin-bottom: var(--ap-space-3);
+}
+.ap-movement-form .row-full {
+    margin-bottom: var(--ap-space-3);
+}
+
+/* Mouvement type badge (historique) */
+.ap-movement-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--ap-radius-full);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.ap-movement-type.in {
+    background: var(--ap-success-bg);
+    color: #065f46;
+}
+.ap-movement-type.out {
+    background: var(--ap-danger-bg);
+    color: #991b1b;
+}
+.ap-movement-type.adj {
+    background: var(--ap-info-bg);
+    color: #075985;
+}

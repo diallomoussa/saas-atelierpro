@@ -1,91 +1,123 @@
 {% extends "base.html" %}
+
 {% block title %}Stocks — AtelierPro{% endblock %}
 {% block page_title %}Stocks{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Ressources" hero_title="Stocks" hero_meta="Gérez vos tissus, fils et accessoires" hero_action_url="/inventory/articles/nouveau/" hero_action_icon="plus-lg" hero_action_label="Nouvel article" hero_action_url_2="/inventory/fournisseurs/" hero_action_icon_2="truck" hero_action_label_2="Fournisseurs" %}
-
-{% if low_count %}
-<div class="ap-alert ap-alert-warning mb-4">
-    <div class="ap-alert-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-    <div class="ap-alert-text">
-        <strong>{{ low_count }} article{{ low_count|pluralize }} en alerte de stock.</strong>
-        <a href="?low=1" class="ms-2 text-decoration-underline text-reset">Afficher uniquement les alertes</a>
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Inventaire</div>
+            <h1>Stocks</h1>
+            <p class="page-subtitle">Tissus, fils et accessoires</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'inventory:supplier_list' %}" class="btn-ap-outline">
+                <i class="bi bi-truck me-1"></i> Fournisseurs
+            </a>
+            <a href="{% url 'inventory:item_create' %}" class="btn-ap-primary">
+                <i class="bi bi-plus-lg me-1"></i> Nouvel article
+            </a>
+        </div>
     </div>
+</div>
+
+{# --- Alerte globale --- #}
+{% if low_count %}
+<div class="ap-alert ap-alert-warning mb-3">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span><strong>{{ low_count }}</strong> article{{ low_count|pluralize }} sous le seuil d'alerte. <a href="?low=1" style="color: inherit; text-decoration: underline;">Voir</a></span>
 </div>
 {% endif %}
 
-<div class="ap-toolbar">
-    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
-        <div class="flex-grow-1" style="min-width: 220px; max-width: 420px;">
-            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un article…">
-        </div>
-        <div>
-            <select name="category" class="form-select" style="min-width: 170px;">
-                <option value="">Toutes catégories</option>
-                {% for v, l in categories %}
-                <option value="{{ v }}" {% if category == v %}selected{% endif %}>{{ l }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div>
-            <select name="low" class="form-select" style="min-width: 150px;">
-                <option value="">Tous les stocks</option>
-                <option value="1" {% if low_filter == '1' %}selected{% endif %}>En alerte uniquement</option>
-            </select>
-        </div>
-        <button type="submit" class="btn btn-ap-outline">
-            <i class="bi bi-funnel me-1"></i> Filtrer
-        </button>
-    </form>
+{# --- Filtres pills --- #}
+<div class="ap-filter-pills">
+    <a href="{% url 'inventory:item_list' %}" class="pill {% if not category and not low_filter %}active{% endif %}">
+        Tous <span class="count">{{ items|length }}</span>
+    </a>
+    {% for value, label in categories %}
+    <a href="?category={{ value }}" class="pill {% if category == value %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+    {% if low_count %}
+    <a href="?low=1" class="pill {% if low_filter == '1' %}active{% endif %}" style="border-color: var(--ap-warning); color: {% if low_filter == '1' %}white{% else %}var(--ap-warning){% endif %}; {% if low_filter == '1' %}background: var(--ap-warning);{% endif %}">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> En alerte <span class="count">{{ low_count }}</span>
+    </a>
+    {% endif %}
 </div>
 
-{% if items %}
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Article</th>
-                    <th>Catégorie</th>
-                    <th class="text-end">Quantité</th>
-                    <th class="text-end">Seuil d'alerte</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in items %}
-                <tr>
-                    <td>
-                        <a href="{% url 'inventory:item_detail' item.pk %}" class="fw-semibold">{{ item.name }}</a>
-                    </td>
-                    <td><span class="ap-badge ap-badge-neutral">{{ item.get_category_display }}</span></td>
-                    <td class="text-end fw-semibold ap-mono {% if item.is_low_stock %}text-danger{% else %}text-dark{% endif %}">
-                        {{ item.quantity|floatformat:2 }} {{ item.get_unit_display|slice:":1" }}
-                    </td>
-                    <td class="text-end ap-text-muted ap-mono">{{ item.threshold_alert|floatformat:2 }}</td>
-                    <td class="text-end text-nowrap">
-                        {% if item.is_low_stock %}<span class="ap-badge ap-badge-warning me-2">Alerte</span>{% endif %}
-                        <a href="{% url 'inventory:item_detail' item.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir"><i class="bi bi-eye"></i></a>
-                        <a href="{% url 'inventory:item_update' item.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier"><i class="bi bi-pencil"></i></a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<form method="get" class="ap-toolbar">
+    <div class="toolbar-search">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un article…">
     </div>
+    <input type="hidden" name="category" value="{{ category }}">
+    <input type="hidden" name="low" value="{{ low_filter }}">
+    <button type="submit" class="btn-ap-outline"><i class="bi bi-search me-1"></i> Rechercher</button>
+</form>
+
+{% if items %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Article</th>
+                <th>Catégorie</th>
+                <th>Quantité</th>
+                <th style="text-align: right;">Seuil</th>
+                <th style="text-align: right;">Prix d'achat</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>
+                    <a href="{% url 'inventory:item_detail' item.pk %}" class="cell-primary">{{ item.name }}</a>
+                    {% if item.supplier %}<div class="cell-muted" style="font-size:0.78rem;">{{ item.supplier.name }}</div>{% endif %}
+                </td>
+                <td><span class="ap-badge ap-badge-neutral">{{ item.get_category_display }}</span></td>
+                <td>
+                    <span class="ap-stock-indicator {% if item.quantity <= item.threshold_alert %}critical{% elif item.quantity <= item.threshold_alert %}low{% else %}ok{% endif %}">
+                        {% if item.quantity <= item.threshold_alert %}
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        {% endif %}
+                        {{ item.quantity|floatformat:2 }} {{ item.get_unit_display|slice:":1" }}
+                    </span>
+                </td>
+                <td class="cell-muted mono" style="text-align: right;">{{ item.threshold_alert|floatformat:2 }}</td>
+                <td class="cell-muted mono" style="text-align: right;">
+                    {% if item.purchase_price %}{{ item.purchase_price|floatformat:0 }} F{% else %}—{% endif %}
+                </td>
+                <td class="cell-actions">
+                    <a href="{% url 'inventory:item_detail' item.pk %}" class="btn-icon" title="Voir">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{% url 'inventory:item_update' item.pk %}" class="btn-icon" title="Modifier">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
+
 {% include "partials/_pagination.html" %}
 
 {% else %}
 <div class="ap-card">
     <div class="ap-placeholder">
         <i class="bi bi-box-seam"></i>
-        <h3>Aucun article</h3>
-        <p>Ajoutez vos tissus, fils et accessoires pour suivre votre stock.</p>
-        <a href="{% url 'inventory:item_create' %}" class="btn btn-ap-primary mt-3">
+        <h3>{% if q or category or low_filter %}Aucun résultat{% else %}Aucun article en stock{% endif %}</h3>
+        {% if q or category or low_filter %}
+        <p>Aucun article ne correspond à vos critères.</p>
+        <a href="{% url 'inventory:item_list' %}" class="btn-ap-outline mt-3">Voir tous les articles</a>
+        {% else %}
+        <p>Commencez par ajouter vos tissus, fils et accessoires.</p>
+        <a href="{% url 'inventory:item_create' %}" class="btn-ap-primary mt-3">
             <i class="bi bi-plus-lg me-1"></i> Nouvel article
         </a>
+        {% endif %}
     </div>
 </div>
 {% endif %}

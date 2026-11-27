@@ -1,68 +1,92 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% url 'inventory:item_list' as url_items %}
-{% include "partials/_page_hero.html" with hero_greeting="Stocks" hero_title=page_title hero_meta="Définissez les informations de l'article" hero_action_url=url_items hero_action_icon="arrow-left" hero_action_label="Retour aux articles" %}
+<div class="mb-3">
+    <a href="{% url 'inventory:item_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux stocks</span>
+</div>
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
-        <div class="ap-card">
-            <form method="post" novalidate>
-                {% csrf_token %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <div class="ap-form-card">
+                {# Section : Identification #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-box"></i> Détails de l'article</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-8">
-                            <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-                            {{ form.name }}{{ form.name.errors }}
+                    <h3><i class="bi bi-box-seam"></i> Identification</h3>
+                    <div class="ap-form-row">
+                        <div style="grid-column: span 2;">
+                            <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
+                            {{ form.name }}
+                            {{ form.name.errors }}
                         </div>
-                        <div class="col-12 col-md-4">
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
-                            {{ form.category }}{{ form.category.errors }}
+                            {{ form.category }}
                         </div>
-                        <div class="col-12 col-md-4">
+                        <div>
                             <label class="form-label" for="{{ form.unit.id_for_label }}">{{ form.unit.label }}</label>
-                            {{ form.unit }}{{ form.unit.errors }}
-                        </div>
-                        <div class="col-12 col-md-4">
-                            <label class="form-label" for="{{ form.threshold_alert.id_for_label }}">{{ form.threshold_alert.label }}</label>
-                            {{ form.threshold_alert }}{{ form.threshold_alert.errors }}
-                            <div class="form-text">Alerte si quantité ≤ seuil.</div>
-                        </div>
-                        <div class="col-12 col-md-4">
-                            <label class="form-label" for="{{ form.max_quantity.id_for_label }}">{{ form.max_quantity.label }}</label>
-                            {{ form.max_quantity }}{{ form.max_quantity.errors }}
-                            <div class="form-text">Alerte si quantité ≥ maximum.</div>
-                        </div>
-                        <div class="col-12 col-md-4">
-                            <label class="form-label" for="{{ form.purchase_price.id_for_label }}">{{ form.purchase_price.label }}</label>
-                            {{ form.purchase_price }}{{ form.purchase_price.errors }}
+                            {{ form.unit }}
                         </div>
                     </div>
                 </div>
 
+                {# Section : Stock #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-truck"></i> Fournisseur & Notes</h4>
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label class="form-label" for="{{ form.supplier.id_for_label }}">{{ form.supplier.label }}</label>
-                            {{ form.supplier }}{{ form.supplier.errors }}
+                    <h3><i class="bi bi-exclamation-triangle"></i> Seuil et prix</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.threshold_alert.id_for_label }}">{{ form.threshold_alert.label }}</label>
+                            {{ form.threshold_alert }}
+                            {{ form.threshold_alert.errors }}
+                            <div class="ap-text-muted small mt-1">Alerte si quantité ≤ seuil.</div>
                         </div>
-                        <div class="col-12">
+                        <div>
+                            <label class="form-label" for="{{ form.purchase_price.id_for_label }}">{{ form.purchase_price.label }}</label>
+                            {{ form.purchase_price }}
+                            {{ form.purchase_price.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                {# Section : Fournisseur + notes #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-truck"></i> Fournisseur et notes</h3>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.supplier.id_for_label }}">{{ form.supplier.label }}</label>
+                            {{ form.supplier }}
+                        </div>
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
-                            {{ form.notes }}{{ form.notes.errors }}
+                            {{ form.notes }}
                         </div>
                     </div>
                 </div>
 
                 <div class="ap-form-actions">
-                    <a href="{% url 'inventory:item_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                    <a href="{% url 'inventory:item_list' %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}
