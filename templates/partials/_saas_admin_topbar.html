@@ -1,11 +1,14 @@
 <header class="saas-topbar">
     <button class="toggle" id="saasToggle" aria-label="Menu"><i class="bi bi-list"></i></button>
-    <h1 class="h6 mb-0 fw-semibold">{{ page_title|default:"Console SaaS" }}</h1>
+    <h1 class="topbar-title">{{ page_title|default:"Console SaaS" }}</h1>
     <div class="ms-auto d-flex align-items-center gap-3">
-        <span class="badge bg-danger">ÉDITEUR</span>
+        <span class="editor-badge"><i class="bi bi-shield-lock-fill"></i> Éditeur</span>
         <div class="dropdown">
-            <button class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown">
-                <i class="bi bi-person-circle me-1"></i>{{ user.email }}
+            <button class="btn btn-sm btn-light dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                <span class="ap-avatar ap-avatar-sm" style="background: linear-gradient(135deg, var(--ap-brass-500), var(--ap-brass-700));">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </span>
+                <span class="d-none d-sm-inline">{{ user.email }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
                 <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>Mon profil</a></li>

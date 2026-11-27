@@ -1,60 +1,102 @@
 {% extends "base_saas_admin.html" %}
+
+{% block title %}{{ page_title }} — Console SaaS{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div class="d-flex align-items-center gap-3">
-        <a href="{% url 'saas_admin:plan_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
-        <h2 class="h3 mb-0 fw-bold">{{ page_title }}</h2>
-    </div>
+<div class="mb-3">
+    <a href="{% url 'saas_admin:plan_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux formules</span>
 </div>
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
-        <div class="ap-card">
-            <form method="post" novalidate>
-                {% csrf_token %}
-                <div class="row g-3">
-                    <div class="col-12 col-md-8">
-                        <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-                        {{ form.name }}{{ form.name.errors }}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <div class="ap-form-card">
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-tag"></i> Identité de la formule</h3>
+                    <div class="ap-form-row">
+                        <div style="grid-column: span 2;">
+                            <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
+                            {{ form.name }}
+                            {{ form.name.errors }}
+                        </div>
                     </div>
-                    <div class="col-12 col-md-4">
-                        <label class="form-label" for="{{ form.sort_order.id_for_label }}">{{ form.sort_order.label }}</label>
-                        {{ form.sort_order }}{{ form.sort_order.errors }}
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                            {{ form.description }}
+                        </div>
                     </div>
-                    <div class="col-12">
-                        <label class="form-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
-                        {{ form.description }}{{ form.description.errors }}
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label required" for="{{ form.price_monthly.id_for_label }}">{{ form.price_monthly.label }}</label>
-                        {{ form.price_monthly }}{{ form.price_monthly.errors }}
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label" for="{{ form.price_yearly.id_for_label }}">{{ form.price_yearly.label }}</label>
-                        {{ form.price_yearly }}{{ form.price_yearly.errors }}
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <label class="form-label" for="{{ form.max_users.id_for_label }}">{{ form.max_users.label }}</label>
-                        {{ form.max_users }}<div class="form-text">{{ form.max_users.help_text }}</div>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <label class="form-label" for="{{ form.max_orders_per_month.id_for_label }}">{{ form.max_orders_per_month.label }}</label>
-                        {{ form.max_orders_per_month }}<div class="form-text">{{ form.max_orders_per_month.help_text }}</div>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <label class="form-label" for="{{ form.max_clients.id_for_label }}">{{ form.max_clients.label }}</label>
-                        {{ form.max_clients }}<div class="form-text">{{ form.max_clients.help_text }}</div>
-                    </div>
-                    <div class="col-12 mt-3">
-                        <div class="form-check">{{ form.is_active }}<label class="form-check-label" for="{{ form.is_active.id_for_label }}">Formule active</label></div>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.sort_order.id_for_label }}">{{ form.sort_order.label }}</label>
+                            {{ form.sort_order }}
+                            <div class="ap-text-muted small mt-1">Ordre d'affichage (1 en premier).</div>
+                        </div>
                     </div>
                 </div>
+
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-cash-coin"></i> Tarification</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.price_monthly.id_for_label }}">{{ form.price_monthly.label }} *</label>
+                            {{ form.price_monthly }}
+                            {{ form.price_monthly.errors }}
+                            <div class="ap-text-muted small mt-1">FCFA / mois.</div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.price_yearly.id_for_label }}">{{ form.price_yearly.label }}</label>
+                            {{ form.price_yearly }}
+                            <div class="ap-text-muted small mt-1">Total annuel (généralement avec remise).</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-sliders"></i> Limites</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.max_users.id_for_label }}">{{ form.max_users.label }}</label>
+                            {{ form.max_users }}
+                            <div class="ap-text-muted small mt-1">Vide = illimité.</div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.max_orders_per_month.id_for_label }}">{{ form.max_orders_per_month.label }}</label>
+                            {{ form.max_orders_per_month }}
+                            <div class="ap-text-muted small mt-1">Vide = illimité.</div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.max_clients.id_for_label }}">{{ form.max_clients.label }}</label>
+                            {{ form.max_clients }}
+                            <div class="ap-text-muted small mt-1">Vide = illimité.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-check-circle"></i> Statut</h3>
+                    <div class="form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Formule active (visible aux nouveaux inscrits)</label>
+                    </div>
+                </div>
+
                 <div class="ap-form-actions">
-                    <a href="{% url 'saas_admin:plan_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                    <a href="{% url 'saas_admin:plan_list' %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

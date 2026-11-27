@@ -1,45 +1,71 @@
 {% extends "base_saas_admin.html" %}
+
+{% block title %}Ateliers — AtelierPro{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="h3 mb-1 fw-bold">Ateliers</h2>
-        <p class="text-muted small mb-0">Gérez les clients de votre plateforme.</p>
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Clients</div>
+            <h1>Ateliers</h1>
+            <p class="page-subtitle">{{ page_obj.paginator.count|default:tenants|length }} atelier{{ page_obj.paginator.count|default:1|pluralize }} inscrit{{ page_obj.paginator.count|default:1|pluralize }}</p>
+        </div>
     </div>
 </div>
 
-<div class="ap-toolbar mb-3">
-    <form method="get" class="d-flex gap-2 flex-wrap">
-        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Rechercher un atelier…" style="width: 240px;">
-        <select name="status" class="form-select form-select-sm" style="width: 180px;">
-            <option value="">Tous les statuts</option>
-            {% for v, l in status_choices %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
-        </select>
-        <button type="submit" class="btn btn-sm btn-ap-outline"><i class="bi bi-funnel"></i> Filtrer</button>
-    </form>
-</div>
-
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr><th>Atelier</th><th>Statut</th><th>Formule</th><th>Utilisateurs</th><th>Créé le</th><th class="text-end">Actions</th></tr>
-            </thead>
-            <tbody>
-                {% for t in tenants %}
-                <tr>
-                    <td><a href="{% url 'saas_admin:tenant_detail' t.pk %}" class="fw-semibold">{{ t.name }}</a><br><small class="ap-text-muted">{{ t.slug }}</small></td>
-                    <td><span class="ap-badge ap-badge-{% if t.status == 'active' %}success{% elif t.status == 'trial' %}info{% elif t.status == 'suspended' %}danger{% else %}neutral{% endif %}">{{ t.get_status_display }}</span></td>
-                    <td>{% if t.current_subscription %}{{ t.current_subscription.plan.name }}{% else %}—{% endif %}</td>
-                    <td>{{ t.users.count }}</td>
-                    <td class="small">{{ t.created_at|date:"d/m/Y" }}</td>
-                    <td class="text-end"><a href="{% url 'saas_admin:tenant_detail' t.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="6" class="text-center ap-text-muted py-4">Aucun atelier trouvé.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<form method="get" class="ap-toolbar">
+    <div class="toolbar-search">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un atelier…">
     </div>
+    <select name="status" class="form-select">
+        <option value="">Tous les statuts</option>
+        {% for v, l in status_choices %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn-ap-outline"><i class="bi bi-funnel me-1"></i> Filtrer</button>
+</form>
+
+{% if tenants %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Atelier</th>
+                <th>Statut</th>
+                <th>Formule</th>
+                <th style="text-align: right;">Utilisateurs</th>
+                <th>Créé le</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in tenants %}
+            <tr>
+                <td>
+                    <a href="{% url 'saas_admin:tenant_detail' t.pk %}" class="cell-primary">{{ t.name }}</a>
+                    <div class="cell-muted mono" style="font-size:0.75rem;">{{ t.slug }}</div>
+                </td>
+                <td><span class="saas-status {{ t.status }}">{{ t.get_status_display }}</span></td>
+                <td class="cell-muted">{{ t.current_subscription.plan.name|default:"—" }}</td>
+                <td class="mono" style="text-align: right;">{{ t.users.count }}</td>
+                <td class="cell-muted mono">{{ t.created_at|date:"d/m/Y" }}</td>
+                <td class="cell-actions">
+                    <a href="{% url 'saas_admin:tenant_detail' t.pk %}" class="btn-icon" title="Voir">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 {% include "partials/_pagination.html" %}
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-shop"></i>
+        <h3>Aucun atelier trouvé</h3>
+        <p>Les ateliers qui s'inscrivent apparaîtront ici.</p>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

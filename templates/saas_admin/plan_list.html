@@ -1,31 +1,59 @@
 {% extends "base_saas_admin.html" %}
+
+{% block title %}Formules tarifaires — Console SaaS{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="h3 mb-1 fw-bold">Formules tarifaires</h2>
-        <p class="text-muted small mb-0">Gérez les offres proposées aux ateliers.</p>
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Commercial</div>
+            <h1>Formules tarifaires</h1>
+            <p class="page-subtitle">{{ plans|length }} formule{{ plans|length|pluralize }}</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'saas_admin:plan_create' %}" class="btn-ap-primary">
+                <i class="bi bi-plus-lg me-1"></i> Nouvelle formule
+            </a>
+        </div>
     </div>
-    <a href="{% url 'saas_admin:plan_create' %}" class="btn btn-ap-primary"><i class="bi bi-plus-lg me-1"></i> Nouvelle formule</a>
 </div>
 
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr><th>Nom</th><th class="text-end">Prix mensuel</th><th class="text-end">Prix annuel</th><th>Actif</th><th class="text-end">Actions</th></tr>
-            </thead>
-            <tbody>
-                {% for p in plans %}
-                <tr>
-                    <td class="fw-semibold">{{ p.name }}</td>
-                    <td class="text-end">{{ p.price_monthly|floatformat:0 }} F</td>
-                    <td class="text-end">{{ p.price_yearly|floatformat:0 }} F</td>
-                    <td>{% if p.is_active %}<span class="ap-badge ap-badge-success">Oui</span>{% else %}<span class="ap-badge ap-badge-neutral">Non</span>{% endif %}</td>
-                    <td class="text-end"><a href="{% url 'saas_admin:plan_update' p.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td>
-                </tr>
-                {% empty %}<tr><td colspan="5" class="text-center ap-text-muted py-4">Aucune formule.</td></tr>{% endfor %}
-            </tbody>
-        </table>
+{% if plans %}
+<div class="saas-plan-grid">
+    {% for p in plans %}
+    <div class="saas-plan-card {% if not p.is_active %}inactive{% endif %}">
+        {% if not p.is_active %}
+        <span class="plan-inactive-badge">Inactive</span>
+        {% endif %}
+        <h3 class="plan-name">{{ p.name }}</h3>
+        <p class="plan-desc">{{ p.description|default:"—" }}</p>
+
+        <div class="plan-price">{{ p.price_monthly|floatformat:0 }} F</div>
+        <div class="plan-period">/ mois · {{ p.price_yearly|floatformat:0 }} F / an</div>
+
+        <div class="plan-limits">
+            <div class="limit-row"><span>Utilisateurs</span><strong>{{ p.max_users|default:"Illimité" }}</strong></div>
+            <div class="limit-row"><span>Commandes/mois</span><strong>{{ p.max_orders_per_month|default:"Illimité" }}</strong></div>
+            <div class="limit-row"><span>Clients</span><strong>{{ p.max_clients|default:"Illimité" }}</strong></div>
+        </div>
+
+        <div class="plan-actions">
+            <a href="{% url 'saas_admin:plan_update' p.pk %}" class="btn-ap-outline w-100" style="justify-content: center;">
+                <i class="bi bi-pencil me-1"></i> Modifier
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-box"></i>
+        <h3>Aucune formule</h3>
+        <p>Créez la première formule tarifaire.</p>
+        <a href="{% url 'saas_admin:plan_create' %}" class="btn-ap-primary mt-3">
+            <i class="bi bi-plus-lg me-1"></i> Nouvelle formule
+        </a>
     </div>
 </div>
+{% endif %}
 {% endblock %}

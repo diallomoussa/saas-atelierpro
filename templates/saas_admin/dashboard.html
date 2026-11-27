@@ -1,84 +1,109 @@
 {% extends "base_saas_admin.html" %}
+
 {% block title %}Console SaaS — AtelierPro{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="h3 mb-1 fw-bold">Console SaaS</h2>
-        <p class="text-muted small mb-0">Vue d'ensemble de la plateforme AtelierPro.</p>
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Console éditeur</div>
+            <h1>Tableau de bord</h1>
+            <p class="page-subtitle">Vue d'ensemble de votre SaaS — {{ kpis.month_label }}</p>
+        </div>
     </div>
 </div>
 
+{# --- 4 KPIs business --- #}
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="ap-card" style="background: var(--ap-surface); border-left: 4px solid var(--ap-indigo-600);">
-            <div class="stat-label">Ateliers inscrits</div>
-            <div class="stat-value">{{ kpis.total_tenants }}</div>
-            <div class="stat-hint">{{ kpis.active }} actifs · {{ kpis.trials }} en essai</div>
+        <div class="saas-kpi">
+            <div class="kpi-label"><i class="bi bi-shop"></i> Ateliers</div>
+            <div class="kpi-value">{{ kpis.total_tenants }}</div>
+            <div class="kpi-hint"><strong>{{ kpis.active }}</strong> actifs · <strong>{{ kpis.trials }}</strong> en essai</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="ap-card" style="background: var(--ap-surface); border-left: 4px solid var(--ap-brass-500);">
-            <div class="stat-label">MRR (Revenu récurrent)</div>
-            <div class="stat-value">{{ kpis.mrr|floatformat:0 }} <small>FCFA</small></div>
-            <div class="stat-hint">ARR estimé : {{ kpis.arr|floatformat:0 }} FCFA</div>
+        <div class="saas-kpi">
+            <div class="kpi-label"><i class="bi bi-cash-stack"></i> MRR</div>
+            <div class="kpi-value brass">{{ kpis.mrr|floatformat:0 }} F</div>
+            <div class="kpi-hint">ARR estimé : <strong>{{ kpis.arr|floatformat:0 }} F</strong></div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="ap-card" style="background: var(--ap-surface); border-left: 4px solid var(--ap-info);">
-            <div class="stat-label">Essais en cours</div>
-            <div class="stat-value">{{ kpis.trials_running }}</div>
-            <div class="stat-hint">Taux de conversion : {{ kpis.conversion_rate }}%</div>
+        <div class="saas-kpi">
+            <div class="kpi-label"><i class="bi bi-hourglass-split"></i> Essais actifs</div>
+            <div class="kpi-value">{{ kpis.trials_running }}</div>
+            <div class="kpi-hint">Conversion : <strong>{{ kpis.conversion_rate }}%</strong></div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="ap-card" style="background: var(--ap-surface); border-left: 4px solid var(--ap-success);">
-            <div class="stat-label">Inscriptions (30j)</div>
-            <div class="stat-value">{{ kpis.new_signups_30d }}</div>
-            <div class="stat-hint">Nouveaux ateliers</div>
+        <div class="saas-kpi">
+            <div class="kpi-label"><i class="bi bi-arrow-up-right-circle"></i> Inscriptions 30j</div>
+            <div class="kpi-value">{{ kpis.new_signups_30d }}</div>
+            <div class="kpi-hint">Suspendus : <strong>{{ kpis.suspended }}</strong></div>
         </div>
     </div>
 </div>
 
 <div class="row g-3">
+    {# --- Derniers ateliers --- #}
     <div class="col-12 col-lg-7">
-        <div class="ap-card h-100">
+        <div class="ap-card">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h3 class="ap-card-title mb-0"><i class="bi bi-shop"></i> Derniers ateliers</h3>
-                <a href="{% url 'saas_admin:tenant_list' %}" class="btn btn-sm btn-ap-outline">Voir tout</a>
+                <a href="{% url 'saas_admin:tenant_list' %}" class="btn-ap-outline btn-sm" style="padding: 4px 12px; font-size: 0.78rem;">Voir tout</a>
             </div>
-            <table class="table table-sm align-middle mb-0">
-                <thead><tr><th>Atelier</th><th>Statut</th><th>Formule</th><th>Inscrit le</th></tr></thead>
+            {% if recent_tenants %}
+            <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
                 <tbody>
                     {% for t in recent_tenants %}
                     <tr>
-                        <td><a href="{% url 'saas_admin:tenant_detail' t.pk %}" class="fw-semibold">{{ t.name }}</a></td>
-                        <td><span class="ap-badge ap-badge-{% if t.status == 'active' %}success{% elif t.status == 'trial' %}info{% elif t.status == 'suspended' %}danger{% else %}neutral{% endif %}">{{ t.get_status_display }}</span></td>
-                        <td>{% if t.current_subscription %}{{ t.current_subscription.plan.name }}{% else %}—{% endif %}</td>
-                        <td class="small ap-text-muted">{{ t.created_at|date:"d/m/Y" }}</td>
+                        <td style="padding-left: 24px;">
+                            <a href="{% url 'saas_admin:tenant_detail' t.pk %}" class="cell-primary">{{ t.name }}</a>
+                            <div class="cell-muted" style="font-size:0.75rem;">{{ t.slug }}</div>
+                        </td>
+                        <td>
+                            <span class="saas-status {{ t.status }}">{{ t.get_status_display }}</span>
+                        </td>
+                        <td class="cell-muted mono" style="text-align: right; padding-right: 24px; font-size:0.78rem;">
+                            {{ t.created_at|date:"d/m/Y" }}
+                        </td>
                     </tr>
-                    {% empty %}
-                    <tr><td colspan="4" class="text-center ap-text-muted py-4">Aucun atelier.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
+            {% else %}
+            <p class="ap-text-muted small mb-0">Aucun atelier inscrit.</p>
+            {% endif %}
         </div>
     </div>
+
+    {# --- Audit récent --- #}
     <div class="col-12 col-lg-5">
         <div class="ap-card h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3 class="ap-card-title mb-0"><i class="bi bi-shield-check"></i> Journal d'audit</h3>
-                <a href="{% url 'saas_admin:audit_log' %}" class="btn btn-sm btn-ap-outline">Voir tout</a>
+                <h3 class="ap-card-title mb-0"><i class="bi bi-shield-check"></i> Audit récent</h3>
+                <a href="{% url 'saas_admin:audit_log' %}" class="btn-ap-outline btn-sm" style="padding: 4px 12px; font-size: 0.78rem;">Voir tout</a>
             </div>
-            <ul class="list-unstyled mb-0 small">
+            {% if recent_logs %}
+            <div class="saas-timeline">
                 {% for log in recent_logs %}
-                <li class="border-bottom py-2">
-                    <div class="fw-semibold">{{ log.get_action_display }}</div>
-                    <div class="ap-text-muted">{{ log.actor.email|default:"système" }} · {{ log.created_at|date:"d/m H:i" }}</div>
-                </li>
-                {% empty %}
-                <li class="ap-text-muted py-4 text-center">Aucune action enregistrée.</li>
+                <div class="saas-timeline-item {% if 'suspend' in log.action %}danger{% elif 'reactivat' in log.action %}success{% endif %}">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <span class="timeline-title">{{ log.get_action_display }}</span>
+                            <span class="timeline-time">{{ log.created_at|timesince }} ago</span>
+                        </div>
+                        {% if log.description %}
+                        <p class="timeline-desc">{{ log.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
                 {% endfor %}
-            </ul>
+            </div>
+            {% else %}
+            <p class="ap-text-muted small mb-0">Aucune action enregistrée.</p>
+            {% endif %}
         </div>
     </div>
 </div>
