@@ -1,111 +1,133 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% url 'measurements:garment_type_list' as url_garment_types %}
-{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title=page_title hero_meta="Définissez les champs de mesure pour ce type de vêtement" hero_action_url=url_garment_types hero_action_icon="arrow-left" hero_action_label="Retour aux types" %}
-
 {% include "settings/_settings_tabs.html" with active_tab="garments" %}
 
-<div class="row justify-content-center">
-    <div class="col-12 col-lg-9">
-        <div class="ap-card">
+<div class="mb-3">
+    <a href="{% url 'measurements:garment_type_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux types de vêtements</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <form method="post" novalidate id="garmentTypeForm">
+            {% csrf_token %}
+
             {% if form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
             </div>
             {% endif %}
 
-            <form method="post" novalidate id="garmentTypeForm">
-                {% csrf_token %}
-
+            <div class="ap-form-card">
+                {# --- Métadonnées --- #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-tag"></i> Type de vêtement</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-8">
-                            <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-                            {{ form.name }}{{ form.name.errors }}
+                    <h3><i class="bi bi-tag"></i> Informations générales</h3>
+                    <div class="ap-form-row">
+                        <div style="grid-column: span 2;">
+                            <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
+                            {{ form.name }}
+                            {{ form.name.errors }}
+                            <div class="ap-text-muted small mt-1">Ex. Chemise, Kaftan, Boubou brodé…</div>
                         </div>
-                        <div class="col-12 col-md-4">
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ form.order.id_for_label }}">{{ form.order.label }}</label>
-                            {{ form.order }}{{ form.order.errors }}
-                            <div class="form-text">Ordre d'affichage (1 en premier).</div>
+                            {{ form.order }}
+                            {{ form.order.errors }}
+                            <div class="ap-text-muted small mt-1">Ordre d'affichage (1 en premier).</div>
                         </div>
                     </div>
                 </div>
 
+                {# --- Éditeur de champs --- #}
                 <div class="ap-form-section">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="ap-form-section-title mb-0"><i class="bi bi-list-check"></i> Champs de mesure</h4>
-                        <button type="button" class="btn btn-sm btn-ap-outline" id="addFieldBtn">
+                        <h3 style="margin: 0;"><i class="bi bi-list-check"></i> Champs de mesure</h3>
+                        <button type="button" class="btn-ap-outline btn-sm" id="addFieldBtn" style="padding: 6px 14px; font-size: 0.82rem;">
                             <i class="bi bi-plus-lg me-1"></i> Ajouter un champ
                         </button>
                     </div>
 
                     {{ formset.management_form }}
-
-                    <div id="fieldsetContainer">
+                    <div class="ap-field-editor" id="fieldsetContainer">
                         {% for f in formset %}
-                        <div class="field-row" style="border: 1px solid var(--ap-border); border-radius: var(--ap-radius-lg); padding: 16px; margin-bottom: 12px; background: var(--ap-surface-alt);">
+                        <div class="ap-field-row">
                             {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
-                            <div class="row g-3 align-items-end">
-                                <div class="col-12 col-md-4">
-                                    <label class="form-label small">Clé *</label>
-                                    {{ f.key }}
-                                    {{ f.key.errors }}
-                                </div>
-                                <div class="col-12 col-md-4">
-                                    <label class="form-label small">Libellé *</label>
-                                    {{ f.label }}
-                                    {{ f.label.errors }}
-                                </div>
-                                <div class="col-8 col-md-2">
-                                    <label class="form-label small">Unité</label>
-                                    {{ f.unit }}
-                                    {{ f.unit.errors }}
-                                </div>
-                                <div class="col-4 col-md-2 text-end">
-                                    {% if formset.can_delete %}{{ f.DELETE }}{% endif %}
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-field">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </div>
+                            <div>
+                                <label class="form-label">Clé *</label>
+                                {{ f.key }}
                             </div>
+                            <div>
+                                <label class="form-label">Libellé *</label>
+                                {{ f.label }}
+                            </div>
+                            <div>
+                                <label class="form-label">Unité</label>
+                                {{ f.unit }}
+                            </div>
+                            <button type="button" class="row-delete" title="Supprimer ce champ">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            {% if formset.can_delete %}{{ f.DELETE }}{% endif %}
                         </div>
                         {% endfor %}
+                    </div>
+
+                    <div class="ap-text-muted small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        La <strong>clé</strong> est interne (minuscules, chiffres, tirets). Le <strong>libellé</strong> est affiché à l'utilisateur.
                     </div>
                 </div>
 
                 <div class="ap-form-actions">
-                    <a href="{% url 'measurements:garment_type_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                    <a href="{% url 'measurements:garment_type_list' %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
-            </form>
+            </div>
+        </form>
+    </div>
+
+    {# --- Aperçu en temps réel --- #}
+    <div class="col-12 col-lg-4">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-eye"></i> Aperçu</h3>
+            <div class="ap-schema-preview" id="schemaPreview">
+                <p class="ap-text-muted small mb-0">Aucun champ configuré.</p>
+            </div>
+            <div class="ap-text-muted small mt-3">
+                <i class="bi bi-lightbulb me-1"></i>
+                L'aperçu se met à jour à chaque saisie. Ces champs apparaîtront lors de la prise de mesures.
+            </div>
         </div>
     </div>
 </div>
 
+<!-- Template HTML pour les nouvelles lignes -->
 <template id="emptyFieldTemplate">
-    <div class="field-row" style="border: 1px solid var(--ap-border); border-radius: var(--ap-radius-lg); padding: 16px; margin-bottom: 12px; background: var(--ap-surface-alt);">
-        <div class="row g-3 align-items-end">
-            <div class="col-12 col-md-4">
-                <label class="form-label small">Clé *</label>
-                <input type="text" name="form-__prefix__-key" class="form-control" maxlength="40">
-            </div>
-            <div class="col-12 col-md-4">
-                <label class="form-label small">Libellé *</label>
-                <input type="text" name="form-__prefix__-label" class="form-control" maxlength="80">
-            </div>
-            <div class="col-8 col-md-2">
-                <label class="form-label small">Unité</label>
-                <input type="text" name="form-__prefix__-unit" class="form-control" maxlength="20">
-            </div>
-            <div class="col-4 col-md-2 text-end">
-                <button type="button" class="btn btn-sm btn-outline-danger remove-field"><i class="bi bi-trash"></i></button>
-            </div>
+    <div class="ap-field-row">
+        <div>
+            <label class="form-label">Clé *</label>
+            <input type="text" name="form-__prefix__-key" class="form-control" maxlength="40" placeholder="ex. poitrine">
         </div>
+        <div>
+            <label class="form-label">Libellé *</label>
+            <input type="text" name="form-__prefix__-label" class="form-control" maxlength="80" placeholder="ex. Poitrine">
+        </div>
+        <div>
+            <label class="form-label">Unité</label>
+            <input type="text" name="form-__prefix__-unit" class="form-control" maxlength="20" placeholder="cm">
+        </div>
+        <button type="button" class="row-delete" title="Supprimer ce champ">
+            <i class="bi bi-trash"></i>
+        </button>
         <input type="hidden" name="form-__prefix__-id">
         <input type="hidden" name="form-__prefix__-DELETE">
     </div>
@@ -113,5 +135,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% load static %}{% static 'js/garment_types.js' %}"></script>
+{% load static %}
+<script src="{% static 'js/garment_types.js' %}"></script>
 {% endblock %}

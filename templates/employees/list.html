@@ -1,86 +1,106 @@
 {% extends "base.html" %}
+
 {% block title %}Employés — AtelierPro{% endblock %}
 {% block page_title %}Employés{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Équipe" hero_title="Employés" hero_meta="Gérez votre équipe et suivez les tâches assignées" hero_action_url="/employees/nouveau/" hero_action_icon="person-plus" hero_action_label="Nouvel employé" %}
-
-<div class="ap-toolbar">
-    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
-        <div class="flex-grow-1" style="min-width: 220px; max-width: 400px;">
-            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Nom, prénom ou téléphone…">
-        </div>
+<div class="ap-page-header">
+    <div class="header-row">
         <div>
-            <select name="active" class="form-select" style="min-width: 150px;">
-                <option value="">Tous les statuts</option>
-                <option value="1" {% if active == '1' %}selected{% endif %}>Actifs</option>
-                <option value="0" {% if active == '0' %}selected{% endif %}>Inactifs</option>
-            </select>
+            <div class="page-eyebrow">Équipe</div>
+            <h1>Vos employés</h1>
+            <p class="page-subtitle">{{ employees|length }} membre{{ employees|length|pluralize }} de l'équipe</p>
         </div>
-        <button type="submit" class="btn btn-ap-outline">
-            <i class="bi bi-funnel me-1"></i> Filtrer
-        </button>
-        {% if q or active %}
-        <a href="{% url 'employees:list' %}" class="btn btn-outline-secondary" title="Réinitialiser">
-            <i class="bi bi-x-lg"></i>
-        </a>
-        {% endif %}
-    </form>
-</div>
-
-{% if employees %}
-<div class="ap-card p-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Employé</th>
-                    <th>Fonction</th>
-                    <th>Téléphone</th>
-                    <th>Statut</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for e in employees %}
-                <tr>
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="ap-avatar">
-                                {% if e.photo %}
-                                    <img src="{{ e.photo.url }}" alt="{{ e.get_full_name }}">
-                                {% else %}
-                                    {{ e.first_name|first|upper }}{{ e.last_name|first|upper }}
-                                {% endif %}
-                            </div>
-                            <a href="{% url 'employees:detail' e.pk %}" class="fw-semibold text-decoration-none" style="color: var(--ap-text);">
-                                {{ e.get_full_name }}
-                            </a>
-                        </div>
-                    </td>
-                    <td>{{ e.get_function_display }}</td>
-                    <td class="ap-mono">{{ e.phone|default:"—" }}</td>
-                    <td>
-                        {% if e.is_active %}<span class="ap-badge ap-badge-success">Actif</span>
-                        {% else %}<span class="ap-badge ap-badge-neutral">Inactif</span>{% endif %}
-                    </td>
-                    <td class="text-end text-nowrap">
-                        <a href="{% url 'employees:detail' e.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir">
-                            <i class="bi bi-eye"></i>
-                        </a>
-                        <a href="{% url 'employees:update' e.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
-                            <i class="bi bi-pencil"></i>
-                        </a>
-                        <a href="{% url 'employees:delete' e.pk %}" class="btn btn-sm btn-outline-danger" title="Archiver">
-                            <i class="bi bi-trash"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="page-actions">
+            <a href="{% url 'employees:create' %}" class="btn-ap-primary">
+                <i class="bi bi-plus-lg me-1"></i> Nouvel employé
+            </a>
+        </div>
     </div>
 </div>
+
+{# --- Filtres pills --- #}
+<div class="ap-filter-pills">
+    <a href="{% url 'employees:list' %}{% if q %}?q={{ q }}{% endif %}"
+       class="pill {% if not active %}active{% endif %}">
+        Tous
+    </a>
+    <a href="{% url 'employees:list' %}?active=1{% if q %}&q={{ q }}{% endif %}"
+       class="pill {% if active == '1' %}active{% endif %}">
+        <i class="bi bi-check-circle me-1"></i> Actifs
+    </a>
+    <a href="{% url 'employees:list' %}?active=0{% if q %}&q={{ q }}{% endif %}"
+       class="pill {% if active == '0' %}active{% endif %}">
+        <i class="bi bi-pause-circle me-1"></i> Inactifs
+    </a>
+</div>
+
+<form method="get" class="ap-toolbar">
+    <div class="toolbar-search">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" value="{{ q }}"
+               class="form-control" placeholder="Rechercher par nom, prénom ou téléphone…">
+    </div>
+    <input type="hidden" name="active" value="{{ active }}">
+    <button type="submit" class="btn-ap-outline"><i class="bi bi-search me-1"></i> Rechercher</button>
+</form>
+
+{% if employees %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Employé</th>
+                <th>Fonction</th>
+                <th>Téléphone</th>
+                <th style="text-align: right;">Salaire mensuel</th>
+                <th>Statut</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in employees %}
+            <tr>
+                <td>
+                    <div class="ap-identity">
+                        <span class="ap-avatar">{{ e.first_name|first|upper }}{{ e.last_name|first|upper }}</span>
+                        <div class="identity-info">
+                            <a href="{% url 'employees:detail' e.pk %}" class="name">{{ e.get_full_name }}</a>
+                            {% if e.hire_date %}
+                            <div class="meta">Depuis {{ e.hire_date|date:"d/m/Y" }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td><span class="ap-badge ap-badge-info">{{ e.get_function_display }}</span></td>
+                <td class="mono cell-muted">{{ e.phone|default:"—" }}</td>
+                <td class="mono" style="text-align: right;">
+                    {% if e.monthly_salary %}{{ e.monthly_salary|floatformat:0 }} F{% else %}—{% endif %}
+                </td>
+                <td>
+                    {% if e.is_active %}
+                    <span class="ap-badge ap-badge-success">Actif</span>
+                    {% else %}
+                    <span class="ap-badge ap-badge-neutral">Inactif</span>
+                    {% endif %}
+                </td>
+                <td class="cell-actions">
+                    <a href="{% url 'employees:detail' e.pk %}" class="btn-icon" title="Voir">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{% url 'employees:update' e.pk %}" class="btn-icon" title="Modifier">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'employees:delete' e.pk %}" class="btn-icon btn-icon-danger" title="Archiver">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
 {% include "partials/_pagination.html" %}
 
 {% else %}
@@ -90,11 +110,11 @@
         <h3>{% if q or active %}Aucun résultat{% else %}Aucun employé{% endif %}</h3>
         {% if q or active %}
         <p>Aucun employé ne correspond à vos critères.</p>
-        <a href="{% url 'employees:list' %}" class="btn btn-ap-outline mt-3">Voir tous les employés</a>
+        <a href="{% url 'employees:list' %}" class="btn-ap-outline mt-3">Voir tous les employés</a>
         {% else %}
-        <p>Ajoutez vos couturiers et collaborateurs pour leur assigner des tâches.</p>
-        <a href="{% url 'employees:create' %}" class="btn btn-ap-primary mt-3">
-            <i class="bi bi-person-plus me-1"></i> Nouvel employé
+        <p>Ajoutez vos couturiers et collaborateurs pour assigner les tâches de production.</p>
+        <a href="{% url 'employees:create' %}" class="btn-ap-primary mt-3">
+            <i class="bi bi-plus-lg me-1"></i> Nouvel employé
         </a>
         {% endif %}
     </div>

@@ -2212,3 +2212,197 @@ code, pre, .ap-mono {
     background: var(--ap-info-bg);
     color: #075985;
 }
+/* ==================================================================
+   33. EMPLOYÉS — fiche détail
+   ================================================================== */
+.ap-employee-hero {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-4);
+    margin-bottom: var(--ap-space-4);
+    flex-wrap: wrap;
+}
+.ap-employee-hero .employee-info { flex: 1; min-width: 200px; }
+.ap-employee-hero h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0 0 var(--ap-space-1);
+    letter-spacing: -0.02em;
+}
+.ap-employee-hero .employee-meta {
+    font-size: 0.85rem;
+    color: var(--ap-text-muted);
+    display: flex;
+    gap: var(--ap-space-3);
+    flex-wrap: wrap;
+}
+.ap-employee-hero .employee-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ap-employee-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--ap-space-3);
+    padding-top: var(--ap-space-4);
+    border-top: 1px solid var(--ap-border);
+    margin-top: var(--ap-space-2);
+}
+.ap-employee-kpis .kpi-item { text-align: center; }
+.ap-employee-kpis .kpi-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.ap-employee-kpis .kpi-value {
+    font-family: var(--ap-font-mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ap-text);
+    letter-spacing: -0.02em;
+}
+.ap-employee-kpis .kpi-value.muted {
+    color: var(--ap-text-light);
+    font-weight: 500;
+}
+/* ==================================================================
+   34. PARAMÈTRES — logo + éditeur de champs
+   ================================================================== */
+.ap-logo-preview {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-4);
+    padding: var(--ap-space-4);
+    background: var(--ap-surface-alt);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    margin-top: var(--ap-space-2);
+}
+.ap-logo-preview .logo-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--ap-radius);
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.ap-logo-preview .logo-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+.ap-logo-preview .logo-thumb .logo-placeholder {
+    color: var(--ap-text-light);
+    font-size: 1.5rem;
+}
+.ap-logo-preview .logo-info {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--ap-text-muted);
+}
+
+/* Éditeur de champs (garment_type_form) */
+.ap-field-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ap-space-2);
+    margin-bottom: var(--ap-space-3);
+}
+.ap-field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 100px 40px;
+    gap: var(--ap-space-2);
+    align-items: end;
+    background: var(--ap-surface-alt);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: var(--ap-space-3);
+    transition: border-color var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-field-row:hover {
+    border-color: var(--ap-border-strong);
+}
+.ap-field-row .form-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ap-text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.ap-field-row input {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+}
+.ap-field-row .row-delete {
+    background: transparent;
+    border: 1px solid var(--ap-border-strong);
+    color: var(--ap-text-muted);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ap-radius);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-field-row .row-delete:hover {
+    background: var(--ap-danger-bg);
+    border-color: var(--ap-danger);
+    color: var(--ap-danger);
+}
+@media (max-width: 768px) {
+    .ap-field-row {
+        grid-template-columns: 1fr 1fr;
+    }
+    .ap-field-row > :nth-child(3) {
+        grid-column: 1 / 2;
+    }
+    .ap-field-row > :nth-child(4) {
+        grid-column: 2 / 3;
+        justify-self: end;
+    }
+}
+
+/* Aperçu du schéma de champs (côté) */
+.ap-schema-preview {
+    background: var(--ap-surface-alt);
+    border-radius: var(--ap-radius);
+    padding: var(--ap-space-4);
+    font-size: 0.82rem;
+    color: var(--ap-text-muted);
+}
+.ap-schema-preview h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0 0 var(--ap-space-2);
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-2);
+}
+.ap-schema-preview h4 i {
+    color: var(--ap-indigo-600);
+}
+.ap-schema-preview ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.ap-schema-preview ul li {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--ap-border);
+    font-family: var(--ap-font-mono);
+    font-size: 0.78rem;
+}
+.ap-schema-preview ul li:last-child { border-bottom: none; }

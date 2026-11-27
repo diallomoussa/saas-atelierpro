@@ -1,30 +1,26 @@
 {% extends "base.html" %}
+
 {% block title %}Archiver un employé — AtelierPro{% endblock %}
 {% block page_title %}Archiver l'employé{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Employés" hero_title="Archiver l'employé" hero_meta=object.get_full_name hero_action_url="/employees/" hero_action_icon="arrow-left" hero_action_label="Retour aux employés" %}
-
-<div class="row justify-content-center mt-4">
-    <div class="col-12 col-lg-6">
-        <div class="ap-danger-card">
-            <div class="ap-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <h2 class="ap-page-title" style="font-size: 18px;">Confirmer l'archivage</h2>
-            <p class="ap-text-muted small mb-4">
-                Vous êtes sur le point d'archiver l'employé <strong class="text-dark">{{ object.get_full_name }}</strong>.
-            </p>
-            <div class="ap-alert ap-alert-info mb-4" style="font-size: 13px;">
-                <div class="ap-alert-icon"><i class="bi bi-info-circle-fill"></i></div>
-                <div class="ap-alert-text">
-                    L'employé disparaîtra des listes, mais son historique de tâches assignées sera conservé.
-                </div>
-            </div>
-            <form method="post" class="d-flex justify-content-end gap-2">
-                {% csrf_token %}
-                <a href="{% url 'employees:list' %}" class="btn btn-outline-secondary">Annuler</a>
-                <button type="submit" class="btn btn-danger">Archiver l'employé</button>
-            </form>
-        </div>
+<div class="ap-confirm-card">
+    <div class="ap-confirm-icon">
+        <i class="bi bi-exclamation-triangle"></i>
     </div>
+    <h2>Archiver « {{ object.get_full_name }} » ?</h2>
+    <p class="confirm-message">
+        L'employé sera retiré de la liste mais son historique de tâches
+        assignées reste conservé en base.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="confirm-actions">
+            <a href="{% url 'employees:list' %}" class="btn-ap-outline">Annuler</a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-archive me-1"></i> Archiver
+            </button>
+        </div>
+    </form>
 </div>
 {% endblock %}

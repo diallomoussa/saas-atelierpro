@@ -1,123 +1,122 @@
 {% extends "base.html" %}
+
 {% block title %}{{ employee.get_full_name }} — AtelierPro{% endblock %}
 {% block page_title %}{{ employee.get_full_name }}{% endblock %}
 
 {% block content %}
-{% url 'employees:update' employee.pk as url_edit %}
-{% url 'employees:update' employee.pk as url_edit %}
-{% url 'employees:payment_create' employee.pk as url_payment %}
-{% include "partials/_page_hero.html" with hero_greeting="Fiche employé" hero_title=employee.get_full_name hero_meta=employee.get_function_display hero_action_url=url_payment hero_action_icon="cash-coin" hero_action_label="Enregistrer un paiement" hero_action_url_2=url_edit hero_action_icon_2="pencil" hero_action_label_2="Modifier" %}
+<div class="mb-3">
+    <a href="{% url 'employees:list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à l'équipe</span>
+</div>
 
-<div class="row g-3">
-    <div class="col-12 col-lg-5">
-        <div class="ap-card">
-            <h3 class="ap-card-title"><i class="bi bi-person-vcard"></i> Informations</h3>
-            <div class="d-flex align-items-center gap-3 mt-3 mb-3 pb-3" style="border-bottom: 1px solid var(--ap-border);">
-                <div class="ap-avatar ap-avatar-lg" style="width: 64px; height: 64px; font-size: 22px;">
-                    {% if employee.photo %}
-                        <img src="{{ employee.photo.url }}" alt="{{ employee.get_full_name }}">
-                    {% else %}
-                        {{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}
-                    {% endif %}
-                </div>
-                <div>
-                    <div class="fw-bold fs-5">{{ employee.get_full_name }}</div>
-                    <div class="ap-text-muted small">{{ employee.get_function_display }}</div>
-                </div>
+{# --- En-tête premium --- #}
+<div class="ap-detail-header">
+    <div class="ap-employee-hero">
+        <span class="ap-avatar ap-avatar-lg">{{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}</span>
+        <div class="employee-info">
+            <h2>{{ employee.get_full_name }}</h2>
+            <div class="employee-meta">
+                <span><i class="bi bi-briefcase"></i> {{ employee.get_function_display }}</span>
+                {% if employee.phone %}<span><i class="bi bi-telephone"></i> {{ employee.phone }}</span>{% endif %}
+                {% if employee.hire_date %}<span><i class="bi bi-calendar-event"></i> Depuis {{ employee.hire_date|date:"d/m/Y" }}</span>{% endif %}
+                {% if employee.is_active %}
+                <span class="ap-badge ap-badge-success">Actif</span>
+                {% else %}
+                <span class="ap-badge ap-badge-neutral">Inactif</span>
+                {% endif %}
             </div>
-
-            <dl class="row small mb-0">
-                <dt class="col-5 ap-text-muted">Téléphone</dt>
-                <dd class="col-7 ap-mono">{{ employee.phone|default:"—" }}</dd>
-
-                <dt class="col-5 ap-text-muted">Adresse</dt>
-                <dd class="col-7">{{ employee.address|linebreaksbr|default:"—" }}</dd>
-
-                <dt class="col-5 ap-text-muted">Date d'embauche</dt>
-                <dd class="col-7">{{ employee.hire_date|date:"d/m/Y"|default:"—" }}</dd>
-
-                <dt class="col-5 ap-text-muted">Rémunération</dt>
-                <dd class="col-7">
-                    {% if employee.salary_type == 'monthly' %}
-                        {{ employee.monthly_salary|floatformat:0 }} FCFA / mois
-                    {% else %}
-                        {{ employee.price_per_complet|floatformat:0 }} FCFA / complet
-                    {% endif %}
-                </dd>
-
-                <dt class="col-5 ap-text-muted">Statut</dt>
-                <dd class="col-7">
-                    {% if employee.is_active %}<span class="ap-badge ap-badge-success">Actif</span>
-                    {% else %}<span class="ap-badge ap-badge-neutral">Inactif</span>{% endif %}
-                </dd>
-            </dl>
-            {% if employee.notes %}
-            <hr class="my-3">
-            <p class="small mb-0">{{ employee.notes|linebreaksbr }}</p>
-            {% endif %}
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'employees:update' employee.pk %}" class="btn-ap-outline">
+                <i class="bi bi-pencil me-1"></i> Modifier
+            </a>
+            <a href="{% url 'employees:delete' employee.pk %}" class="btn-icon btn-icon-danger" title="Archiver">
+                <i class="bi bi-trash"></i>
+            </a>
         </div>
     </div>
 
-    <div class="col-12 col-lg-7">
-        <div class="ap-card h-100">
-            <h3 class="ap-card-title"><i class="bi bi-list-task"></i> Tâches assignées</h3>
-            <p class="ap-card-subtitle">Commandes et étapes en cours.</p>
-
-            {% if assignments %}
-            <ul class="ap-activity-list mt-3">
-                {% for p in assignments %}
-                <li class="ap-activity-item">
-                    <a href="{% url 'orders:detail' p.order.pk %}" class="ap-activity-link">
-                        <div class="ap-activity-body">
-                            <span class="ap-activity-title">{{ p.stage.name }} — {{ p.order.reference }}</span>
-                            <span class="ap-activity-meta">{{ p.order.client.get_full_name }}</span>
-                        </div>
-                        <span class="ap-badge {% if p.status == 'done' %}ap-badge-success{% elif p.status == 'in_progress' %}ap-badge-warning{% else %}ap-badge-neutral{% endif %}">
-                            {{ p.get_status_display }}
-                        </span>
-                    </a>
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <div class="ap-empty mt-4">
-                <i class="bi bi-clipboard-x"></i>
-                <p>Aucune tâche assignée à cet employé.</p>
+    {# --- KPIs --- #}
+    <div class="ap-employee-kpis">
+        <div class="kpi-item">
+            <div class="kpi-label">Salaire mensuel</div>
+            <div class="kpi-value {% if not employee.monthly_salary %}muted{% endif %}">
+                {% if employee.monthly_salary %}{{ employee.monthly_salary|floatformat:0 }}{% else %}—{% endif %}
             </div>
-            {% endif %}
+            {% if employee.monthly_salary %}<div class="ap-text-muted small">FCFA</div>{% endif %}
+        </div>
+        <div class="kpi-item">
+            <div class="kpi-label">Tâches assignées</div>
+            <div class="kpi-value">{{ assignments|length }}</div>
+        </div>
+        <div class="kpi-item">
+            <div class="kpi-label">Ancienneté</div>
+            <div class="kpi-value {% if not employee.hire_date %}muted{% endif %}">
+                {% if employee.hire_date %}
+                    {{ employee.hire_date|timesince|truncatewords:1 }}
+                {% else %}—{% endif %}
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Section Paiements -->
-<div class="ap-card mt-3">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h3 class="ap-card-title mb-0"><i class="bi bi-cash-coin"></i> Paiements</h3>
-        <a href="{% url 'employees:payment_create' employee.pk %}" class="btn btn-sm btn-ap-primary">
-            <i class="bi bi-plus-lg me-1"></i> Nouveau paiement
-        </a>
+{# --- Grille --- #}
+<div class="row g-3">
+    {# --- Tâches assignées --- #}
+    <div class="col-12 col-lg-8">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-list-task"></i> Tâches assignées</h3>
+            {% if assignments %}
+            <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
+                <thead>
+                    <tr>
+                        <th style="padding-left: 24px;">Commande</th>
+                        <th>Étape</th>
+                        <th>Statut</th>
+                        <th style="padding-right: 24px; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in assignments %}
+                    <tr>
+                        <td style="padding-left: 24px;">
+                            <a href="{% url 'orders:detail' p.order.pk %}" class="cell-primary mono">{{ p.order.reference }}</a>
+                        </td>
+                        <td>{{ p.stage.name }}</td>
+                        <td>
+                            {% if p.status == 'done' %}<span class="ap-badge ap-badge-success">Terminée</span>
+                            {% elif p.status == 'in_progress' %}<span class="ap-badge ap-badge-warning">En cours</span>
+                            {% else %}<span class="ap-badge ap-badge-neutral">En attente</span>{% endif %}
+                        </td>
+                        <td style="padding-right: 24px; text-align: right;">
+                            <a href="{% url 'orders:detail' p.order.pk %}" class="btn-icon" title="Voir la commande">
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="ap-text-muted small mb-0">
+                Aucune tâche assignée pour le moment. Les tâches apparaissent ici quand vous assignez cet employé à une étape de production d'une commande.
+            </p>
+            {% endif %}
+        </div>
     </div>
-    {% if payments %}
-    <table class="table table-sm align-middle mb-0 mt-3">
-        <thead>
-            <tr><th>Date</th><th>Type</th><th>Période</th><th class="text-end">Montant</th></tr>
-        </thead>
-        <tbody>
-            {% for p in payments %}
-            <tr>
-                <td class="small">{{ p.payment_date|date:"d/m/Y" }}</td>
-                <td><span class="ap-badge ap-badge-neutral">{{ p.get_payment_type_display }}</span></td>
-                <td class="small ap-text-muted">{{ p.reference_period|default:"—" }}</td>
-                <td class="text-end fw-semibold ap-mono text-success">{{ p.amount|floatformat:0 }} F</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <div class="ap-empty ap-empty-sm mt-3">
-        <i class="bi bi-cash-stack"></i>
-        <p>Aucun paiement enregistré</p>
+
+    {# --- Notes --- #}
+    <div class="col-12 col-lg-4">
+        <div class="ap-card h-100">
+            <h3 class="ap-card-title"><i class="bi bi-sticky"></i> Notes</h3>
+            {% if employee.notes %}
+            <p class="small mb-0">{{ employee.notes|linebreaksbr }}</p>
+            {% else %}
+            <p class="ap-text-muted small mb-0">Aucune note.</p>
+            {% endif %}
+        </div>
     </div>
-    {% endif %}
 </div>
 {% endblock %}

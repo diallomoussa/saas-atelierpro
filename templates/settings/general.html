@@ -1,146 +1,196 @@
 {% extends "base.html" %}
+
 {% block title %}Paramètres — AtelierPro{% endblock %}
 {% block page_title %}Paramètres{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Configuration" hero_title="Paramètres" hero_meta="Identité, coordonnées et documents imprimés de votre atelier" %}
-
 {% include "settings/_settings_tabs.html" with active_tab="general" %}
+
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Configuration</div>
+            <h1>Paramètres généraux</h1>
+            <p class="page-subtitle">Identité, coordonnées et documents de votre atelier</p>
+        </div>
+    </div>
+</div>
 
 <div class="row g-3">
     <div class="col-12 col-lg-8">
-        <div class="ap-card">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
             {% if name_form.non_field_errors or settings_form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>
                     {% for e in name_form.non_field_errors %}{{ e }}<br>{% endfor %}
                     {% for e in settings_form.non_field_errors %}{{ e }}<br>{% endfor %}
                 </div>
             </div>
             {% endif %}
 
-            <form method="post" enctype="multipart/form-data" novalidate>
-                {% csrf_token %}
-
+            <div class="ap-form-card">
+                {# --- Identité --- #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-shop"></i> Identité de l'atelier</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-8">
-                            <label class="form-label required" for="{{ name_form.name.id_for_label }}">{{ name_form.name.label }}</label>
-                            {{ name_form.name }}{{ name_form.name.errors }}
+                    <h3><i class="bi bi-shop"></i> Identité de l'atelier</h3>
+                    <div class="ap-form-row">
+                        <div style="grid-column: span 2;">
+                            <label class="form-label" for="{{ name_form.name.id_for_label }}">{{ name_form.name.label }} *</label>
+                            {{ name_form.name }}
+                            {{ name_form.name.errors }}
                         </div>
-                        <div class="col-12 col-md-4">
-                            <label class="form-label">Identifiant (slug)</label>
-                            <input class="form-control" value="{{ current_tenant.slug }}" readonly>
-                            <div class="form-text">Non modifiable.</div>
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label">Identifiant (URL)</label>
+                            <input class="form-control" value="{{ current_tenant.slug }}" readonly disabled>
+                            <div class="ap-text-muted small mt-1">Non modifiable — utilisé dans les URLs.</div>
                         </div>
-                        <div class="col-12">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="ap-avatar ap-avatar-lg" style="width: 72px; height: 72px; font-size: 24px; background: var(--ap-surface); border: 1px solid var(--ap-border);">
-                                    {% if current_tenant.tenant_settings.logo %}
-                                        <img src="{{ current_tenant.tenant_settings.logo.url }}" alt="Logo">
-                                    {% else %}
-                                        <i class="bi bi-image" style="color: var(--ap-text-light);"></i>
-                                    {% endif %}
+                    </div>
+
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ settings_form.logo.id_for_label }}">{{ settings_form.logo.label }}</label>
+                            {{ settings_form.logo }}
+                            {{ settings_form.logo.errors }}
+                            <div class="ap-text-muted small mt-1">PNG, JPG ou SVG · 2 Mo maximum.</div>
+
+                            {% if current_tenant.tenant_settings.logo %}
+                            <div class="ap-logo-preview">
+                                <div class="logo-thumb">
+                                    <img src="{{ current_tenant.tenant_settings.logo.url }}" alt="Logo actuel">
                                 </div>
-                                <div class="flex-grow-1">
-                                    <label class="form-label" for="{{ settings_form.logo.id_for_label }}">Logo de l'atelier</label>
-                                    {{ settings_form.logo }}{{ settings_form.logo.errors }}
-                                    <div class="form-text">Optionnel. PNG, JPG ou SVG. 2 Mo maximum. Ce logo apparaît sur les PDF.</div>
+                                <div class="logo-info">
+                                    Logo actuel. Uploadez un nouveau fichier pour le remplacer.
                                 </div>
                             </div>
+                            {% else %}
+                            <div class="ap-logo-preview">
+                                <div class="logo-thumb">
+                                    <i class="bi bi-image logo-placeholder"></i>
+                                </div>
+                                <div class="logo-info">
+                                    Aucun logo. Il apparaîtra sur les documents imprimés (bons de commande, reçus, fiches).
+                                </div>
+                            </div>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
 
+                {# --- Coordonnées --- #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-telephone"></i> Coordonnées</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
+                    <h3><i class="bi bi-telephone"></i> Coordonnées</h3>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ settings_form.phone.id_for_label }}">{{ settings_form.phone.label }}</label>
-                            {{ settings_form.phone }}{{ settings_form.phone.errors }}
+                            {{ settings_form.phone }}
+                            {{ settings_form.phone.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div>
                             <label class="form-label" for="{{ settings_form.email.id_for_label }}">{{ settings_form.email.label }}</label>
-                            {{ settings_form.email }}{{ settings_form.email.errors }}
+                            {{ settings_form.email }}
+                            {{ settings_form.email.errors }}
                         </div>
-                        <div class="col-12">
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ settings_form.address.id_for_label }}">{{ settings_form.address.label }}</label>
-                            {{ settings_form.address }}{{ settings_form.address.errors }}
+                            {{ settings_form.address }}
+                            {{ settings_form.address.errors }}
+                            <div class="ap-text-muted small mt-1">Affichée sur les documents imprimés.</div>
                         </div>
                     </div>
                 </div>
 
+                {# --- Localisation --- #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-globe2"></i> Paramètres régionaux</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-4">
+                    <h3><i class="bi bi-globe"></i> Localisation</h3>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ settings_form.currency.id_for_label }}">{{ settings_form.currency.label }}</label>
-                            {{ settings_form.currency }}{{ settings_form.currency.errors }}
+                            {{ settings_form.currency }}
+                            {{ settings_form.currency.errors }}
                         </div>
-                        <div class="col-12 col-md-8">
+                        <div>
                             <label class="form-label" for="{{ settings_form.timezone.id_for_label }}">{{ settings_form.timezone.label }}</label>
-                            {{ settings_form.timezone }}{{ settings_form.timezone.errors }}
+                            {{ settings_form.timezone }}
+                            {{ settings_form.timezone.errors }}
                         </div>
                     </div>
                 </div>
 
+                {# --- Documents --- #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-file-earmark-text"></i> Documents imprimés</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
+                    <h3><i class="bi bi-file-earmark-text"></i> Documents imprimés</h3>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ settings_form.default_reference_prefix.id_for_label }}">{{ settings_form.default_reference_prefix.label }}</label>
-                            {{ settings_form.default_reference_prefix }}{{ settings_form.default_reference_prefix.errors }}
-                            <div class="form-text">Ex. CMD → CMD-2026-0001</div>
+                            {{ settings_form.default_reference_prefix }}
+                            {{ settings_form.default_reference_prefix.errors }}
+                            <div class="ap-text-muted small mt-1">Ex. CMD → CMD-2026-0001</div>
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div>
                             <label class="form-label" for="{{ settings_form.receipt_prefix.id_for_label }}">{{ settings_form.receipt_prefix.label }}</label>
-                            {{ settings_form.receipt_prefix }}{{ settings_form.receipt_prefix.errors }}
+                            {{ settings_form.receipt_prefix }}
+                            {{ settings_form.receipt_prefix.errors }}
                         </div>
-                        <div class="col-12">
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ settings_form.payment_terms.id_for_label }}">{{ settings_form.payment_terms.label }}</label>
-                            {{ settings_form.payment_terms }}{{ settings_form.payment_terms.errors }}
-                            <div class="form-text">Mentions imprimées sur les reçus et factures.</div>
+                            {{ settings_form.payment_terms }}
+                            {{ settings_form.payment_terms.errors }}
+                            <div class="ap-text-muted small mt-1">Mentions affichées en pied des reçus et factures.</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="ap-form-actions">
-                    <button type="submit" class="btn btn-ap-primary">
-                        <i class="bi bi-check-lg me-1"></i> Enregistrer les paramètres
+                    <button type="submit" class="btn-ap-primary">
+                        <i class="bi bi-check2 me-1"></i> Enregistrer les paramètres
                     </button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 
+    {# --- Panneau latéral : raccourcis --- #}
     <div class="col-12 col-lg-4">
         <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-info-circle"></i> Informations</h3>
-            <dl class="row mb-0 mt-3 small">
+            <dl class="row mb-0 small">
                 <dt class="col-5 ap-text-muted">Statut</dt>
-                <dd class="col-7"><span class="ap-badge ap-badge-info">{{ current_tenant.get_status_display }}</span></dd>
-                <dt class="col-5 ap-text-muted">Créé le</dt>
-                <dd class="col-7">{{ current_tenant.created_at|date:"d/m/Y" }}</dd>
-                <dt class="col-5 ap-text-muted">Formule</dt>
                 <dd class="col-7">
-                    {% with sub=current_tenant.current_subscription %}
-                        {% if sub %}{{ sub.plan.name }}{% else %}—{% endif %}
-                    {% endwith %}
+                    <span class="ap-badge ap-badge-{% if current_tenant.status == 'active' %}success{% elif current_tenant.status == 'trial' %}info{% elif current_tenant.status == 'suspended' %}danger{% else %}neutral{% endif %}">
+                        {{ current_tenant.get_status_display }}
+                    </span>
                 </dd>
+                <dt class="col-5 ap-text-muted">Créé le</dt>
+                <dd class="col-7 mono">{{ current_tenant.created_at|date:"d/m/Y" }}</dd>
+                {% with sub=current_tenant.current_subscription %}
+                {% if sub %}
+                <dt class="col-5 ap-text-muted">Formule</dt>
+                <dd class="col-7">{{ sub.plan.name }}</dd>
+                {% if sub.is_trial and sub.trial_ends_at %}
+                <dt class="col-5 ap-text-muted">Essai jusqu'au</dt>
+                <dd class="col-7 mono">{{ sub.trial_ends_at|date:"d/m/Y" }}</dd>
+                {% endif %}
+                {% endif %}
+                {% endwith %}
             </dl>
         </div>
+
         <div class="ap-card mt-3">
-            <h3 class="ap-card-title"><i class="bi bi-lightning-charge"></i> Accès rapides</h3>
-            <div class="d-flex flex-column gap-2 mt-3">
-                <a href="{% url 'measurements:garment_type_list' %}" class="btn btn-sm btn-ap-outline w-100">
-                    <i class="bi bi-rulers me-1"></i> Types de vêtements
-                </a>
-                <a href="{% url 'production:stage_list' %}" class="btn btn-sm btn-ap-outline w-100">
-                    <i class="bi bi-gear-wide-connected me-1"></i> Étapes de production
-                </a>
-            </div>
+            <h3 class="ap-card-title"><i class="bi bi-lightning-charge"></i> Configuration avancée</h3>
+            <a href="{% url 'measurements:garment_type_list' %}" class="btn-ap-outline w-100 mb-2" style="justify-content: flex-start;">
+                <i class="bi bi-rulers me-2"></i> Types de vêtements
+            </a>
+            <a href="{% url 'production:stage_list' %}" class="btn-ap-outline w-100" style="justify-content: flex-start;">
+                <i class="bi bi-gear-wide-connected me-2"></i> Étapes de production
+            </a>
         </div>
     </div>
 </div>

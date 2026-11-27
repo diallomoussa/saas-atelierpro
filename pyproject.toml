@@ -27,3 +27,4 @@ DJANGO_SETTINGS_MODULE = "config.settings.dev"
 python_files = ["test_*.py", "*_test.py", "tests.py"]
 testpaths = ["apps", "tests"]
 addopts = "-ra --strict-markers --strict-config"
+# django_db_keepdb = true

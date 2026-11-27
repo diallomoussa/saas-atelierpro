@@ -1,133 +1,109 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% include "partials/_page_hero.html" with hero_greeting="Employés" hero_title=page_title hero_meta="Renseignez les informations de l'employé" hero_action_url="/employees/" hero_action_icon="arrow-left" hero_action_label="Retour aux employés" %}
+<div class="mb-3">
+    <a href="{% url 'employees:list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à l'équipe</span>
+</div>
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
-        <div class="ap-card">
-            <form method="post" enctype="multipart/form-data" novalidate id="employeeForm">
-                {% csrf_token %}
-                
-                <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-person"></i> Identité</h4>
-                    
-                    <div class="d-flex align-items-center gap-3 mb-4">
-                        <div class="ap-avatar ap-avatar-lg" style="width: 72px; height: 72px; font-size: 24px;">
-                            {% if form.instance.photo %}
-                                <img src="{{ form.instance.photo.url }}" alt="Photo employé">
-                            {% elif form.instance.first_name or form.instance.last_name %}
-                                {{ form.instance.first_name|first|upper }}{{ form.instance.last_name|first|upper }}
-                            {% else %}
-                                <i class="bi bi-person-fill"></i>
-                            {% endif %}
-                        </div>
-                        <div class="flex-grow-1">
-                            <label class="form-label" for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
-                            {{ form.photo }}
-                            <div class="form-text">Optionnel. Formats acceptés : JPG, PNG (max 2 Mo).</div>
-                            {{ form.photo.errors }}
-                        </div>
-                    </div>
+        <form method="post" novalidate>
+            {% csrf_token %}
 
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
-                            {{ form.first_name }}{{ form.first_name.errors }}
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <div class="ap-form-card">
+                {# --- Section Identité --- #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-person"></i> Identité</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} *</label>
+                            {{ form.first_name }}
+                            {{ form.first_name.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
-                            {{ form.last_name }}{{ form.last_name.errors }}
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label" for="{{ form.function.id_for_label }}">{{ form.function.label }}</label>
-                            {{ form.function }}{{ form.function.errors }}
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
-                            {{ form.phone }}{{ form.phone.errors }}
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
-                            {{ form.address }}{{ form.address.errors }}
+                        <div>
+                            <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }} *</label>
+                            {{ form.last_name }}
+                            {{ form.last_name.errors }}
                         </div>
                     </div>
                 </div>
 
+                {# --- Section Poste et contact --- #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-cash"></i> Contrat et Rémunération</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
+                    <h3><i class="bi bi-briefcase"></i> Poste et contact</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.function.id_for_label }}">{{ form.function.label }}</label>
+                            {{ form.function }}
+                            {{ form.function.errors }}
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                            {{ form.phone }}
+                            {{ form.phone.errors }}
+                        </div>
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ form.hire_date.id_for_label }}">{{ form.hire_date.label }}</label>
-                            {{ form.hire_date }}{{ form.hire_date.errors }}
+                            {{ form.hire_date }}
+                            {{ form.hire_date.errors }}
                         </div>
-                        
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.salary_type.id_for_label }}">{{ form.salary_type.label }}</label>
-                            {{ form.salary_type }}{{ form.salary_type.errors }}
-                        </div>
+                    </div>
+                </div>
 
-                        <div class="col-12 col-md-6" id="monthly-salary-group">
+                {# --- Section Rémunération --- #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-cash-coin"></i> Rémunération et statut</h3>
+                    <div class="ap-form-row">
+                        <div>
                             <label class="form-label" for="{{ form.monthly_salary.id_for_label }}">{{ form.monthly_salary.label }}</label>
-                            {{ form.monthly_salary }}{{ form.monthly_salary.errors }}
+                            {{ form.monthly_salary }}
+                            {{ form.monthly_salary.errors }}
+                            <div class="ap-text-muted small mt-1">Optionnel — montant en FCFA.</div>
                         </div>
-
-                        <div class="col-12 col-md-6 d-none" id="per-complete-group">
-                            <label class="form-label" for="{{ form.price_per_complet.id_for_label }}">{{ form.price_per_complet.label }}</label>
-                            {{ form.price_per_complet }}{{ form.price_per_complet.errors }}
-                            <div class="form-text">Montant payé par vêtement cousu.</div>
-                        </div>
-
-                        <div class="col-12 mt-3">
+                        <div style="display: flex; align-items: end; padding-bottom: 6px;">
                             <div class="form-check">
                                 {{ form.is_active }}
-                                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Employé actif</label>
+                                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                    Employé actif
+                                </label>
                             </div>
                         </div>
                     </div>
                 </div>
 
+                {# --- Section Notes --- #}
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-sticky"></i> Notes</h4>
-                    <div class="row g-3">
-                        <div class="col-12">
+                    <h3><i class="bi bi-sticky"></i> Notes internes</h3>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
-                            {{ form.notes }}{{ form.notes.errors }}
+                            {{ form.notes }}
+                            {{ form.notes.errors }}
                         </div>
                     </div>
                 </div>
 
                 <div class="ap-form-actions">
-                    <a href="{% url 'employees:list' %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">{{ submit_label }}</button>
+                    <a href="{% url 'employees:list' %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const salaryTypeSelect = document.getElementById("id_salary_type");
-        const monthlyGroup = document.getElementById("monthly-salary-group");
-        const perCompleteGroup = document.getElementById("per-complete-group");
-
-        function toggleSalaryFields() {
-            if (salaryTypeSelect.value === "per_complete") {
-                monthlyGroup.classList.add("d-none");
-                perCompleteGroup.classList.remove("d-none");
-            } else {
-                monthlyGroup.classList.remove("d-none");
-                perCompleteGroup.classList.add("d-none");
-            }
-        }
-
-        salaryTypeSelect.addEventListener("change", toggleSalaryFields);
-        toggleSalaryFields();
-    });
-</script>
 {% endblock %}
