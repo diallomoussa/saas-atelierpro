@@ -10,8 +10,8 @@
     </div>
     <h2>Archiver « {{ object.get_full_name }} » ?</h2>
     <p class="confirm-message">
-        L'employé sera retiré de la liste mais son historique de tâches
-        assignées reste conservé en base.
+        L'employé sera retiré des listes d'assignation, mais son historique de tâches
+        et ses fiches de production resteront conservés en base.
     </p>
     <form method="post">
         {% csrf_token %}

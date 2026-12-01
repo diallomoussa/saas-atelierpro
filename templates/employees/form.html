@@ -4,136 +4,128 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<div class="ap-form-header">
-    <div class="form-breadcrumb">
-        <a href="{% url 'employees:list' %}">Employés</a>
-        <span class="mx-1">/</span>
-        {% if form.instance.pk %}{{ form.instance.get_full_name }}{% else %}Nouveau{% endif %}
-    </div>
-    <h1>{{ page_title }}</h1>
-    <p class="form-subtitle">
-        {% if form.instance.pk %}
-            Modifiez les informations de {{ form.instance.get_full_name }}.
-        {% else %}
-            Ajoutez un nouveau membre à votre équipe.
-        {% endif %}
-    </p>
+<div class="mb-3">
+    <a href="{% url 'employees:list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à l'équipe</span>
 </div>
 
-{% if form.non_field_errors %}
-<div class="ap-alert ap-alert-error mb-4">
-    <i class="bi bi-x-circle-fill"></i>
-    <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
-</div>
-{% endif %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
 
-<form method="post" enctype="multipart/form-data" novalidate>
-    {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
 
-    <div class="ap-form-layout">
-        {# ============ FORMULAIRE (gauche) ============ #}
-        <div class="ap-form-main">
-            <div class="ap-form-card mb-3">
-                {# --- Section Identité --- #}
+            <div class="ap-form-card">
+                {# Section : Photo #}
                 <div class="ap-form-section">
-                    <div class="ap-section-head">
-                        <span class="icon-badge"><i class="bi bi-person"></i></span>
-                        <h3>Identité</h3>
-                    </div>
-                    <div class="ap-form-row">
-                        <div>
-                            <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} *</label>
-                            {{ form.first_name }}
-                            {{ form.first_name.errors }}
+                    <h3><i class="bi bi-camera"></i> Photo</h3>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-auto">
+                            {% if form.instance.photo %}
+                            <img src="{{ form.instance.photo.url }}" alt="Photo"
+                                 style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--ap-border);">
+                            {% else %}
+                            <div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--ap-indigo-500),var(--ap-indigo-700));color:white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;">
+                                {{ form.instance.first_name|first|upper }}{{ form.instance.last_name|first|upper }}
+                            </div>
+                            {% endif %}
                         </div>
-                        <div>
-                            <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }} *</label>
-                            {{ form.last_name }}
-                            {{ form.last_name.errors }}
+                        <div class="col">
+                            {{ form.photo }}
+                            {{ form.photo.errors }}
+                            <div class="ap-text-muted small mt-1">JPG, PNG ou WebP. Taille max 2 Mo.</div>
                         </div>
                     </div>
                 </div>
 
-                {# --- Section Poste et contact --- #}
+                {# Section : Identité #}
                 <div class="ap-form-section">
-                    <div class="ap-section-head">
-                        <span class="icon-badge"><i class="bi bi-briefcase"></i></span>
-                        <h3>Poste et contact</h3>
-                    </div>
+                    <h3><i class="bi bi-person"></i> Identité</h3>
                     <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} *</label>
+                            {{ form.first_name }}{{ form.first_name.errors }}
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }} *</label>
+                            {{ form.last_name }}{{ form.last_name.errors }}
+                        </div>
                         <div>
                             <label class="form-label" for="{{ form.function.id_for_label }}">{{ form.function.label }}</label>
                             {{ form.function }}
-                            {{ form.function.errors }}
                         </div>
+                    </div>
+                </div>
+
+                {# Section : Contact #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-telephone"></i> Contact</h3>
+                    <div class="ap-form-row">
                         <div>
                             <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
                             {{ form.phone }}
-                            {{ form.phone.errors }}
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.hire_date.id_for_label }}">{{ form.hire_date.label }}</label>
+                            {{ form.hire_date }}
                         </div>
                     </div>
                     <div class="ap-form-row full">
                         <div>
                             <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
                             {{ form.address }}
-                            {{ form.address.errors }}
-                        </div>
-                    </div>
-                    <div class="ap-form-row">
-                        <div>
-                            <label class="form-label" for="{{ form.hire_date.id_for_label }}">{{ form.hire_date.label }}</label>
-                            {{ form.hire_date }}
-                            {{ form.hire_date.errors }}
                         </div>
                     </div>
                 </div>
 
-                {# --- Section Rémunération --- #}
+                {# Section : Rémunération #}
                 <div class="ap-form-section">
-                    <div class="ap-section-head">
-                        <span class="icon-badge"><i class="bi bi-cash-coin"></i></span>
-                        <h3>Rémunération et statut</h3>
-                    </div>
-                    <div class="ap-form-row">
-                        <div style="grid-column: span 3;">
+                    <h3><i class="bi bi-cash-coin"></i> Rémunération</h3>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.salary_type.id_for_label }}">{{ form.salary_type.label }} *</label>
                             {{ form.salary_type }}
                             {{ form.salary_type.errors }}
                         </div>
                     </div>
-                    <div class="ap-form-row">
-                        <div>
+                    <div class="ap-form-row" id="salaryAmountRow">
+                        <div id="monthlyFieldWrap">
                             <label class="form-label" for="{{ form.monthly_salary.id_for_label }}">{{ form.monthly_salary.label }}</label>
                             {{ form.monthly_salary }}
                             {{ form.monthly_salary.errors }}
-                            <div class="ap-text-muted small mt-1">Si salaire mensuel.</div>
                         </div>
-                        <div>
+                        <div id="perCompleteFieldWrap">
                             <label class="form-label" for="{{ form.price_per_complet.id_for_label }}">{{ form.price_per_complet.label }}</label>
                             {{ form.price_per_complet }}
                             {{ form.price_per_complet.errors }}
-                            <div class="ap-text-muted small mt-1">Si paiement à la pièce.</div>
-                        </div>
-                    </div>
-                    <div class="ap-form-row">
-                        <div class="form-check" style="padding-top: var(--ap-space-3);">
-                            {{ form.is_active }}
-                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Employé actif</label>
+                            <div class="ap-text-muted small mt-1">Montant payé par vêtement cousu.</div>
                         </div>
                     </div>
                 </div>
 
-                {# --- Section Notes --- #}
+                {# Section : Notes + actif #}
                 <div class="ap-form-section">
-                    <div class="ap-section-head">
-                        <span class="icon-badge"><i class="bi bi-sticky"></i></span>
-                        <h3>Notes internes</h3>
+                    <h3><i class="bi bi-sticky"></i> Notes et statut</h3>
+                    <div class="ap-form-row full">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                Employé actif (visible dans les listes d'assignation)
+                            </label>
+                        </div>
                     </div>
                     <div class="ap-form-row full">
                         <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
                             {{ form.notes }}
-                            {{ form.notes.errors }}
                         </div>
                     </div>
                 </div>
@@ -143,38 +135,12 @@
                     <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
             </div>
-        </div>
-
-        {# ============ SIDEBAR (droite) ============ #}
-        <aside class="ap-form-aside">
-            <div class="ap-photo-card">
-                <div class="photo-large">
-                    {% if form.instance.photo %}
-                    <img src="{{ form.instance.photo.url }}" alt="{{ form.instance.get_full_name }}">
-                    {% else %}
-                    <i class="bi bi-person photo-placeholder-icon"></i>
-                    {% endif %}
-                </div>
-                <div class="photo-upload">
-                    {{ form.photo }}  {# génère juste <input type="file" class="photo-native-input"> caché #}
-                    <label for="{{ form.photo.id_for_label }}">
-                        <i class="bi bi-camera"></i> Changer
-                    </label>
-                </div>
-                <p class="photo-hint">JPG, PNG ou WebP — 2 Mo maximum</p>
-                {{ form.photo.errors }}
-            </div>
-
-            <div class="ap-tip-card">
-                <i class="bi bi-lightbulb-fill"></i>
-                <strong>Conseil</strong>
-                {% if form.instance.pk %}
-                    Vérifiez le mode de rémunération avant de modifier le salaire : les employés à la pièce n'ont pas de salaire mensuel.
-                {% else %}
-                    Choisissez le <strong>mode de rémunération</strong> : salaire mensuel fixe, ou paiement à la pièce pour les couturiers payés au complet.
-                {% endif %}
-            </div>
-        </aside>
+        </form>
     </div>
-</form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% load static %}
+<script src="{% static 'js/employees.js' %}"></script>
 {% endblock %}

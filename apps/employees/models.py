@@ -1,14 +1,15 @@
-"""Modèle Employee."""
+"""Modèle Employee et EmployeePayment."""
 
 from __future__ import annotations
 
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.core.models import TenantAwareModel
-from django.utils import timezone
 from apps.core.validators import validate_positive_amount
+
 
 class Employee(TenantAwareModel):
     """Fiche employé d'un atelier."""
@@ -37,23 +38,20 @@ class Employee(TenantAwareModel):
     )
     first_name = models.CharField("prénom", max_length=80)
     last_name = models.CharField("nom", max_length=80)
-    
-    # NOUVEAU : Photo et Adresse
     photo = models.ImageField(
-        "photo", 
-        upload_to="employees/photos/", 
-        blank=True, 
+        "photo",
+        upload_to="employees/photos/",
+        blank=True,
         null=True,
-        help_text="Optionnel : photo de l'employé."
+        help_text="Optionnel : photo de l'employé.",
     )
-    address = models.TextField("adresse", blank=True)
-
     function = models.CharField(
         "fonction", max_length=20, choices=Function.choices, default=Function.COUTURIER
     )
     phone = models.CharField("téléphone", max_length=30, blank=True)
+    address = models.TextField("adresse", blank=True)
     hire_date = models.DateField("date d'embauche", null=True, blank=True)
-    
+
     salary_type = models.CharField(
         "mode de rémunération",
         max_length=20,
@@ -96,6 +94,7 @@ class Employee(TenantAwareModel):
 
     def get_absolute_url(self) -> str:
         return reverse("employees:detail", kwargs={"pk": self.pk})
+
 
 class EmployeePayment(TenantAwareModel):
     """Paiement de salaire ou rémunération à un employé."""
