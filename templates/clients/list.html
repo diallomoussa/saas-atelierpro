@@ -58,7 +58,13 @@
             <tr>
                 <td>
                     <div class="ap-identity">
-                        <span class="ap-avatar">{{ c.prenom|first|upper }}{{ c.nom|first|upper }}</span>
+                        <span class="ap-avatar">
+                            {% if c.photo %}
+                            <img src="{{ c.photo.url }}" alt="{{ c.get_full_name }}">
+                            {% else %}
+                            {{ c.prenom|first|upper }}{{ c.nom|first|upper }}
+                            {% endif %}
+                        </span>
                         <div class="identity-info">
                             <a href="{% url 'clients:detail' c.pk %}" class="name">{{ c.get_full_name }}</a>
                             {% if c.email %}<div class="meta">{{ c.email }}</div>{% endif %}

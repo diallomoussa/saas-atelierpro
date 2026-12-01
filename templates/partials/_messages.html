@@ -1,13 +1,18 @@
 {% if messages %}
-<ul class="ap-messages">
+<div class="ap-toast-container" id="apToastContainer">
     {% for message in messages %}
-    <li class="ap-alert ap-alert-{{ message.tags|default:'info' }}">
-        {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
-        {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
-        {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-x-circle-fill"></i>
-        {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
-        <span>{{ message }}</span>
-    </li>
+    <div class="ap-toast ap-toast-{{ message.tags|default:'info' }}" role="alert" data-autodismiss="4500">
+        <div class="ap-toast-icon">
+            {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+            {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+            {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-x-circle-fill"></i>
+            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+        </div>
+        <div class="ap-toast-body">{{ message }}</div>
+        <button type="button" class="ap-toast-close" aria-label="Fermer">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
     {% endfor %}
-</ul>
+</div>
 {% endif %}

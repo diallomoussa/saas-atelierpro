@@ -9,7 +9,7 @@
 
     <div class="topbar-spacer"></div>
 
-    {# --- Cloche avec dropdown enrichi --- #}
+    {# --- Cloche --- #}
     <div class="dropdown">
         <button class="topbar-action" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
@@ -23,11 +23,8 @@
         <ul class="dropdown-menu dropdown-menu-end notification-dropdown">
             <li class="notification-dropdown-header">
                 <span>Notifications</span>
-                {% if unread_notifications_count %}
-                <span class="count-badge">{{ unread_notifications_count }}</span>
-                {% endif %}
+                {% if unread_notifications_count %}<span class="count-badge">{{ unread_notifications_count }}</span>{% endif %}
             </li>
-
             {% if recent_notifications %}
                 {% for n in recent_notifications %}
                 <li>
@@ -51,7 +48,6 @@
                 Aucune notification
             </li>
             {% endif %}
-
             <li class="notification-dropdown-footer">
                 <a href="{% url 'notifications:list' %}">
                     Voir toutes les notifications <i class="bi bi-arrow-right ms-1"></i>
@@ -60,10 +56,16 @@
         </ul>
     </div>
 
-    {# --- Menu utilisateur --- #}
+    {# --- Menu utilisateur avec photo --- #}
     <div class="dropdown">
         <button class="user-menu" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="user-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+            <span class="user-avatar">
+                {% if user.photo %}
+                <img src="{{ user.photo.url }}" alt="{{ user.full_name }}">
+                {% else %}
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                {% endif %}
+            </span>
             <span class="user-name d-none d-sm-inline">{{ user.first_name }} {{ user.last_name }}</span>
             <i class="bi bi-chevron-down small"></i>
         </button>

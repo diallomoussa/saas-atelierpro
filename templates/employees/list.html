@@ -63,7 +63,13 @@
             <tr>
                 <td>
                     <div class="ap-identity">
-                        <span class="ap-avatar">{{ e.first_name|first|upper }}{{ e.last_name|first|upper }}</span>
+                        <span class="ap-avatar">
+                            {% if e.photo %}
+                            <img src="{{ e.photo.url }}" alt="{{ e.get_full_name }}">
+                            {% else %}
+                            {{ e.first_name|first|upper }}{{ e.last_name|first|upper }}
+                            {% endif %}
+                        </span>
                         <div class="identity-info">
                             <a href="{% url 'employees:detail' e.pk %}" class="name">{{ e.get_full_name }}</a>
                             {% if e.hire_date %}

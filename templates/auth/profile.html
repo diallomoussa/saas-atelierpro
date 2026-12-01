@@ -46,7 +46,11 @@
             {# En-tête de profil #}
             <div class="ap-profile-header">
                 <div class="ap-profile-avatar">
+                    {% if user.photo %}
+                    <img src="{{ user.photo.url }}" alt="{{ user.full_name }}">
+                    {% else %}
                     {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    {% endif %}
                 </div>
                 <h1 class="ap-profile-name">{{ user.full_name }}</h1>
                 <p class="ap-profile-email">{{ user.email }}</p>

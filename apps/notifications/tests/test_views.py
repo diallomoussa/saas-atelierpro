@@ -39,16 +39,27 @@ def test_list_accessible(logged, ctx):
     assert response.status_code == 200
     assert "Hello" in response.content.decode()
 
-
 @pytest.mark.django_db
 def test_filter_unread(logged, ctx):
     tenant, owner = ctx
-    Notification.objects.create(tenant=tenant, recipient=owner, notification_type=Notification.Type.INFO, title="NonLue")
-    Notification.objects.create(tenant=tenant, recipient=owner, notification_type=Notification.Type.INFO, title="Lue", is_read=True)
-    content = logged.get(reverse("notifications:list") + "?mode=unread").content.decode()
-    assert "NonLue" in content
-    assert ">Lue<" not in content
+    Notification.objects.create(
+        tenant=tenant, recipient=owner,
+        notification_type=Notification.Type.INFO, title="NonLue",
+    )
+    Notification.objects.create(
+        tenant=tenant, recipient=owner,
+        notification_type=Notification.Type.INFO, title="Lue", is_read=True,
+    )
+    response = logged.get(reverse("notifications:list") + "?mode=unread")
 
+    # On vérifie via le contexte (le queryset filtré) plutôt que le HTML brut,
+    # car le dropdown de la cloche affiche les 5 dernières notifications
+    # (lues ou non) via un context processor — comportement attendu.
+    notifications = list(response.context["notifications"])
+    titles = [n.title for n in notifications]
+
+    assert "NonLue" in titles
+    assert "Lue" not in titles
 
 @pytest.mark.django_db
 def test_mark_read(logged, ctx):

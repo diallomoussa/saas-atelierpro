@@ -14,7 +14,13 @@
 {# --- En-tête premium --- #}
 <div class="ap-detail-header">
     <div class="ap-employee-hero">
-        <span class="ap-avatar ap-avatar-lg">{{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}</span>
+        <span class="ap-avatar ap-avatar-lg">
+            {% if employee.photo %}
+            <img src="{{ employee.photo.url }}" alt="{{ employee.get_full_name }}">
+            {% else %}
+            {{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}
+            {% endif %}
+        </span>
         <div class="employee-info">
             <h2>{{ employee.get_full_name }}</h2>
             <div class="employee-meta">

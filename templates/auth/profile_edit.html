@@ -47,7 +47,7 @@
                 <p class="ap-profile-email">Mettez à jour vos informations</p>
             </div>
 
-            <form method="post" novalidate>
+            <form method="post" enctype="multipart/form-data" novalidate>
                 {% csrf_token %}
 
                 {% if form.non_field_errors %}
@@ -58,30 +58,23 @@
                 {% endif %}
 
                 <div class="ap-profile-section">
-                    <h3><i class="bi bi-person"></i> Identité</h3>
-                    <div style="margin-bottom: var(--ap-space-3);">
-                        <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} *</label>
-                        {{ form.first_name }}
-                        {{ form.first_name.errors }}
+                <h3><i class="bi bi-person"></i> Identité</h3>
+                <div class="ap-photo-field" style="margin-bottom: var(--ap-space-3);">
+                    <div class="photo-current">
+                        {% if user.photo %}
+                        <img src="{{ user.photo.url }}" alt="{{ user.full_name }}">
+                        {% else %}
+                        <i class="bi bi-person" style="font-size: 1.5rem;"></i>
+                        {% endif %}
                     </div>
-                    <div style="margin-bottom: var(--ap-space-3);">
-                        <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }} *</label>
-                        {{ form.last_name }}
-                        {{ form.last_name.errors }}
+                    <div class="photo-input-wrap">
+                        <label class="form-label" for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
+                        {{ form.photo }}
+                        {{ form.photo.errors }}
+                        <div class="form-text">Optionnel — JPG, PNG ou WebP.</div>
                     </div>
-                    <div style="margin-bottom: var(--ap-space-3);">
-                        <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
-                        {{ form.email }}
-                        {{ form.email.errors }}
-                    </div>
-                    {% if form.phone %}
-                    <div>
-                        <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
-                        {{ form.phone }}
-                        {{ form.phone.errors }}
-                    </div>
-                    {% endif %}
                 </div>
+                <div style="margin-bottom: var(--ap-space-3);">
 
                 <div class="ap-profile-actions">
                     <button type="submit" class="btn-profile-primary">

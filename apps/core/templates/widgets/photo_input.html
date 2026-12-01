@@ -1,0 +1,8 @@
+<input
+    type="file"
+    name="{{ widget.name }}"
+    id="{{ widget.attrs.id }}"
+    accept="image/*"
+    class="photo-native-input"
+    {% if widget.attrs.aria_label %}aria-label="{{ widget.attrs.aria_label }}"{% endif %}
+>

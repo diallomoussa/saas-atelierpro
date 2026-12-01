@@ -14,7 +14,13 @@
 {# --- En-tête avec identité + actions --- #}
 <div class="ap-detail-header">
     <div class="detail-top">
-        <span class="ap-avatar ap-avatar-lg">{{ client.prenom|first|upper }}{{ client.nom|first|upper }}</span>
+        <span class="ap-avatar ap-avatar-lg">
+            {% if client.photo %}
+            <img src="{{ client.photo.url }}" alt="{{ client.get_full_name }}">
+            {% else %}
+            {{ client.prenom|first|upper }}{{ client.nom|first|upper }}
+            {% endif %}
+        </span>
         <div class="detail-info">
             <h2>{{ client.get_full_name }}</h2>
             <div class="detail-meta">

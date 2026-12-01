@@ -4,31 +4,42 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<div class="mb-3">
-    <a href="{% url 'clients:list' %}" class="btn-icon" title="Retour">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <span class="ms-2 ap-text-muted small">Retour à la liste</span>
+<div class="ap-form-header">
+    <div class="form-breadcrumb">
+        <a href="{% url 'clients:list' %}">Clients</a>
+        <span class="mx-1">/</span>
+        {% if form.instance.pk %}{{ form.instance.get_full_name }}{% else %}Nouveau{% endif %}
+    </div>
+    <h1>{{ page_title }}</h1>
+    <p class="form-subtitle">
+        {% if form.instance.pk %}
+            Modifiez les informations de {{ form.instance.get_full_name }}.
+        {% else %}
+            Ajoutez un nouveau client à votre atelier.
+        {% endif %}
+    </p>
 </div>
 
-<div class="row justify-content-center">
-    <div class="col-12 col-lg-9 col-xl-8">
-        <form method="post" novalidate>
-            {% csrf_token %}
+{% if form.non_field_errors %}
+<div class="ap-alert ap-alert-error mb-4">
+    <i class="bi bi-x-circle-fill"></i>
+    <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+</div>
+{% endif %}
 
-            {% if form.non_field_errors %}
-            <div class="ap-alert ap-alert-error mb-3">
-                <i class="bi bi-x-circle-fill"></i>
-                <div>
-                    {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
-                </div>
-            </div>
-            {% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
 
-            <div class="ap-form-card">
-                {# Section : Identité #}
+    <div class="ap-form-layout">
+        {# ============ FORMULAIRE (gauche) ============ #}
+        <div class="ap-form-main">
+            <div class="ap-form-card mb-3">
+                {# --- Section Identité --- #}
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-person"></i> Identité</h3>
+                    <div class="ap-section-head">
+                        <span class="icon-badge"><i class="bi bi-person"></i></span>
+                        <h3>Identité</h3>
+                    </div>
                     <div class="ap-form-row">
                         <div>
                             <label class="form-label" for="{{ form.nom.id_for_label }}">{{ form.nom.label }} *</label>
@@ -48,9 +59,12 @@
                     </div>
                 </div>
 
-                {# Section : Coordonnées #}
+                {# --- Section Coordonnées --- #}
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-telephone"></i> Coordonnées</h3>
+                    <div class="ap-section-head">
+                        <span class="icon-badge"><i class="bi bi-telephone"></i></span>
+                        <h3>Coordonnées</h3>
+                    </div>
                     <div class="ap-form-row">
                         <div>
                             <label class="form-label" for="{{ form.telephone.id_for_label }}">{{ form.telephone.label }}</label>
@@ -84,9 +98,12 @@
                     </div>
                 </div>
 
-                {# Section : Notes #}
+                {# --- Section Notes --- #}
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-sticky"></i> Notes internes</h3>
+                    <div class="ap-section-head">
+                        <span class="icon-badge"><i class="bi bi-sticky"></i></span>
+                        <h3>Notes internes</h3>
+                    </div>
                     <div class="ap-form-row full">
                         <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
@@ -102,7 +119,40 @@
                     <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
             </div>
-        </form>
+        </div>
+
+        {# ============ SIDEBAR (droite) ============ #}
+        <aside class="ap-form-aside">
+            {# --- Carte photo --- #}
+            <div class="ap-photo-card">
+                <div class="photo-large">
+                    {% if form.instance.photo %}
+                    <img src="{{ form.instance.photo.url }}" alt="{{ form.instance.get_full_name }}">
+                    {% else %}
+                    <i class="bi bi-person photo-placeholder-icon"></i>
+                    {% endif %}
+                </div>
+                <div class="photo-upload">
+                    {{ form.photo }}  {# génère juste <input type="file" class="photo-native-input"> caché #}
+                    <label for="{{ form.photo.id_for_label }}">
+                        <i class="bi bi-camera"></i> Changer
+                    </label>
+                </div>
+                <p class="photo-hint">JPG, PNG ou WebP — 2 Mo maximum</p>
+                {{ form.photo.errors }}
+            </div>
+
+            {# --- Conseil contextuel --- #}
+            <div class="ap-tip-card">
+                <i class="bi bi-lightbulb-fill"></i>
+                <strong>Conseil</strong>
+                {% if form.instance.pk %}
+                    Mettez à jour les coordonnées dès qu'un client change de numéro ou de ville.
+                {% else %}
+                    Remplissez au moins le <strong>nom</strong>. Les autres champs sont optionnels et pourront être complétés plus tard.
+                {% endif %}
+            </div>
+        </aside>
     </div>
-</div>
+</form>
 {% endblock %}

@@ -3379,3 +3379,1068 @@ code, pre, .ap-mono {
     align-items: center;
     gap: 3px;
 }
+/* ==================================================================
+   37. SAAS ADMIN — layout éditeur (console)
+   ================================================================== */
+.saas-shell { min-height: 100vh; display: flex; }
+
+.saas-sidebar {
+    background: linear-gradient(180deg, #060c1c 0%, #0b1428 100%) !important;
+    color: #e5e7eb;
+    width: 260px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(201, 169, 97, 0.12);
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    z-index: 1030;
+    overflow-y: auto;
+}
+@media (max-width: 991px) {
+    .saas-sidebar {
+        transform: translateX(-100%);
+        transition: transform var(--ap-dur-base) var(--ap-ease);
+    }
+    .saas-sidebar.show { transform: translateX(0); }
+}
+.saas-sidebar::-webkit-scrollbar { width: 6px; }
+.saas-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(201, 169, 97, 0.2);
+    border-radius: 3px;
+}
+
+.saas-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-3);
+    padding: var(--ap-space-5);
+    text-decoration: none;
+    color: var(--ap-text-inverse);
+    border-bottom: 1px solid rgba(201, 169, 97, 0.1);
+}
+.saas-brand:hover {
+    text-decoration: none;
+    color: var(--ap-text-inverse);
+    background: rgba(201, 169, 97, 0.05);
+}
+.saas-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ap-radius);
+    box-shadow: 0 0 0 2px rgba(201, 169, 97, 0.3);
+}
+.saas-brand .brand-name {
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    display: block;
+}
+.saas-brand .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 2px 8px;
+    background: var(--ap-brass-500);
+    color: var(--ap-ink-900);
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: var(--ap-radius-full);
+}
+
+.saas-section {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(201, 169, 97, 0.5);
+    padding: var(--ap-space-4) var(--ap-space-4) var(--ap-space-2);
+    font-weight: 700;
+}
+
+.saas-nav { padding: var(--ap-space-2) var(--ap-space-3); flex: 1; }
+
+.saas-link {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-3);
+    padding: var(--ap-space-2) var(--ap-space-3);
+    margin-bottom: 2px;
+    border-radius: var(--ap-radius);
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+    position: relative;
+}
+.saas-link:hover {
+    background: rgba(201, 169, 97, 0.08);
+    color: var(--ap-text-inverse);
+    text-decoration: none;
+}
+.saas-link.active {
+    background: rgba(201, 169, 97, 0.15);
+    color: var(--ap-brass-400);
+    font-weight: 600;
+}
+.saas-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--ap-brass-500);
+}
+.saas-link i {
+    font-size: 1.05rem;
+    width: 20px;
+    text-align: center;
+}
+
+.saas-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin-left: 260px;
+}
+@media (max-width: 991px) {
+    .saas-main { margin-left: 0; }
+}
+
+.saas-topbar {
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--ap-border);
+    padding: 0 var(--ap-space-8);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-4);
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+.saas-topbar .toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: var(--ap-text);
+    padding: var(--ap-space-2);
+    border-radius: var(--ap-radius);
+    cursor: pointer;
+}
+@media (max-width: 991px) {
+    .saas-topbar { padding: 0 var(--ap-space-4); }
+    .saas-topbar .toggle { display: inline-flex; }
+}
+.saas-topbar .topbar-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ap-text);
+}
+.saas-topbar .editor-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: linear-gradient(135deg, var(--ap-brass-500), var(--ap-brass-600));
+    color: var(--ap-ink-900);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: var(--ap-radius-full);
+}
+.saas-topbar .editor-badge i {
+    font-size: 0.85rem;
+}
+
+.saas-content {
+    flex: 1;
+    padding: var(--ap-space-8);
+    max-width: 1440px;
+    width: 100%;
+}
+@media (max-width: 640px) {
+    .saas-content { padding: var(--ap-space-4); }
+}
+
+.saas-footer {
+    border-top: 1px solid var(--ap-border);
+    padding: var(--ap-space-4) var(--ap-space-8);
+    color: var(--ap-text-light);
+    font-size: 0.78rem;
+    text-align: center;
+    background: var(--ap-surface);
+}
+
+/* KPIs SaaS (avec brass) */
+.saas-kpi {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: var(--ap-space-5);
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--ap-shadow-xs);
+    transition: box-shadow var(--ap-dur-base) var(--ap-ease);
+}
+.saas-kpi:hover {
+    box-shadow: var(--ap-shadow-md);
+}
+.saas-kpi::before {
+    content: "";
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,97,0.1), transparent 65%);
+    pointer-events: none;
+}
+.saas-kpi .kpi-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ap-text-muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-2);
+    margin-bottom: var(--ap-space-2);
+}
+.saas-kpi .kpi-label i {
+    color: var(--ap-brass-600);
+    font-size: 0.95rem;
+    background: var(--ap-brass-100);
+    padding: 5px;
+    border-radius: var(--ap-radius-sm);
+}
+.saas-kpi .kpi-value {
+    font-family: var(--ap-font-mono);
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--ap-text);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+.saas-kpi .kpi-value.brass { color: var(--ap-brass-700); }
+.saas-kpi .kpi-hint {
+    font-size: 0.75rem;
+    color: var(--ap-text-light);
+    margin-top: var(--ap-space-1);
+}
+.saas-kpi .kpi-hint strong { color: var(--ap-text-muted); }
+
+/* Badge de statut tenant */
+.saas-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: var(--ap-radius-full);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.saas-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.saas-status.active    { background: var(--ap-success-bg); color: #065f46; }
+.saas-status.trial     { background: var(--ap-info-bg);    color: #075985; }
+.saas-status.suspended { background: var(--ap-danger-bg);  color: #991b1b; }
+.saas-status.cancelled { background: var(--ap-border);     color: var(--ap-text-muted); }
+
+/* Plans (cards) */
+.saas-plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--ap-space-4);
+}
+.saas-plan-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: var(--ap-space-5);
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--ap-shadow-xs);
+    transition: all var(--ap-dur-base) var(--ap-ease);
+}
+.saas-plan-card:hover {
+    box-shadow: var(--ap-shadow-md);
+    transform: translateY(-2px);
+}
+.saas-plan-card.inactive { opacity: 0.6; }
+.saas-plan-card .plan-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ap-text);
+    margin: 0 0 var(--ap-space-1);
+    letter-spacing: -0.02em;
+}
+.saas-plan-card .plan-desc {
+    font-size: 0.85rem;
+    color: var(--ap-text-muted);
+    margin: 0 0 var(--ap-space-4);
+    min-height: 40px;
+}
+.saas-plan-card .plan-price {
+    font-family: var(--ap-font-mono);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ap-brass-700);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+.saas-plan-card .plan-period {
+    font-size: 0.78rem;
+    color: var(--ap-text-muted);
+    margin-bottom: var(--ap-space-4);
+}
+.saas-plan-card .plan-limits {
+    padding-top: var(--ap-space-3);
+    border-top: 1px solid var(--ap-border);
+    margin-bottom: var(--ap-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.82rem;
+}
+.saas-plan-card .plan-limits .limit-row {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ap-text-muted);
+}
+.saas-plan-card .plan-limits .limit-row strong {
+    color: var(--ap-text);
+    font-weight: 600;
+}
+.saas-plan-card .plan-actions {
+    display: flex;
+    gap: var(--ap-space-2);
+}
+.saas-plan-card .plan-inactive-badge {
+    position: absolute;
+    top: var(--ap-space-3);
+    right: var(--ap-space-3);
+    background: var(--ap-border);
+    color: var(--ap-text-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--ap-radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Timeline audit */
+.saas-timeline {
+    position: relative;
+    padding-left: var(--ap-space-8);
+}
+.saas-timeline::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--ap-brass-500) 0%, var(--ap-border) 100%);
+}
+.saas-timeline-item {
+    position: relative;
+    padding-bottom: var(--ap-space-5);
+}
+.saas-timeline-item:last-child { padding-bottom: 0; }
+.saas-timeline-item .timeline-dot {
+    position: absolute;
+    left: calc(-1 * var(--ap-space-8) + 7px);
+    top: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ap-surface);
+    border: 3px solid var(--ap-brass-500);
+    z-index: 1;
+}
+.saas-timeline-item.danger .timeline-dot {
+    border-color: var(--ap-danger);
+}
+.saas-timeline-item.success .timeline-dot {
+    border-color: var(--ap-success);
+}
+.saas-timeline-item .timeline-content {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: var(--ap-space-3) var(--ap-space-4);
+    box-shadow: var(--ap-shadow-xs);
+}
+.saas-timeline-item .timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--ap-space-3);
+    margin-bottom: var(--ap-space-1);
+}
+.saas-timeline-item .timeline-title {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--ap-text);
+}
+.saas-timeline-item .timeline-time {
+    font-size: 0.75rem;
+    color: var(--ap-text-light);
+    white-space: nowrap;
+}
+.saas-timeline-item .timeline-desc {
+    font-size: 0.82rem;
+    color: var(--ap-text-muted);
+    margin: 0;
+}
+.saas-timeline-item .timeline-meta {
+    margin-top: var(--ap-space-2);
+    display: flex;
+    gap: var(--ap-space-2);
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    color: var(--ap-text-light);
+}
+.saas-timeline-item .timeline-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+/* ==================================================================
+   38. PHOTOS — avatars avec images
+   ================================================================== */
+.ap-avatar {
+    overflow: hidden;
+    padding: 0;
+}
+.ap-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.ap-avatar.ap-avatar-lg img {
+    width: 100%;
+    height: 100%;
+}
+
+/* Preview photo dans les formulaires */
+.ap-photo-field {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-4);
+    padding: var(--ap-space-3) 0;
+}
+.ap-photo-field .photo-current {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ap-indigo-500), var(--ap-indigo-700));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px var(--ap-surface), 0 0 0 4px var(--ap-border);
+}
+.ap-photo-field .photo-current img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.ap-photo-field .photo-input-wrap {
+    flex: 1;
+}
+.ap-photo-field .photo-input-wrap input[type="file"] {
+    font-size: 0.85rem;
+    color: var(--ap-text-muted);
+}
+.ap-photo-field .photo-input-wrap .form-text {
+    font-size: 0.75rem;
+    color: var(--ap-text-light);
+    margin-top: 4px;
+}
+
+/* Photo de profil dans le header auth (profile.html) */
+.ap-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.app-topbar .user-avatar {
+    overflow: hidden;
+    padding: 0;
+}
+.app-topbar .user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+/* ==================================================================
+   39. FORMULAIRES PREMIUM — layout 2 colonnes + photo sidebar
+   ================================================================== */
+.ap-form-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: var(--ap-space-5);
+    align-items: start;
+}
+@media (max-width: 991px) {
+    .ap-form-layout { grid-template-columns: 1fr; }
+}
+
+/* En-tête de formulaire */
+.ap-form-header {
+    margin-bottom: var(--ap-space-6);
+}
+.ap-form-header .form-breadcrumb {
+    font-size: 0.78rem;
+    color: var(--ap-text-muted);
+    margin-bottom: var(--ap-space-2);
+}
+.ap-form-header .form-breadcrumb a {
+    color: var(--ap-text-muted);
+    text-decoration: none;
+}
+.ap-form-header .form-breadcrumb a:hover {
+    color: var(--ap-indigo-600);
+}
+.ap-form-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ap-text);
+    margin: 0 0 var(--ap-space-1);
+}
+.ap-form-header .form-subtitle {
+    font-size: 0.9rem;
+    color: var(--ap-text-muted);
+    margin: 0;
+}
+
+/* En-tête de section premium */
+.ap-section-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-3);
+    margin-bottom: var(--ap-space-5);
+}
+.ap-section-head .icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ap-radius);
+    background: var(--ap-indigo-50);
+    color: var(--ap-indigo-600);
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+.ap-section-head h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+/* Photo card (sidebar) */
+.ap-photo-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: var(--ap-space-5);
+    text-align: center;
+    box-shadow: var(--ap-shadow-xs);
+    position: sticky;
+    top: calc(var(--ap-topbar-height) + var(--ap-space-4));
+}
+.ap-photo-card .photo-large {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    margin: 0 auto var(--ap-space-4);
+    background: linear-gradient(135deg, var(--ap-indigo-500), var(--ap-indigo-700));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 2rem;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(59,91,219,0.18), 0 0 0 4px var(--ap-surface), 0 0 0 5px var(--ap-border);
+}
+.ap-photo-card .photo-large img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.ap-photo-card .photo-large .photo-placeholder-icon {
+    font-size: 2rem;
+    opacity: 0.6;
+}
+
+.ap-photo-card .photo-upload label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--ap-surface-alt);
+    border: 1px solid var(--ap-border-strong);
+    border-radius: var(--ap-radius);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ap-text);
+    cursor: pointer;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-photo-card .photo-upload label:hover {
+    background: var(--ap-indigo-50);
+    border-color: var(--ap-indigo-600);
+    color: var(--ap-indigo-600);
+}
+.ap-photo-card .photo-upload input[type="file"] {
+    display: none;
+}
+.ap-photo-card .photo-hint {
+    font-size: 0.72rem;
+    color: var(--ap-text-light);
+    margin-top: var(--ap-space-2);
+    line-height: 1.4;
+}
+
+/* Conseil card */
+.ap-tip-card {
+    background: linear-gradient(135deg, #fef9e7, #fffbeb);
+    border: 1px solid #fde68a;
+    border-radius: var(--ap-radius-lg);
+    padding: var(--ap-space-4);
+    font-size: 0.82rem;
+    color: #78350f;
+    line-height: 1.5;
+    margin-top: var(--ap-space-4);
+}
+.ap-tip-card i {
+    color: var(--ap-brass-600);
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: var(--ap-space-2);
+}
+.ap-tip-card strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #78350f;
+    font-weight: 700;
+}
+
+/* Sur petit écran, la photo apparaît en premier */
+@media (max-width: 991px) {
+    .ap-photo-card { position: static; }
+    .ap-form-layout > .ap-form-aside { order: -1; }
+}
+/* ==================================================================
+   40. FORMULAIRES BOOTSTRAP — styles premium complets
+   ================================================================== */
+
+/* --- Inputs texte, email, number, date, textarea, select --- */
+.form-control,
+.form-select {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    font-family: var(--ap-font-sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--ap-text);
+    background-color: var(--ap-surface);
+    border: 1px solid var(--ap-border-strong);
+    border-radius: var(--ap-radius);
+    transition: border-color var(--ap-dur-fast) var(--ap-ease),
+                box-shadow var(--ap-dur-fast) var(--ap-ease),
+                background-color var(--ap-dur-fast) var(--ap-ease);
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+.form-control:hover,
+.form-select:hover {
+    border-color: #b8b4ad;
+}
+.form-control:focus,
+.form-select:focus {
+    outline: none;
+    border-color: var(--ap-indigo-600);
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.15);
+    background-color: var(--ap-surface);
+}
+.form-control::placeholder {
+    color: var(--ap-text-light);
+    font-weight: 400;
+}
+.form-control:disabled,
+.form-select:disabled {
+    background-color: var(--ap-surface-alt);
+    color: var(--ap-text-light);
+    cursor: not-allowed;
+}
+
+/* Select avec chevron custom */
+.form-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%2378716c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px;
+    padding-right: 36px;
+}
+
+/* Textarea : padding uniforme */
+textarea.form-control {
+    min-height: 80px;
+    resize: vertical;
+}
+
+/* Input date : alignement de l'icône */
+input[type="date"].form-control {
+    position: relative;
+    padding-right: 36px;
+}
+input[type="date"].form-control::-webkit-calendar-picker-indicator {
+    position: absolute;
+    right: 12px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity var(--ap-dur-fast) var(--ap-ease);
+}
+input[type="date"].form-control:hover::-webkit-calendar-picker-indicator {
+    opacity: 1;
+}
+
+/* --- Checkbox premium --- */
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: var(--ap-space-2);
+    padding: 0;
+    min-height: 24px;
+}
+.form-check-input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+    background-color: var(--ap-surface);
+    border: 1.5px solid var(--ap-border-strong);
+    border-radius: 4px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.form-check-input:hover {
+    border-color: var(--ap-indigo-600);
+}
+.form-check-input:checked {
+    background-color: var(--ap-indigo-600);
+    border-color: var(--ap-indigo-600);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2.5 6.5l2 2 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px;
+}
+.form-check-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.15);
+}
+.form-check-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ap-text);
+    cursor: pointer;
+    margin: 0;
+}
+
+/* --- Messages d'erreur sous les champs --- */
+.errorlist,
+.form-error {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0;
+    font-size: 0.78rem;
+    color: var(--ap-danger);
+    font-weight: 500;
+}
+
+/* --- Widget photo custom --- */
+.photo-native-input {
+    display: none !important;
+}
+
+.ap-photo-card .photo-upload {
+    position: relative;
+    display: inline-block;
+}
+
+/* Bouton upload : le label associé à l'input caché */
+.ap-photo-card .photo-upload label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--ap-surface-alt);
+    border: 1px solid var(--ap-border-strong);
+    border-radius: var(--ap-radius);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ap-text);
+    cursor: pointer;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-photo-card .photo-upload label:hover {
+    background: var(--ap-indigo-50);
+    border-color: var(--ap-indigo-600);
+    color: var(--ap-indigo-600);
+}
+.ap-photo-card .photo-upload label i {
+    font-size: 0.95rem;
+}
+/* ==================================================================
+   41. SPINNER DE SOUMISSION (sur les boutons submit)
+   ================================================================== */
+.btn-loading {
+    position: relative;
+    pointer-events: none;
+    color: transparent !important;
+}
+.btn-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: ap-spin 0.7s linear infinite;
+}
+/* Spinner pour bouton outline (fond clair) */
+.btn-loading.btn-ap-outline::after,
+.btn-loading.btn-outline-secondary::after {
+    border: 2px solid rgba(31, 58, 95, 0.2);
+    border-top-color: var(--ap-indigo-600);
+}
+
+@keyframes ap-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ==================================================================
+   42. TOASTS FLOTTANTS (haut-droite)
+   ================================================================== */
+.ap-toast-container {
+    position: fixed;
+    top: calc(var(--ap-topbar-height) + var(--ap-space-3));
+    right: var(--ap-space-6);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ap-space-2);
+    max-width: 380px;
+    pointer-events: none;
+}
+@media (max-width: 640px) {
+    .ap-toast-container {
+        left: var(--ap-space-3);
+        right: var(--ap-space-3);
+        max-width: none;
+    }
+}
+
+.ap-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ap-space-3);
+    padding: var(--ap-space-3) var(--ap-space-4);
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-left: 3px solid var(--ap-info);
+    border-radius: var(--ap-radius);
+    box-shadow: var(--ap-shadow-md);
+    font-size: 0.875rem;
+    color: var(--ap-text);
+    pointer-events: auto;
+    animation: ap-toast-slide-in 0.3s var(--ap-ease);
+    position: relative;
+}
+.ap-toast.ap-toast-success { border-left-color: var(--ap-success); }
+.ap-toast.ap-toast-warning { border-left-color: var(--ap-warning); }
+.ap-toast.ap-toast-error,
+.ap-toast.ap-toast-danger { border-left-color: var(--ap-danger); }
+.ap-toast.ap-toast-info { border-left-color: var(--ap-info); }
+
+.ap-toast .ap-toast-icon {
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    line-height: 1.2;
+}
+.ap-toast.ap-toast-success .ap-toast-icon { color: var(--ap-success); }
+.ap-toast.ap-toast-warning .ap-toast-icon { color: var(--ap-warning); }
+.ap-toast.ap-toast-error .ap-toast-icon,
+.ap-toast.ap-toast-danger .ap-toast-icon { color: var(--ap-danger); }
+.ap-toast.ap-toast-info .ap-toast-icon { color: var(--ap-info); }
+
+.ap-toast .ap-toast-body {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.45;
+}
+
+.ap-toast .ap-toast-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--ap-text-light);
+    font-size: 0.85rem;
+    padding: 2px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-toast .ap-toast-close:hover {
+    background: var(--ap-surface-alt);
+    color: var(--ap-text);
+}
+
+.ap-toast.removing {
+    animation: ap-toast-slide-out 0.25s var(--ap-ease) forwards;
+}
+
+@keyframes ap-toast-slide-in {
+    from {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes ap-toast-slide-out {
+    to {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+}
+
+/* ==================================================================
+   43. EMPTY STATES ILLUSTRÉS
+   ================================================================== */
+.ap-empty {
+    text-align: center;
+    padding: var(--ap-space-12) var(--ap-space-6);
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    box-shadow: var(--ap-shadow-xs);
+}
+.ap-empty .empty-illustration {
+    max-width: 200px;
+    width: 100%;
+    height: auto;
+    margin: 0 auto var(--ap-space-5);
+    display: block;
+    opacity: 0.95;
+}
+.ap-empty h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0 0 var(--ap-space-2);
+    letter-spacing: -0.01em;
+}
+.ap-empty p {
+    font-size: 0.9rem;
+    color: var(--ap-text-muted);
+    margin: 0 auto var(--ap-space-5);
+    max-width: 420px;
+    line-height: 1.55;
+}
+.ap-empty .empty-action {
+    display: inline-flex;
+}
+
+/* Version compacte pour les petits blocs */
+.ap-empty.ap-empty-sm {
+    padding: var(--ap-space-6) var(--ap-space-4);
+    border: none;
+    box-shadow: none;
+    background: transparent;
+}
+.ap-empty.ap-empty-sm .empty-illustration {
+    max-width: 120px;
+    margin-bottom: var(--ap-space-3);
+}
+.ap-empty.ap-empty-sm h3 {
+    font-size: 0.95rem;
+}
+.ap-empty.ap-empty-sm p {
+    font-size: 0.82rem;
+}
+
+/* ==================================================================
+   44. LOADING OVERLAY (POST sur formulaires critiques)
+   ================================================================== */
+.ap-loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 20, 40, 0.35);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 1900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.ap-loading-overlay.active {
+    display: flex;
+}
+
+.ap-loading-overlay .loading-spinner {
+    width: 56px;
+    height: 56px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: ap-spin 0.8s linear infinite;
+}

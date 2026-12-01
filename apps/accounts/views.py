@@ -21,6 +21,7 @@ from apps.accounts.forms import (
     AtelierProPasswordResetForm,
     AtelierSignupForm,
     LoginForm,
+    ProfileEditForm,
 )
 from apps.accounts.models import User
 from apps.tenants.services import register_atelier
@@ -166,4 +167,19 @@ class SignupView(FormView):
             f"Bienvenue, {user.first_name} ! Votre atelier « {tenant.name} » "
             f"a été créé. Essai gratuit de 14 jours activé.",
         )
+        return super().form_valid(form)
+
+
+class ProfileEditView(LoginRequiredMixin, UpdateView):
+    model = User
+    form_class = ProfileEditForm
+    template_name = "auth/profile_edit.html"
+    success_url = reverse_lazy("accounts:profile")
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+    def form_valid(self, form):
+        from django.contrib import messages
+        messages.success(self.request, "Profil mis à jour.")
         return super().form_valid(form)

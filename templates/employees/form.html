@@ -4,36 +4,42 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<div class="mb-3">
-    <a href="{% url 'employees:list' %}" class="btn-icon" title="Retour">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <span class="ms-2 ap-text-muted small">Retour à l'équipe</span>
+<div class="ap-form-header">
+    <div class="form-breadcrumb">
+        <a href="{% url 'employees:list' %}">Employés</a>
+        <span class="mx-1">/</span>
+        {% if form.instance.pk %}{{ form.instance.get_full_name }}{% else %}Nouveau{% endif %}
+    </div>
+    <h1>{{ page_title }}</h1>
+    <p class="form-subtitle">
+        {% if form.instance.pk %}
+            Modifiez les informations de {{ form.instance.get_full_name }}.
+        {% else %}
+            Ajoutez un nouveau membre à votre équipe.
+        {% endif %}
+    </p>
 </div>
 
-<div class="row justify-content-center">
-    <div class="col-12 col-lg-8">
-        <form method="post" novalidate>
-            {% csrf_token %}
+{% if form.non_field_errors %}
+<div class="ap-alert ap-alert-error mb-4">
+    <i class="bi bi-x-circle-fill"></i>
+    <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+</div>
+{% endif %}
 
-            {% if form.non_field_errors %}
-            <div class="ap-alert ap-alert-error mb-3">
-                <i class="bi bi-x-circle-fill"></i>
-                <div>
-                    <strong>Le formulaire contient des erreurs :</strong>
-                    <ul class="mb-0 mt-1" style="padding-left: 20px;">
-                        {% for e in form.non_field_errors %}
-                        <li>{{ e }}</li>
-                        {% endfor %}
-                    </ul>
-                </div>
-            </div>
-            {% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
 
-            <div class="ap-form-card">
+    <div class="ap-form-layout">
+        {# ============ FORMULAIRE (gauche) ============ #}
+        <div class="ap-form-main">
+            <div class="ap-form-card mb-3">
                 {# --- Section Identité --- #}
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-person"></i> Identité</h3>
+                    <div class="ap-section-head">
+                        <span class="icon-badge"><i class="bi bi-person"></i></span>
+                        <h3>Identité</h3>
+                    </div>
                     <div class="ap-form-row">
                         <div>
                             <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} *</label>
@@ -50,7 +56,10 @@
 
                 {# --- Section Poste et contact --- #}
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-briefcase"></i> Poste et contact</h3>
+                    <div class="ap-section-head">
+                        <span class="icon-badge"><i class="bi bi-briefcase"></i></span>
+                        <h3>Poste et contact</h3>
+                    </div>
                     <div class="ap-form-row">
                         <div>
                             <label class="form-label" for="{{ form.function.id_for_label }}">{{ form.function.label }}</label>
@@ -61,6 +70,13 @@
                             <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
                             {{ form.phone }}
                             {{ form.phone.errors }}
+                        </div>
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+                            {{ form.address }}
+                            {{ form.address.errors }}
                         </div>
                     </div>
                     <div class="ap-form-row">
@@ -74,38 +90,45 @@
 
                 {# --- Section Rémunération --- #}
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-cash-coin"></i> Rémunération et statut</h3>
+                    <div class="ap-section-head">
+                        <span class="icon-badge"><i class="bi bi-cash-coin"></i></span>
+                        <h3>Rémunération et statut</h3>
+                    </div>
                     <div class="ap-form-row">
-                        <div>
+                        <div style="grid-column: span 3;">
                             <label class="form-label" for="{{ form.salary_type.id_for_label }}">{{ form.salary_type.label }} *</label>
                             {{ form.salary_type }}
                             {{ form.salary_type.errors }}
-                            <div class="ap-text-muted small mt-1">
-                                Comment l'employé est-il rémunéré ?
-                            </div>
                         </div>
+                    </div>
+                    <div class="ap-form-row">
                         <div>
                             <label class="form-label" for="{{ form.monthly_salary.id_for_label }}">{{ form.monthly_salary.label }}</label>
                             {{ form.monthly_salary }}
                             {{ form.monthly_salary.errors }}
-                            <div class="ap-text-muted small mt-1">Optionnel — montant en FCFA.</div>
+                            <div class="ap-text-muted small mt-1">Si salaire mensuel.</div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.price_per_complet.id_for_label }}">{{ form.price_per_complet.label }}</label>
+                            {{ form.price_per_complet }}
+                            {{ form.price_per_complet.errors }}
+                            <div class="ap-text-muted small mt-1">Si paiement à la pièce.</div>
                         </div>
                     </div>
                     <div class="ap-form-row">
-                        <div style="display: flex; align-items: end; padding-bottom: 6px;">
-                            <div class="form-check">
-                                {{ form.is_active }}
-                                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
-                                    Employé actif
-                                </label>
-                            </div>
+                        <div class="form-check" style="padding-top: var(--ap-space-3);">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Employé actif</label>
                         </div>
                     </div>
                 </div>
 
                 {# --- Section Notes --- #}
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-sticky"></i> Notes internes</h3>
+                    <div class="ap-section-head">
+                        <span class="icon-badge"><i class="bi bi-sticky"></i></span>
+                        <h3>Notes internes</h3>
+                    </div>
                     <div class="ap-form-row full">
                         <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
@@ -115,29 +138,43 @@
                     </div>
                 </div>
 
-                {# --- Bloc d'erreurs global (juste avant les actions) --- #}
-                {% if form.errors %}
-                <div class="ap-alert ap-alert-error mb-3">
-                    <i class="bi bi-x-circle-fill"></i>
-                    <div>
-                        <strong>Champs à corriger :</strong>
-                        <ul class="mb-0 mt-1" style="padding-left: 20px;">
-                            {% for field_name, errors in form.errors.items %}
-                                {% for error in errors %}
-                                <li>{{ field_name }} : {{ error }}</li>
-                                {% endfor %}
-                            {% endfor %}
-                        </ul>
-                    </div>
-                </div>
-                {% endif %}
-
                 <div class="ap-form-actions">
                     <a href="{% url 'employees:list' %}" class="btn-ap-outline">Annuler</a>
                     <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
                 </div>
             </div>
-        </form>
+        </div>
+
+        {# ============ SIDEBAR (droite) ============ #}
+        <aside class="ap-form-aside">
+            <div class="ap-photo-card">
+                <div class="photo-large">
+                    {% if form.instance.photo %}
+                    <img src="{{ form.instance.photo.url }}" alt="{{ form.instance.get_full_name }}">
+                    {% else %}
+                    <i class="bi bi-person photo-placeholder-icon"></i>
+                    {% endif %}
+                </div>
+                <div class="photo-upload">
+                    {{ form.photo }}  {# génère juste <input type="file" class="photo-native-input"> caché #}
+                    <label for="{{ form.photo.id_for_label }}">
+                        <i class="bi bi-camera"></i> Changer
+                    </label>
+                </div>
+                <p class="photo-hint">JPG, PNG ou WebP — 2 Mo maximum</p>
+                {{ form.photo.errors }}
+            </div>
+
+            <div class="ap-tip-card">
+                <i class="bi bi-lightbulb-fill"></i>
+                <strong>Conseil</strong>
+                {% if form.instance.pk %}
+                    Vérifiez le mode de rémunération avant de modifier le salaire : les employés à la pièce n'ont pas de salaire mensuel.
+                {% else %}
+                    Choisissez le <strong>mode de rémunération</strong> : salaire mensuel fixe, ou paiement à la pièce pour les couturiers payés au complet.
+                {% endif %}
+            </div>
+        </aside>
     </div>
-</div>
+</form>
 {% endblock %}

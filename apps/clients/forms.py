@@ -6,6 +6,7 @@ from django import forms
 
 from apps.clients.models import Client
 from apps.core.forms import BootstrapFormMixin
+from apps.core.widgets import PhotoInput
 
 
 class ClientForm(BootstrapFormMixin, forms.ModelForm):
@@ -22,15 +23,13 @@ class ClientForm(BootstrapFormMixin, forms.ModelForm):
             "email",
             "ville",
             "adresse",
-            "notes",
             "photo",
+            "notes",
         )
-        labels = {
-            "photo": "Photo du client",
-        }
         widgets = {
             "notes": forms.Textarea(attrs={"rows": 3}),
             "adresse": forms.Textarea(attrs={"rows": 2}),
+            "photo": PhotoInput(),
         }
 
 

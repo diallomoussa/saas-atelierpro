@@ -13,9 +13,10 @@ from django.core.exceptions import ValidationError
 from django.forms.models import construct_instance
 from apps.core.forms import BootstrapFormMixin
 from apps.accounts.models import User
+from apps.core.widgets import PhotoInput
 
 
-class LoginForm(AuthenticationForm):
+class LoginForm(BootstrapFormMixin, AuthenticationForm):
     """Formulaire de login : force la minuscule sur l'email.
 
     Vérifie aussi que l'atelier de l'utilisateur n'est pas suspendu.
@@ -61,7 +62,7 @@ class AtelierProPasswordResetForm(PasswordResetForm):
         return self.cleaned_data["email"].strip().lower()
 
 
-class AtelierSignupForm(UserCreationForm):
+class AtelierSignupForm(BootstrapFormMixin, UserCreationForm):
     """Formulaire d'inscription publique d'un atelier."""
 
     atelier_name = forms.CharField(
@@ -131,3 +132,23 @@ class ProfileForm(BootstrapFormMixin, forms.ModelForm):
         labels = {
             "photo": "Photo de profil",
         }
+
+class ProfileEditForm(BootstrapFormMixin, forms.ModelForm):
+    """Édition du profil utilisateur connecté."""
+
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "phone", "photo")
+        widgets = {
+            "photo": PhotoInput(),
+        }
+
+    def clean_email(self) -> str:
+        email = self.cleaned_data["email"].strip().lower()
+        # Vérifier que l'email n'est pas déjà utilisé par un autre user
+        qs = User.objects.filter(email__iexact=email)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError("Un compte avec cet email existe déjà.")
+        return email
