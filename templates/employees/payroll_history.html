@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
@@ -15,31 +16,100 @@
         <div>
             <div class="page-eyebrow">Historique de paie</div>
             <h1>{{ employee.get_full_name }}</h1>
-            <p class="page-subtitle">{{ lines|length }} période{{ lines|length|pluralize }} clôturée{{ lines|length|pluralize }}</p>
+            <p class="page-subtitle">{{ employee.get_salary_type_display }}</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'employees:payment_create' employee.pk %}" class="btn-ap-primary">
+                <i class="bi bi-cash-coin me-1"></i> Enregistrer un paiement
+            </a>
+            <a href="{% url 'employees:payroll_list' %}" class="btn-ap-outline">
+                <i class="bi bi-calendar-check me-1"></i> Périodes de paie
+            </a>
         </div>
     </div>
 </div>
 
-{% if lines %}
-<div class="ap-table-card">
-    <table class="ap-table">
+{# --- Résumé financier --- #}
+<div class="ap-payroll-summary mb-4">
+    <div class="summary-card">
+        <div class="summary-label">Paiements</div>
+        <div class="summary-value success">{{ total_paid|floatformat:0 }} F</div>
+    </div>
+    <div class="summary-card">
+        <div class="summary-label">Avances</div>
+        <div class="summary-value danger">{{ total_advances|floatformat:0 }} F</div>
+    </div>
+    <div class="summary-card">
+        <div class="summary-label">Retenues</div>
+        <div class="summary-value danger">{{ total_deductions|floatformat:0 }} F</div>
+    </div>
+</div>
+
+{# --- Section 1 : Paiements individuels --- #}
+<div class="ap-card mb-3">
+    <h3 class="ap-card-title"><i class="bi bi-cash-stack"></i> Paiements enregistrés</h3>
+    {% if payments %}
+    <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
         <thead>
             <tr>
-                <th>Période</th>
+                <th style="padding-left: 24px;">Date</th>
+                <th>Type</th>
+                <th style="text-align: right;">Montant</th>
+                <th>Période couverte</th>
+                <th style="padding-right: 24px;">Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in payments %}
+            <tr>
+                <td class="cell-muted" style="padding-left: 24px;">{{ p.payment_date|date:"d/m/Y" }}</td>
+                <td>
+                    <span class="ap-badge ap-badge-{% if p.payment_type == 'advance' %}warning{% elif p.payment_type == 'deduction' %}danger{% elif p.payment_type == 'salary' or p.payment_type == 'complet' %}success{% else %}info{% endif %}">
+                        {{ p.get_payment_type_display }}
+                    </span>
+                </td>
+                <td class="mono" style="text-align: right; font-weight: 600; {% if p.payment_type == 'deduction' %}color: var(--ap-danger);{% else %}color: var(--ap-success);{% endif %}">
+                    {% if p.payment_type == 'deduction' %}-{% endif %}{{ p.amount|floatformat:0 }} FCFA
+                </td>
+                <td class="cell-muted">{{ p.reference_period|default:"—" }}</td>
+                <td class="cell-muted" style="padding-right: 24px;">{{ p.notes|truncatechars:60|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="ap-text-muted small mb-0">Aucun paiement enregistré pour cet employé.</p>
+    {% endif %}
+</div>
+
+{# --- Section 2 : Périodes clôturées --- #}
+<div class="ap-card">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="ap-card-title mb-0"><i class="bi bi-calendar-check"></i> Périodes de paie clôturées</h3>
+        <a href="{% url 'employees:payroll_list' %}" class="btn-icon" title="Voir toutes les périodes">
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    {% if lines %}
+    <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
+        <thead>
+            <tr>
+                <th style="padding-left: 24px;">Période</th>
                 <th style="text-align: right;">Base</th>
                 <th style="text-align: right;">Avances</th>
                 <th style="text-align: right;">Retenues</th>
                 <th style="text-align: right;">Net dû</th>
                 <th style="text-align: right;">Payé</th>
-                <th style="text-align: right;">Solde</th>
+                <th style="text-align: right; padding-right: 24px;">Solde</th>
             </tr>
         </thead>
         <tbody>
             {% for line in lines %}
             <tr>
-                <td class="cell-primary">
+                <td style="padding-left: 24px;" class="cell-primary">
                     <a href="{% url 'employees:payroll_detail' line.period.pk %}">{{ line.period.label }}</a>
-                    <div class="cell-muted small">{{ line.period.start_date|date:"d/m/Y" }} → {{ line.period.end_date|date:"d/m/Y" }}</div>
+                    <div class="cell-muted small">{{ line.period.start_date|date:"d/m" }} → {{ line.period.end_date|date:"d/m/Y" }}</div>
                 </td>
                 <td class="mono" style="text-align: right;">{{ line.base_amount|floatformat:0 }} F</td>
                 <td class="mono" style="text-align: right; color: var(--ap-danger);">
@@ -49,21 +119,27 @@
                     {% if line.deductions %}-{{ line.deductions|floatformat:0 }} F{% else %}—{% endif %}
                 </td>
                 <td class="mono" style="text-align: right; font-weight: 600;">{{ line.net_due|floatformat:0 }} F</td>
-                <td class="mono" style="text-align: right;">{{ line.paid|floatformat:0 }} F</td>
-                <td class="mono" style="text-align: right; font-weight: 700; color: {% if line.balance > 0 %}var(--ap-danger){% else %}var(--ap-success){% endif %};">
+                <td class="mono" style="text-align: right; color: var(--ap-success);">{{ line.paid|floatformat:0 }} F</td>
+                <td class="mono" style="text-align: right; padding-right: 24px; font-weight: 700; color: {% if line.balance > 0 %}var(--ap-danger){% else %}var(--ap-success){% endif %};">
                     {{ line.balance|floatformat:0 }} F
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+    {% else %}
+    <div class="ap-placeholder" style="padding: 32px;">
+        <i class="bi bi-calendar-x"></i>
+        <h3>Aucune période clôturée</h3>
+        <p>
+            Les paiements individuels ci-dessus sont bien enregistrés.<br>
+            L'historique par période apparaîtra après la <strong>clôture d'une période de paie</strong>
+            (accessible via « Périodes de paie » en haut).
+        </p>
+        <a href="{% url 'employees:payroll_create' %}" class="btn-ap-outline mt-3">
+            <i class="bi bi-plus-lg me-1"></i> Créer une période
+        </a>
+    </div>
+    {% endif %}
 </div>
-{% include "partials/_pagination.html" %}
-{% else %}
-<div class="ap-card"><div class="ap-placeholder">
-    <i class="bi bi-calendar-x"></i>
-    <h3>Aucune période clôturée</h3>
-    <p>L'historique apparaîtra après la première clôture.</p>
-</div></div>
-{% endif %}
 {% endblock %}

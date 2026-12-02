@@ -145,8 +145,33 @@ class EmployeePayrollHistoryView(RoleRequiredMixin, ListView):
         ctx = super().get_context_data(**kwargs)
         ctx["employee"] = self.employee
         ctx["page_title"] = f"Paie — {self.employee.get_full_name()}"
-        return ctx
 
+        # Paiements individuels (avances, salaires, compléments, primes)
+        ctx["payments"] = EmployeePayment.all_objects.filter(
+            employee=self.employee, is_deleted=False
+        ).order_by("-payment_date", "-id")
+
+        # Totaux
+        ctx["total_paid"] = sum(
+            (p.amount for p in ctx["payments"]
+             if p.payment_type in (
+                 EmployeePayment.PaymentType.SALARY,
+                 EmployeePayment.PaymentType.COMPLET,
+                 EmployeePayment.PaymentType.BONUS,
+             )),
+            Decimal("0"),
+        )
+        ctx["total_advances"] = sum(
+            (p.amount for p in ctx["payments"]
+             if p.payment_type == EmployeePayment.PaymentType.ADVANCE),
+            Decimal("0"),
+        )
+        ctx["total_deductions"] = sum(
+            (p.amount for p in ctx["payments"]
+             if p.payment_type == EmployeePayment.PaymentType.DEDUCTION),
+            Decimal("0"),
+        )
+        return ctx
 
 class PayrollPeriodPDFView(RoleRequiredMixin, View):
     allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
