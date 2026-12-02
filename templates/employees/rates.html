@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'employees:detail' employee.pk %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à la fiche employé</span>
+</div>
+
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Rémunération à la pièce</div>
+            <h1>Tarifs par type de vêtement</h1>
+            <p class="page-subtitle">
+                {{ employee.get_full_name }}
+                {% if has_default %}
+                · Tarif par défaut : <strong class="mono">{{ employee.price_per_complet|floatformat:0 }} FCFA</strong>
+                {% else %}
+                · <span class="text-warning">Aucun tarif par défaut défini</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+{% if not has_default %}
+<div class="ap-alert ap-alert-warning mb-3">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>Cet employé n'a pas de <strong>prix par complet</strong> défini. Nous recommandons fortement d'en définir un, même symbolique, pour servir de fallback si aucun tarif spécifique n'est défini ci-dessous.</span>
+</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-tag"></i> Tarifs configurés</h3>
+            {% if rows %}
+            <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
+                <thead>
+                    <tr>
+                        <th style="padding-left: 24px;">Type de vêtement</th>
+                        <th style="text-align: right;">Tarif</th>
+                        <th class="cell-actions" style="padding-right: 24px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td style="padding-left: 24px;">{{ row.garment_type.name }}</td>
+                        <td style="text-align: right;" class="mono">
+                            {% if row.rate %}
+                                <span class="cell-primary" style="font-weight: 600;">{{ row.rate|floatformat:0 }} FCFA</span>
+                            {% elif row.fallback %}
+                                <span class="ap-text-muted">{{ row.fallback|floatformat:0 }} FCFA <em>(défaut)</em></span>
+                            {% else %}
+                                <span class="ap-text-muted">— non défini</span>
+                            {% endif %}
+                        </td>
+                        <td class="cell-actions" style="padding-right: 24px;">
+                            {% if row.specific_rate %}
+                            <form method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="rate_id" value="{{ row.specific_rate.pk }}">
+                                <button type="submit" class="btn-icon btn-icon-danger" title="Supprimer ce tarif" onclick="return confirm('Supprimer ce tarif ?');">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="ap-text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="ap-text-muted small mb-0">Aucun type de vêtement n'est configuré dans votre atelier. Rendez-vous dans <a href="{% url 'measurements:garment_type_list' %}">Paramètres → Types de vêtements</a> pour en créer.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="ap-card h-100">
+            <h3 class="ap-card-title"><i class="bi bi-plus-circle"></i> Ajouter un tarif</h3>
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.garment_type.id_for_label }}">{{ form.garment_type.label }}</label>
+                    {{ form.garment_type }}
+                    {{ form.garment_type.errors }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.rate.id_for_label }}">{{ form.rate.label }}</label>
+                    {{ form.rate }}
+                    {{ form.rate.errors }}
+                </div>
+                <button type="submit" class="btn-ap-primary w-100">
+                    <i class="bi bi-check2 me-1"></i> Enregistrer le tarif
+                </button>
+            </form>
+            <div class="ap-text-muted small mt-3">
+                <i class="bi bi-info-circle me-1"></i>
+                Un tarif spécifique prévaut sur le prix par défaut de l'employé pour ce type de vêtement.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

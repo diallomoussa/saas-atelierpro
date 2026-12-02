@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.core.models import TenantAwareModel
 from apps.core.validators import validate_positive_amount
-
+from decimal import Decimal
 
 class Employee(TenantAwareModel):
     """Fiche employé d'un atelier."""
@@ -151,3 +151,70 @@ class EmployeePayment(TenantAwareModel):
         if self.employee_id and not self.tenant_id:
             self.tenant_id = self.employee.tenant_id
         super().save(*args, **kwargs)
+
+class EmployeeGarmentRate(TenantAwareModel):
+    """Tarif à la pièce d'un employé pour un type de vêtement donné.
+
+    Si une ligne existe pour un couple (employé, type de vêtement),
+    c'est ce tarif qui prévaut sur le `price_per_complet` de l'employé.
+    Sinon, on retombe sur le prix par défaut.
+    """
+
+    employee = models.ForeignKey(
+        Employee,
+        on_delete=models.CASCADE,
+        related_name="garment_rates",
+        verbose_name="employé",
+    )
+    garment_type = models.ForeignKey(
+        "measurements.GarmentType",
+        on_delete=models.PROTECT,
+        related_name="employee_rates",
+        verbose_name="type de vêtement",
+    )
+    rate = models.DecimalField(
+        "tarif (FCFA)",
+        max_digits=12,
+        decimal_places=2,
+        validators=[validate_positive_amount],
+    )
+
+    class Meta:
+        verbose_name = "tarif par type de vêtement"
+        verbose_name_plural = "tarifs par type de vêtement"
+        ordering = ["garment_type__order", "garment_type__name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant", "employee", "garment_type"],
+                condition=models.Q(is_deleted=False),
+                name="unique_active_rate_per_employee_garment_type",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.employee.get_full_name()} — {self.garment_type.name} : {self.rate} F"
+
+    def save(self, *args, **kwargs):
+        if self.employee_id and not self.tenant_id:
+            self.tenant_id = self.employee.tenant_id
+        super().save(*args, **kwargs)
+
+
+def get_effective_rate(employee: Employee, garment_type) -> "Decimal | None":
+    """Tarif effectif pour un employé sur un type de vêtement donné.
+
+    Priorité :
+      1. Tarif spécifique `EmployeeGarmentRate` (s'il existe et est actif).
+      2. `employee.price_per_complet` (fallback).
+      3. None si l'employé n'a pas de `price_per_complet`.
+    """
+    from decimal import Decimal
+
+    specific = EmployeeGarmentRate.all_objects.filter(
+        employee=employee,
+        garment_type=garment_type,
+        is_deleted=False,
+    ).first()
+    if specific is not None:
+        return specific.rate
+    return employee.price_per_complet

@@ -5,14 +5,16 @@ from __future__ import annotations
 from django.contrib import messages
 from django.db.models import Q
 from django.urls import reverse, reverse_lazy
-from django.views.generic import DetailView, ListView
+from django.views.generic import DetailView, ListView, TemplateView
 from django.views.generic.edit import CreateView, UpdateView
 
 from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
-from apps.employees.forms import EmployeeForm, EmployeePaymentForm
-from apps.employees.models import Employee, EmployeePayment
-from django.shortcuts import get_object_or_404
+from apps.employees.forms import EmployeeForm, EmployeeGarmentRateForm, EmployeePaymentForm
+from apps.employees.models import Employee, EmployeeGarmentRate, EmployeePayment
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+
+from apps.measurements.models import GarmentType
 
 class EmployeeListView(TenantRequiredMixin, ListView):
     model = Employee
@@ -163,3 +165,72 @@ class EmployeePaymentCreateView(TenantFormMixin, CreateView):
 
     def get_success_url(self):
         return reverse("employees:detail", kwargs={"pk": self.employee.pk})
+
+
+class EmployeeRatesView(TenantRequiredMixin, TemplateView):
+    """Gestion des tarifs par type de vêtement d'un employé."""
+
+    template_name = "employees/rates.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.employee = get_object_or_404(Employee.objects.all(), pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["employee"] = self.employee
+        ctx["page_title"] = f"Tarifs — {self.employee.get_full_name()}"
+
+        # Construit la liste des types avec leur tarif effectif
+        rows = []
+        all_types = GarmentType.objects.all().order_by("order", "name")
+        for gt in all_types:
+            specific = EmployeeGarmentRate.all_objects.filter(
+                employee=self.employee, garment_type=gt, is_deleted=False
+            ).first()
+            rows.append({
+                "garment_type": gt,
+                "specific_rate": specific,
+                "rate": specific.rate if specific else None,
+                "fallback": self.employee.price_per_complet,
+            })
+        ctx["rows"] = rows
+        ctx["has_default"] = self.employee.price_per_complet is not None
+        return ctx
+
+    def post(self, request, *args, **kwargs):
+        """Traite l'ajout/édition d'un tarif ou la suppression."""
+        action = request.POST.get("action", "save")
+
+        if action == "delete":
+            rate_id = request.POST.get("rate_id")
+            rate = get_object_or_404(
+                EmployeeGarmentRate.objects.filter(employee=self.employee),
+                pk=rate_id,
+            )
+            rate.soft_delete()
+            messages.success(request, f"Tarif supprimé : {rate.garment_type.name}.")
+            return redirect("employees:rates", pk=self.employee.pk)
+
+        # Sinon, sauvegarde d'un nouveau tarif
+        form = EmployeeGarmentRateForm(request.POST, employee=self.employee)
+        if form.is_valid():
+            rate = form.save(commit=False)
+            rate.employee = self.employee
+            rate.tenant = self.employee.tenant
+            try:
+                rate.save()
+                messages.success(
+                    request,
+                    f"Tarif enregistré : {rate.garment_type.name} — {rate.rate} FCFA.",
+                )
+                return redirect("employees:rates", pk=self.employee.pk)
+            except Exception as exc:
+                messages.error(request, f"Impossible d'enregistrer : {exc}")
+        else:
+            messages.error(request, "Formulaire invalide.")
+
+        # Re-render avec erreurs
+        ctx = self.get_context_data()
+        ctx["form"] = form
+        return self.render_to_response(ctx)

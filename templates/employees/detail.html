@@ -32,6 +32,11 @@
             </div>
         </div>
         <div class="detail-actions">
+            {% if employee.salary_type == 'per_complete' %}
+            <a href="{% url 'employees:rates' employee.pk %}" class="btn-ap-outline">
+                <i class="bi bi-tag me-1"></i> Tarifs par type
+            </a>
+            {% endif %}
             <a href="{% url 'employees:update' employee.pk %}" class="btn-ap-outline">
                 <i class="bi bi-pencil me-1"></i> Modifier
             </a>
@@ -80,6 +85,22 @@
         <div class="detail-info-item" style="grid-column: 1 / -1;">
             <div class="detail-info-label">Adresse</div>
             <div class="detail-info-value">{{ employee.address|linebreaksbr }}</div>
+        </div>
+        {% endif %}
+
+        {% if employee.salary_type == 'per_complete' %}
+        <div class="detail-info-item" style="grid-column: 1 / -1;">
+            <div class="detail-info-label">Tarifs par type de vêtement</div>
+            <div class="detail-info-value">
+                {% with rates=employee.garment_rates.all %}
+                {% if rates %}
+                    {{ rates|length }} tarif{{ rates|length|pluralize }} personnalisé{{ rates|length|pluralize }}
+                    · <a href="{% url 'employees:rates' employee.pk %}">Gérer</a>
+                {% else %}
+                    Aucun tarif spécifique — <a href="{% url 'employees:rates' employee.pk %}">Configurer</a>
+                {% endif %}
+                {% endwith %}
+            </div>
         </div>
         {% endif %}
     </div>

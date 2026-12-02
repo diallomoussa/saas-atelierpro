@@ -6,7 +6,8 @@ from django import forms
 
 from apps.core.forms import BootstrapFormMixin
 from apps.core.widgets import PhotoInput
-from apps.employees.models import Employee, EmployeePayment
+from apps.employees.models import Employee, EmployeeGarmentRate, EmployeePayment
+from apps.measurements.models import GarmentType
 
 
 class EmployeeForm(BootstrapFormMixin, forms.ModelForm):
@@ -82,3 +83,27 @@ class EmployeePaymentForm(BootstrapFormMixin, forms.ModelForm):
         if amount <= 0:
             raise forms.ValidationError("Le montant doit être strictement positif.")
         return amount
+
+class EmployeeGarmentRateForm(forms.ModelForm):
+    """Formulaire d'ajout / édition d'un tarif par type de vêtement."""
+
+    class Meta:
+        model = EmployeeGarmentRate
+        fields = ("garment_type", "rate")
+        widgets = {
+            "rate": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
+        }
+
+    def __init__(self, *args, employee=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.employee = employee
+        if employee is not None:
+            # Limiter aux types de vêtement du tenant
+            self.fields["garment_type"].queryset = GarmentType.objects.all()
+            # Exclure ceux qui ont déjà un tarif (sauf en édition)
+            existing = EmployeeGarmentRate.all_objects.filter(
+                employee=employee, is_deleted=False
+            ).values_list("garment_type_id", flat=True)
+            if self.instance and self.instance.pk:
+                existing = [g for g in existing if g != self.instance.garment_type_id]
+            self.fields["garment_type"].queryset = GarmentType.objects.exclude(id__in=existing)
