@@ -1,59 +1,118 @@
 {% extends "base.html" %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-{% url 'employees:detail' employee.pk as url_detail %}
-{% include "partials/_page_hero.html" with hero_greeting="Employé" hero_title="Enregistrer un paiement" hero_meta=employee.get_full_name hero_action_url=url_detail hero_action_icon="arrow-left" hero_action_label="Retour à la fiche employé" %}
+<div class="mb-3">
+    <a href="{% url 'employees:detail' employee.pk %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à la fiche employé</span>
+</div>
+
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Employé</div>
+            <h1>Enregistrer un paiement</h1>
+            <p class="page-subtitle">{{ employee.get_full_name }} · {{ employee.get_salary_type_display }}</p>
+        </div>
+    </div>
+</div>
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-7">
-        <div class="ap-card">
+
+        {# --- Fiche employé (contexte) --- #}
+        <div class="ap-card mb-3">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                {% if employee.photo %}
+                <img src="{{ employee.photo.url }}" alt="{{ employee.get_full_name }}"
+                     style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ap-border);">
+                {% else %}
+                <span class="ap-avatar ap-avatar-lg">{{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}</span>
+                {% endif %}
+                <div style="flex: 1; min-width: 180px;">
+                    <div style="font-weight: 600; font-size: 1.05rem; color: var(--ap-text);">{{ employee.get_full_name }}</div>
+                    <div class="mt-1">
+                        <span class="ap-role-badge {{ employee.function|lower }}">{{ employee.get_function_display }}</span>
+                        <span class="ap-badge ap-badge-{% if employee.salary_type == 'monthly' %}info{% else %}warning{% endif %}">
+                            {{ employee.get_salary_type_display }}
+                        </span>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="ap-text-muted small">
+                        {% if employee.salary_type == 'monthly' %}Salaire mensuel{% else %}Prix par complet{% endif %}
+                    </div>
+                    <div class="mono" style="font-size: 1.15rem; font-weight: 700; color: var(--ap-text);">
+                        {% if employee.salary_type == 'monthly' and employee.monthly_salary %}
+                            {{ employee.monthly_salary|floatformat:0 }} F
+                        {% elif employee.salary_type == 'per_complete' and employee.price_per_complet %}
+                            {{ employee.price_per_complet|floatformat:0 }} F
+                        {% else %}—{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# --- Formulaire de paiement --- #}
+        <form method="post" novalidate>
+            {% csrf_token %}
+
             {% if form.non_field_errors %}
             <div class="ap-alert ap-alert-error mb-3">
-                <div class="ap-alert-icon"><i class="bi bi-x-circle-fill"></i></div>
-                <div class="ap-alert-text">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
             </div>
             {% endif %}
 
-            <form method="post" novalidate>
-                {% csrf_token %}
-
+            <div class="ap-form-card">
                 <div class="ap-form-section">
-                    <h4 class="ap-form-section-title"><i class="bi bi-cash-coin"></i> Détails du paiement</h4>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
-                            {{ form.amount }}{{ form.amount.errors }}
-                            {% if form.amount.help_text %}<div class="form-text">{{ form.amount.help_text }}</div>{% endif %}
+                    <h3><i class="bi bi-cash-coin"></i> Détails du paiement</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.amount.id_for_label }}">{{ form.amount.label }} *</label>
+                            {{ form.amount }}
+                            {{ form.amount.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.payment_type.id_for_label }}">{{ form.payment_type.label }}</label>
-                            {{ form.payment_type }}{{ form.payment_type.errors }}
+                        <div>
+                            <label class="form-label" for="{{ form.payment_type.id_for_label }}">{{ form.payment_type.label }} *</label>
+                            {{ form.payment_type }}
+                            {{ form.payment_type.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label required" for="{{ form.payment_date.id_for_label }}">{{ form.payment_date.label }}</label>
-                            {{ form.payment_date }}{{ form.payment_date.errors }}
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.payment_date.id_for_label }}">{{ form.payment_date.label }}</label>
+                            {{ form.payment_date }}
+                            {{ form.payment_date.errors }}
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div>
                             <label class="form-label" for="{{ form.reference_period.id_for_label }}">{{ form.reference_period.label }}</label>
-                            {{ form.reference_period }}{{ form.reference_period.errors }}
+                            {{ form.reference_period }}
+                            {{ form.reference_period.errors }}
+                            <div class="ap-text-muted small mt-1">Ex. « Novembre 2026 »</div>
                         </div>
-                        <div class="col-12">
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
-                            {{ form.notes }}{{ form.notes.errors }}
+                            {{ form.notes }}
+                            {{ form.notes.errors }}
                         </div>
                     </div>
                 </div>
 
                 <div class="ap-form-actions">
-                    <a href="{% url 'employees:detail' employee.pk %}" class="btn btn-outline-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-ap-primary">
-                        <i class="bi bi-check-lg me-1"></i> Enregistrer le paiement
+                    <a href="{% url 'employees:detail' employee.pk %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">
+                        <i class="bi bi-check2 me-1"></i> Enregistrer le paiement
                     </button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}
