@@ -31,14 +31,18 @@
                         <div class="col-auto">
                             {% if form.instance.photo %}
                             <img src="{{ form.instance.photo.url }}" alt="Photo"
-                                 style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--ap-border);">
+                                style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--ap-border);">
                             {% else %}
-                            <div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--ap-indigo-500),var(--ap-indigo-700));color:white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;">
-                                {{ form.instance.first_name|first|upper }}{{ form.instance.last_name|first|upper }}
+                            <div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--ap-indigo-500),var(--ap-indigo-700));color:white;display:flex;align-items:center;justify-content:center;font-size:2rem;">
+                                <i class="bi bi-person"></i>
                             </div>
                             {% endif %}
                         </div>
                         <div class="col">
+                            <label for="{{ form.photo.id_for_label }}" class="btn-ap-outline" style="cursor:pointer; display:inline-flex; align-items:center; gap:.5rem;">
+                                <i class="bi bi-camera"></i>
+                                {% if form.instance.photo %}Changer la photo{% else %}Choisir une photo{% endif %}
+                            </label>
                             {{ form.photo }}
                             {{ form.photo.errors }}
                             <div class="ap-text-muted small mt-1">JPG, PNG ou WebP. Taille max 2 Mo.</div>
