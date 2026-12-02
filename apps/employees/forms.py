@@ -6,7 +6,11 @@ from django import forms
 
 from apps.core.forms import BootstrapFormMixin
 from apps.core.widgets import PhotoInput
-from apps.employees.models import Employee, EmployeeGarmentRate, EmployeePayment
+from apps.employees.models import (
+    Employee,
+    EmployeeGarmentRate,
+    EmployeePayment,
+)
 from apps.measurements.models import GarmentType
 
 
@@ -84,8 +88,9 @@ class EmployeePaymentForm(BootstrapFormMixin, forms.ModelForm):
             raise forms.ValidationError("Le montant doit être strictement positif.")
         return amount
 
-class EmployeeGarmentRateForm(forms.ModelForm):
-    """Formulaire d'ajout / édition d'un tarif par type de vêtement."""
+
+class EmployeeGarmentRateForm(BootstrapFormMixin, forms.ModelForm):
+    """Formulaire d'ajout d'un tarif par type de vêtement."""
 
     class Meta:
         model = EmployeeGarmentRate
@@ -97,13 +102,23 @@ class EmployeeGarmentRateForm(forms.ModelForm):
     def __init__(self, *args, employee=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.employee = employee
-        if employee is not None:
-            # Limiter aux types de vêtement du tenant
-            self.fields["garment_type"].queryset = GarmentType.objects.all()
-            # Exclure ceux qui ont déjà un tarif (sauf en édition)
-            existing = EmployeeGarmentRate.all_objects.filter(
-                employee=employee, is_deleted=False
-            ).values_list("garment_type_id", flat=True)
-            if self.instance and self.instance.pk:
-                existing = [g for g in existing if g != self.instance.garment_type_id]
-            self.fields["garment_type"].queryset = GarmentType.objects.exclude(id__in=existing)
+
+        # Label humain pour le "empty_label" du select
+        self.fields["garment_type"].empty_label = "— Choisir un type —"
+        self.fields["rate"].help_text = "Montant payé par vêtement de ce type."
+
+        if employee is None:
+            return
+
+        # Limiter aux types de vêtement du tenant courant
+        qs = GarmentType.objects.all()
+
+        # Exclure ceux qui ont déjà un tarif spécifique actif (sauf en édition)
+        existing = EmployeeGarmentRate.all_objects.filter(
+            employee=employee, is_deleted=False
+        ).values_list("garment_type_id", flat=True)
+        if self.instance and self.instance.pk:
+            existing = [g for g in existing if g != self.instance.garment_type_id]
+        qs = qs.exclude(id__in=existing)
+
+        self.fields["garment_type"].queryset = qs

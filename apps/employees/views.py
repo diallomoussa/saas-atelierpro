@@ -196,6 +196,14 @@ class EmployeeRatesView(TenantRequiredMixin, TemplateView):
             })
         ctx["rows"] = rows
         ctx["has_default"] = self.employee.price_per_complet is not None
+
+        # Assure qu'un formulaire est TOUJOURS disponible dans le contexte.
+        # - Sur GET : formulaire vide (pour afficher les champs).
+        # - Sur POST invalide : formulaire déjà bound (passé dans ctx["form"]
+        #   par la méthode post() avant l'appel).
+        if "form" not in ctx:
+            ctx["form"] = EmployeeGarmentRateForm(employee=self.employee)
+
         return ctx
 
     def post(self, request, *args, **kwargs):

@@ -117,3 +117,33 @@ def test_view_isolated(logged, ctx):
     c.force_login(ctx[1])
     response = c.get(reverse("employees:rates", args=[emp2.pk]))
     assert response.status_code == 404
+
+@pytest.mark.django_db
+def test_view_form_present_on_get(logged, ctx):
+    """Le formulaire d'ajout doit être présent avec les champs sur GET."""
+    _, _, emp, _, _ = ctx
+    response = logged.get(reverse("employees:rates", args=[emp.pk]))
+    content = response.content.decode()
+    # Le select doit avoir la classe Bootstrap
+    assert 'class="form-select' in content or "form-select" in content
+    # L'input numérique doit avoir la classe Bootstrap
+    assert 'class="form-control' in content or "form-control" in content
+    # Le select doit être présent (pas juste un placeholder vide)
+    assert 'name="garment_type"' in content
+
+
+@pytest.mark.django_db
+def test_view_excludes_types_with_existing_rate(logged, ctx):
+    """Un type ayant déjà un tarif n'apparaît pas dans le select d'ajout."""
+    _, _, emp, chemise, _ = ctx
+    EmployeeGarmentRate.all_objects.create(
+        tenant=emp.tenant, employee=emp, garment_type=chemise, rate=Decimal("3000"),
+    )
+    response = logged.get(reverse("employees:rates", args=[emp.pk]))
+    content = response.content.decode()
+    # Chemise est dans le tableau
+    assert "Chemise" in content
+    # Mais pas dans les options du select d'ajout
+    # (test indirect : la valeur de chemise.pk ne doit pas apparaître
+    # dans une balise <option>)
+    assert f'<option value="{chemise.pk}">' not in content
