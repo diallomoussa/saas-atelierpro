@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'employees:payroll_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux périodes</span>
+</div>
+
+<div class="ap-detail-header">
+    <div class="detail-top">
+        <div class="detail-info">
+            <h2>{{ period.label }}</h2>
+            <div class="detail-meta">
+                {{ period.start_date|date:"d/m/Y" }} → {{ period.end_date|date:"d/m/Y" }}
+                {% if period.is_closed %}
+                · <span class="ap-badge ap-badge-success">Clôturée le {{ period.closed_at|date:"d/m/Y H:i" }}</span>
+                {% else %}
+                · <span class="ap-badge ap-badge-warning">Aperçu (non clôturée)</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'employees:payroll_pdf' period.pk %}" target="_blank" class="btn-ap-outline">
+                <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+            </a>
+            {% if not period.is_closed %}
+            <form method="post" action="{% url 'employees:payroll_close' period.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn-ap-primary"
+                        onclick="return confirm('Clôturer cette période ? Les lignes seront figées et ne pourront plus être recalculées.');">
+                    <i class="bi bi-lock me-1"></i> Clôturer la période
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if is_preview %}
+<div class="ap-alert ap-alert-info mb-3">
+    <i class="bi bi-info-circle-fill"></i>
+    <span>Les montants ci-dessous sont un <strong>aperçu</strong> calculé en temps réel. Clôturez la période pour les figer.</span>
+</div>
+{% endif %}
+
+<div class="ap-card mb-3">
+    <h3 class="ap-card-title"><i class="bi bi-people"></i> Détail par employé</h3>
+    {% if lines %}
+    <table class="ap-table" style="margin: 0 -24px; width: calc(100% + 48px);">
+        <thead>
+            <tr>
+                <th style="padding-left: 24px;">Employé</th>
+                <th style="text-align: right;">Base</th>
+                <th style="text-align: right;">Avances</th>
+                <th style="text-align: right;">Retenues</th>
+                <th style="text-align: right;">Net dû</th>
+                <th style="text-align: right;">Payé</th>
+                <th style="text-align: right; padding-right: 24px;">Solde</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in lines %}
+            <tr>
+                <td style="padding-left: 24px;" class="cell-primary">
+                    {% if is_preview %}
+                    {{ line.employee.get_full_name }}
+                    {% else %}
+                    <a href="{% url 'employees:detail' line.employee.pk %}">{{ line.employee.get_full_name }}</a>
+                    {% endif %}
+                </td>
+                <td class="mono" style="text-align: right;">{{ line.base_amount|floatformat:0 }} F</td>
+                <td class="mono" style="text-align: right; color: var(--ap-danger);">
+                    {% if line.advances %}-{{ line.advances|floatformat:0 }} F{% else %}—{% endif %}
+                </td>
+                <td class="mono" style="text-align: right; color: var(--ap-danger);">
+                    {% if line.deductions %}-{{ line.deductions|floatformat:0 }} F{% else %}—{% endif %}
+                </td>
+                <td class="mono" style="text-align: right; font-weight: 600;">{{ line.net_due|floatformat:0 }} F</td>
+                <td class="mono" style="text-align: right; color: var(--ap-success);">{{ line.paid|floatformat:0 }} F</td>
+                <td class="mono" style="text-align: right; padding-right: 24px; font-weight: 700; color: {% if line.balance > 0 %}var(--ap-danger){% else %}var(--ap-success){% endif %};">
+                    {{ line.balance|floatformat:0 }} F
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td style="padding-left: 24px;">TOTAL</td>
+                <td class="mono" style="text-align: right;">{{ total_base|floatformat:0 }} F</td>
+                <td class="mono" style="text-align: right; color: var(--ap-danger);">-{{ total_advances|floatformat:0 }} F</td>
+                <td class="mono" style="text-align: right; color: var(--ap-danger);">-{{ total_deductions|floatformat:0 }} F</td>
+                <td class="mono" style="text-align: right;">{{ total_net|floatformat:0 }} F</td>
+                <td class="mono" style="text-align: right;">{{ total_paid|floatformat:0 }} F</td>
+                <td class="mono" style="text-align: right; padding-right: 24px;">{{ total_balance|floatformat:0 }} F</td>
+            </tr>
+        </tfoot>
+    </table>
+    {% else %}
+    <p class="ap-text-muted small mb-0">Aucun employé actif avec un mode de rémunération configuré.</p>
+    {% endif %}
+</div>
+{% endblock %}

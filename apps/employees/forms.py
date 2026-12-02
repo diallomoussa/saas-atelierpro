@@ -10,6 +10,7 @@ from apps.employees.models import (
     Employee,
     EmployeeGarmentRate,
     EmployeePayment,
+    PayrollPeriod,
 )
 from apps.measurements.models import GarmentType
 
@@ -122,3 +123,22 @@ class EmployeeGarmentRateForm(BootstrapFormMixin, forms.ModelForm):
         qs = qs.exclude(id__in=existing)
 
         self.fields["garment_type"].queryset = qs
+
+class PayrollPeriodForm(BootstrapFormMixin, forms.ModelForm):
+    """Création / édition d'une période de paie."""
+
+    class Meta:
+        model = PayrollPeriod
+        fields = ("label", "start_date", "end_date")
+        widgets = {
+            "start_date": forms.DateInput(attrs={"type": "date"}),
+            "end_date": forms.DateInput(attrs={"type": "date"}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        start = cleaned.get("start_date")
+        end = cleaned.get("end_date")
+        if start and end and start > end:
+            self.add_error("end_date", "La date de fin doit être postérieure à la date de début.")
+        return cleaned

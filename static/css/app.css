@@ -4482,3 +4482,34 @@ input[type="date"].form-control:hover::-webkit-calendar-picker-indicator {
     gap: 6px;
 }
 .ap-employee-meta i { color: var(--ap-text-light); }
+/* ==================================================================
+   34. PAIE
+   ================================================================== */
+.ap-payroll-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--ap-space-3);
+    margin-bottom: var(--ap-space-4);
+}
+.ap-payroll-summary .summary-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: var(--ap-space-3) var(--ap-space-4);
+}
+.ap-payroll-summary .summary-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ap-text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.ap-payroll-summary .summary-value {
+    font-family: var(--ap-font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ap-text);
+}
+.ap-payroll-summary .summary-value.danger { color: var(--ap-danger); }
+.ap-payroll-summary .summary-value.success { color: var(--ap-success); }

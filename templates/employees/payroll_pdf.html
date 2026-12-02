@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Paie — {{ period.label }}</title>
+<style>
+@page { size: A4; margin: 18mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: #1c1917; font-size: 10pt; margin: 0; line-height: 1.5; }
+.brand-bar { position: fixed; top: 0; left: 0; bottom: 0; width: 6mm; background: linear-gradient(180deg, #0b1428, #3b5bdb); }
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-left: 8mm; padding-bottom: 12pt; border-bottom: 2px solid #0b1428; margin-bottom: 15pt; }
+.header .brand h1 { margin: 0; font-size: 18pt; font-weight: 700; color: #0b1428; }
+.header .brand .sub { font-size: 9pt; color: #78716c; margin-top: 2pt; }
+.header .meta { text-align: right; font-size: 9pt; color: #78716c; line-height: 1.6; }
+.header .meta .doc-type { font-size: 10pt; font-weight: 600; color: #3b5bdb; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4pt; }
+.main-content { margin-left: 8mm; }
+h2 { font-size: 14pt; color: #0b1428; margin: 0 0 12pt; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+thead th { background: #0b1428; color: white; padding: 8pt 6pt; text-align: left; font-weight: 600; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; }
+thead th.num { text-align: right; }
+tbody td { padding: 6pt; border-bottom: 1px solid #e7e5e0; }
+tbody td.num { text-align: right; font-family: "JetBrains Mono", monospace; }
+tbody tr:nth-child(even) { background: #fafaf8; }
+tfoot td { padding: 8pt 6pt; border-top: 2px solid #0b1428; font-weight: 700; background: #fafaf8; }
+tfoot td.num { text-align: right; font-family: "JetBrains Mono", monospace; font-size: 10pt; }
+.preview-warning { background: #fef9e7; border-left: 3pt solid #d97706; padding: 8pt 12pt; margin-bottom: 12pt; font-size: 9pt; color: #92400e; }
+.footer { margin-top: 20pt; padding-top: 8pt; border-top: 1px solid #e7e5e0; text-align: center; font-size: 8pt; color: #a8a29e; margin-left: 8mm; }
+</style>
+</head>
+<body>
+<div class="brand-bar"></div>
+
+<div class="header">
+    <div class="brand">
+        <h1>{{ tenant.name }}</h1>
+        <div class="sub">{{ period.start_date|date:"d/m/Y" }} → {{ period.end_date|date:"d/m/Y" }}</div>
+    </div>
+    <div class="meta">
+        <div class="doc-type">Bulletin de paie</div>
+        <div>{{ period.label }}</div>
+        {% if period.is_closed %}<div>Clôturée le {{ period.closed_at|date:"d/m/Y" }}</div>{% endif %}
+    </div>
+</div>
+
+<div class="main-content">
+    {% if is_preview %}
+    <div class="preview-warning">
+        <strong>Aperçu non clôturé.</strong> Ce document est fourni à titre indicatif — les montants ne sont pas figés.
+    </div>
+    {% endif %}
+
+    <h2>Détail de la période</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Employé</th>
+                <th class="num">Base</th>
+                <th class="num">Avances</th>
+                <th class="num">Retenues</th>
+                <th class="num">Net dû</th>
+                <th class="num">Payé</th>
+                <th class="num">Solde</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in lines %}
+            <tr>
+                <td>{{ line.employee.get_full_name }}</td>
+                <td class="num">{{ line.base_amount|floatformat:0 }} F</td>
+                <td class="num">{% if line.advances %}-{{ line.advances|floatformat:0 }} F{% else %}—{% endif %}</td>
+                <td class="num">{% if line.deductions %}-{{ line.deductions|floatformat:0 }} F{% else %}—{% endif %}</td>
+                <td class="num">{{ line.net_due|floatformat:0 }} F</td>
+                <td class="num">{{ line.paid|floatformat:0 }} F</td>
+                <td class="num">{{ line.balance|floatformat:0 }} F</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" style="text-align:center;color:#78716c;">Aucun employé.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="footer">
+    Bulletin de paie généré le {% now "d/m/Y à H:i" %} · AtelierPro
+</div>
+</body>
+</html>

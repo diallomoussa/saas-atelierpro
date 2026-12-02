@@ -95,6 +95,87 @@ class Employee(TenantAwareModel):
     def get_absolute_url(self) -> str:
         return reverse("employees:detail", kwargs={"pk": self.pk})
 
+class PayrollPeriod(TenantAwareModel):
+    """Période de paie (mois, quinzaine, semaine, etc.).
+
+    Une fois clôturée, les lignes de paie sont figées en base et
+    ne peuvent plus être recalculées (sauf action manuelle en V1.x).
+    """
+
+    label = models.CharField(
+        "libellé", max_length=80,
+        help_text="Ex. « Novembre 2026 », « Semaine 48 »",
+    )
+    start_date = models.DateField("début")
+    end_date = models.DateField("fin")
+    is_closed = models.BooleanField("clôturée", default=False, db_index=True)
+    closed_at = models.DateTimeField("clôturée le", null=True, blank=True)
+    closed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name="closed_payroll_periods",
+        verbose_name="clôturée par",
+    )
+
+    class Meta:
+        verbose_name = "période de paie"
+        verbose_name_plural = "périodes de paie"
+        ordering = ["-start_date"]
+        unique_together = [("tenant", "label")]
+
+    def __str__(self) -> str:
+        return self.label
+
+
+class PayrollLine(TenantAwareModel):
+    """Ligne de paie figée pour un employé sur une période clôturée."""
+
+    period = models.ForeignKey(
+        PayrollPeriod, on_delete=models.CASCADE,
+        related_name="lines", verbose_name="période",
+    )
+    employee = models.ForeignKey(
+        Employee, on_delete=models.PROTECT,
+        related_name="payroll_lines", verbose_name="employé",
+    )
+    base_amount = models.DecimalField(
+        "montant de base", max_digits=12, decimal_places=2, default=0,
+    )
+    advances = models.DecimalField(
+        "avances", max_digits=12, decimal_places=2, default=0,
+    )
+    deductions = models.DecimalField(
+        "retenues", max_digits=12, decimal_places=2, default=0,
+    )
+    net_due = models.DecimalField(
+        "net à payer", max_digits=12, decimal_places=2, default=0,
+    )
+    paid = models.DecimalField(
+        "déjà payé", max_digits=12, decimal_places=2, default=0,
+    )
+    balance = models.DecimalField(
+        "solde", max_digits=12, decimal_places=2, default=0,
+    )
+    details = models.JSONField(
+        "détails", default=dict, blank=True,
+        help_text="Détail des calculs pour traçabilité.",
+    )
+    computed_at = models.DateTimeField("calculée le", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "ligne de paie"
+        verbose_name_plural = "lignes de paie"
+        ordering = ["employee__last_name", "employee__first_name"]
+        unique_together = [("tenant", "period", "employee")]
+
+    def __str__(self) -> str:
+        return f"{self.employee.get_full_name()} — {self.period.label} : {self.net_due} F"
+
+    def save(self, *args, **kwargs):
+        if self.period_id and not self.tenant_id:
+            self.tenant_id = self.period.tenant_id
+        super().save(*args, **kwargs)
 
 class EmployeePayment(TenantAwareModel):
     """Paiement de salaire ou rémunération à un employé."""
@@ -103,6 +184,8 @@ class EmployeePayment(TenantAwareModel):
         SALARY = "salary", "Salaire mensuel"
         COMPLET = "complet", "Complet (à la pièce)"
         BONUS = "bonus", "Prime / Bonus"
+        ADVANCE = "advance", "Avance"
+        DEDUCTION = "deduction", "Retenue"
         OTHER = "other", "Autre"
 
     employee = models.ForeignKey(
@@ -137,6 +220,17 @@ class EmployeePayment(TenantAwareModel):
         null=True,
         blank=True,
         related_name="employee_payments",
+    )
+
+    # ✅ AJOUT : rattachement optionnel à une période de paie clôturée
+    payroll_period = models.ForeignKey(
+        PayrollPeriod,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payments",
+        verbose_name="période de paie",
+        help_text="Optionnel : rattacher ce paiement à une période clôturée.",
     )
 
     class Meta:

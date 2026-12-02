@@ -5,16 +5,178 @@ from __future__ import annotations
 from django.contrib import messages
 from django.db.models import Q
 from django.urls import reverse, reverse_lazy
-from django.views.generic import DetailView, ListView, TemplateView
+from django.views.generic import DetailView, ListView, TemplateView, View
 from django.views.generic.edit import CreateView, UpdateView
 
-from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
+from apps.core.mixins import RoleRequiredMixin, TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
 from apps.employees.forms import EmployeeForm, EmployeeGarmentRateForm, EmployeePaymentForm
 from apps.employees.models import Employee, EmployeeGarmentRate, EmployeePayment
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
-
+from decimal import Decimal
 from apps.measurements.models import GarmentType
+
+from apps.employees.models import (
+    Employee,
+    PayrollLine,
+    PayrollPeriod,
+)
+from apps.employees.forms import (
+    EmployeeForm,
+    EmployeeGarmentRateForm,
+    EmployeePaymentForm,
+    PayrollPeriodForm,
+)
+from apps.employees.services import (
+    close_payroll_period,
+    compute_all_preview_lines,
+)
+from apps.accounts.models import User
+
+
+class PayrollPeriodListView(RoleRequiredMixin, ListView):
+    model = PayrollPeriod
+    template_name = "employees/payroll_period_list.html"
+    context_object_name = "periods"
+    paginate_by = 20
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def get_queryset(self):
+        return PayrollPeriod.objects.all()
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Paie"
+        return ctx
+
+
+class PayrollPeriodDetailView(RoleRequiredMixin, TemplateView):
+    template_name = "employees/payroll_period_detail.html"
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def dispatch(self, request, *args, **kwargs):
+        self.period = get_object_or_404(PayrollPeriod.objects.all(), pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = f"Paie — {self.period.label}"
+        ctx["period"] = self.period
+
+        if self.period.is_closed:
+            ctx["lines"] = list(
+                PayrollLine.all_objects.filter(period=self.period, is_deleted=False)
+                .select_related("employee")
+                .order_by("employee__last_name", "employee__first_name")
+            )
+            ctx["is_preview"] = False
+        else:
+            ctx["lines"] = compute_all_preview_lines(self.period)
+            ctx["is_preview"] = True
+
+        # Totaux
+        ctx["total_base"] = sum((line.base_amount for line in ctx["lines"]), Decimal("0"))
+        ctx["total_advances"] = sum((line.advances for line in ctx["lines"]), Decimal("0"))
+        ctx["total_deductions"] = sum((line.deductions for line in ctx["lines"]), Decimal("0"))
+        ctx["total_net"] = sum((line.net_due for line in ctx["lines"]), Decimal("0"))
+        ctx["total_paid"] = sum((line.paid for line in ctx["lines"]), Decimal("0"))
+        ctx["total_balance"] = sum((line.balance for line in ctx["lines"]), Decimal("0"))
+        return ctx
+
+
+class PayrollPeriodCreateView(RoleRequiredMixin, TenantFormMixin, CreateView):
+    model = PayrollPeriod
+    form_class = PayrollPeriodForm
+    template_name = "employees/payroll_period_form.html"
+    success_url = reverse_lazy("employees:payroll_list")
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Période de paie créée.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Nouvelle période de paie"
+        ctx["submit_label"] = "Créer la période"
+        return ctx
+
+
+class PayrollCloseView(RoleRequiredMixin, View):
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def post(self, request, *args, **kwargs):
+        period = get_object_or_404(PayrollPeriod.objects.all(), pk=kwargs["pk"])
+        try:
+            count = close_payroll_period(period, request.user)
+            messages.success(request, f"Période clôturée. {count} ligne(s) figée(s).")
+        except ValueError as exc:
+            messages.error(request, str(exc))
+        return redirect("employees:payroll_detail", pk=period.pk)
+
+
+class PayrollPeriodDeleteView(RoleRequiredMixin, TenantSoftDeleteView):
+    model = PayrollPeriod
+    template_name = "employees/payroll_period_confirm_delete.html"
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def get_success_url(self):
+        messages.success(self.request, "Période archivée.")
+        return reverse("employees:payroll_list")
+
+
+class EmployeePayrollHistoryView(RoleRequiredMixin, ListView):
+    model = PayrollLine
+    template_name = "employees/payroll_history.html"
+    context_object_name = "lines"
+    paginate_by = 20
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def dispatch(self, request, *args, **kwargs):
+        self.employee = get_object_or_404(Employee.objects.all(), pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return PayrollLine.all_objects.filter(
+            employee=self.employee, is_deleted=False
+        ).select_related("period").order_by("-period__start_date")
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["employee"] = self.employee
+        ctx["page_title"] = f"Paie — {self.employee.get_full_name()}"
+        return ctx
+
+
+class PayrollPeriodPDFView(RoleRequiredMixin, View):
+    allowed_roles = (User.Role.OWNER, User.Role.MANAGER)
+
+    def get(self, request, *args, **kwargs):
+        from django.template.loader import render_to_string
+        from django.http import HttpResponse
+        from weasyprint import HTML
+
+        period = get_object_or_404(PayrollPeriod.objects.all(), pk=kwargs["pk"])
+        lines = list(
+            PayrollLine.all_objects.filter(period=period, is_deleted=False)
+            .select_related("employee")
+            .order_by("employee__last_name", "employee__first_name")
+        ) if period.is_closed else compute_all_preview_lines(period)
+
+        html = render_to_string(
+            "employees/payroll_pdf.html",
+            {
+                "period": period,
+                "lines": lines,
+                "tenant": request.tenant,
+                "is_preview": not period.is_closed,
+            },
+            request=request,
+        )
+        pdf = HTML(string=html, base_url=request.build_absolute_uri("/")).write_pdf()
+        response = HttpResponse(pdf, content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="paie-{period.label}.pdf"'
+        return response
 
 class EmployeeListView(TenantRequiredMixin, ListView):
     model = Employee
@@ -142,11 +304,6 @@ class EmployeePaymentCreateView(TenantFormMixin, CreateView):
         self.employee = get_object_or_404(Employee.objects.all(), pk=kwargs["pk"])
         return super().dispatch(request, *args, **kwargs)
 
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["employee"] = self.employee
-        return kwargs
-
     def form_valid(self, form):
         form.instance.employee = self.employee
         form.instance.tenant = self.request.tenant
@@ -165,7 +322,6 @@ class EmployeePaymentCreateView(TenantFormMixin, CreateView):
 
     def get_success_url(self):
         return reverse("employees:detail", kwargs={"pk": self.employee.pk})
-
 
 class EmployeeRatesView(TenantRequiredMixin, TemplateView):
     """Gestion des tarifs par type de vêtement d'un employé."""

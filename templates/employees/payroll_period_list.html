@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Paie — AtelierPro{% endblock %}
+{% block page_title %}Paie{% endblock %}
+
+{% block content %}
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Finances · Paie</div>
+            <h1>Périodes de paie</h1>
+            <p class="page-subtitle">Cycles de rémunération des employés</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'employees:payroll_create' %}" class="btn-ap-primary">
+                <i class="bi bi-plus-lg me-1"></i> Nouvelle période
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if periods %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Libellé</th>
+                <th>Période</th>
+                <th>Statut</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in periods %}
+            <tr>
+                <td class="cell-primary">
+                    <a href="{% url 'employees:payroll_detail' p.pk %}">{{ p.label }}</a>
+                </td>
+                <td class="cell-muted">{{ p.start_date|date:"d/m/Y" }} → {{ p.end_date|date:"d/m/Y" }}</td>
+                <td>
+                    {% if p.is_closed %}
+                    <span class="ap-badge ap-badge-success">Clôturée</span>
+                    {% else %}
+                    <span class="ap-badge ap-badge-warning">En cours</span>
+                    {% endif %}
+                </td>
+                <td class="cell-actions">
+                    <a href="{% url 'employees:payroll_detail' p.pk %}" class="btn-icon" title="Voir">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{% url 'employees:payroll_pdf' p.pk %}" target="_blank" class="btn-icon" title="PDF">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-calendar-check"></i>
+        <h3>Aucune période de paie</h3>
+        <p>Créez votre première période pour calculer et payer les salaires.</p>
+        <a href="{% url 'employees:payroll_create' %}" class="btn-ap-primary mt-3">
+            <i class="bi bi-plus-lg me-1"></i> Nouvelle période
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
