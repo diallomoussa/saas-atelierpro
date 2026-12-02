@@ -9,10 +9,11 @@
 
     <div class="topbar-spacer"></div>
 
-    {# --- Cloche --- #}
+    {# --- Cloche notifications enrichie --- #}
     <div class="dropdown">
-        <button class="topbar-action" type="button"
-                data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+        <button class="topbar-action position-relative" type="button"
+                data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                aria-expanded="false" title="Notifications">
             <i class="bi bi-bell"></i>
             {% if unread_notifications_count %}
             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem;">
@@ -20,52 +21,66 @@
             </span>
             {% endif %}
         </button>
-        <ul class="dropdown-menu dropdown-menu-end notification-dropdown">
-            <li class="notification-dropdown-header">
-                <span>Notifications</span>
-                {% if unread_notifications_count %}<span class="count-badge">{{ unread_notifications_count }}</span>{% endif %}
-            </li>
+        <div class="dropdown-menu dropdown-menu-end ap-notif-dropdown">
+            <div class="ap-notif-header">
+                <div>
+                    <div class="ap-notif-title">Notifications</div>
+                    {% if unread_notifications_count %}
+                    <div class="ap-notif-subtitle">{{ unread_notifications_count }} non lue{{ unread_notifications_count|pluralize }}</div>
+                    {% else %}
+                    <div class="ap-notif-subtitle">Vous êtes à jour</div>
+                    {% endif %}
+                </div>
+                {% if unread_notifications_count %}
+                <form method="post" action="{% url 'notifications:mark_all_read' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="ap-notif-mark-all" title="Tout marquer comme lu">
+                        <i class="bi bi-check2-all"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+
             {% if recent_notifications %}
+            <div class="ap-notif-list">
                 {% for n in recent_notifications %}
-                <li>
-                    <a class="notification-preview {% if not n.is_read %}unread{% endif %}"
-                       href="{% url 'notifications:list' %}">
-                        <div class="preview-icon {{ n.priority }}">
+                <form method="post" action="{% url 'notifications:mark_read' n.pk %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="ap-notif-item {% if not n.is_read %}unread{% endif %}">
+                        <div class="ap-notif-icon ap-notif-icon-{% if n.priority == 'danger' %}danger{% elif n.priority == 'warning' %}warning{% else %}info{% endif %}">
                             {% if n.priority == 'danger' %}<i class="bi bi-exclamation-octagon-fill"></i>
                             {% elif n.priority == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
                             {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
                         </div>
-                        <div class="preview-body">
-                            <div class="preview-title">{{ n.title }}</div>
-                            <div class="preview-time">{{ n.created_at|timesince }} ago</div>
+                        <div class="ap-notif-body">
+                            <div class="ap-notif-title-item">{{ n.title }}</div>
+                            {% if n.message %}<div class="ap-notif-message">{{ n.message|truncatechars:70 }}</div>{% endif %}
+                            <div class="ap-notif-time">{{ n.created_at|timesince }} ago</div>
                         </div>
-                    </a>
-                </li>
+                    </button>
+                </form>
                 {% endfor %}
+            </div>
             {% else %}
-            <li class="notification-empty">
+            <div class="ap-notif-empty">
                 <i class="bi bi-bell-slash"></i>
-                Aucune notification
-            </li>
+                <p>Aucune notification</p>
+            </div>
             {% endif %}
-            <li class="notification-dropdown-footer">
+
+            <div class="ap-notif-footer">
                 <a href="{% url 'notifications:list' %}">
-                    Voir toutes les notifications <i class="bi bi-arrow-right ms-1"></i>
+                    Voir toutes les notifications
+                    <i class="bi bi-arrow-right ms-1"></i>
                 </a>
-            </li>
-        </ul>
+            </div>
+        </div>
     </div>
 
-    {# --- Menu utilisateur avec photo --- #}
+    {# --- Menu utilisateur --- #}
     <div class="dropdown">
         <button class="user-menu" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="user-avatar">
-                {% if user.photo %}
-                <img src="{{ user.photo.url }}" alt="{{ user.full_name }}">
-                {% else %}
-                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
-                {% endif %}
-            </span>
+            <span class="user-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
             <span class="user-name d-none d-sm-inline">{{ user.first_name }} {{ user.last_name }}</span>
             <i class="bi bi-chevron-down small"></i>
         </button>

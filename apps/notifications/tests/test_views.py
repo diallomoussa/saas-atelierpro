@@ -80,3 +80,45 @@ def test_mark_all_read(logged, ctx):
     Notification.objects.create(tenant=tenant, recipient=owner, notification_type=Notification.Type.INFO, title="B")
     logged.post(reverse("notifications:mark_all_read"))
     assert Notification.all_objects.filter(recipient=owner, is_read=False).count() == 0
+
+@pytest.mark.django_db
+def test_list_stats_and_filters(logged, ctx):
+    """Les compteurs par type sont exposés."""
+    tenant, owner = ctx
+    Notification.objects.create(
+        tenant=tenant, recipient=owner,
+        notification_type=Notification.Type.STOCK_LOW, title="Stock bas",
+    )
+    Notification.objects.create(
+        tenant=tenant, recipient=owner,
+        notification_type=Notification.Type.STOCK_LOW, title="Stock bas 2",
+    )
+    Notification.objects.create(
+        tenant=tenant, recipient=owner,
+        notification_type=Notification.Type.ORDER_OVERDUE, title="Retard",
+        is_read=True,
+    )
+    response = logged.get(reverse("notifications:list"))
+    ctx_data = response.context
+    assert ctx_data["unread_count"] == 2
+    assert ctx_data["total_count"] == 3
+    stats = {s["code"]: s for s in ctx_data["type_stats"]}
+    assert stats["stock_low"]["total"] == 2
+    assert stats["stock_low"]["unread"] == 2
+
+
+@pytest.mark.django_db
+def test_list_filter_by_type(logged, ctx):
+    tenant, owner = ctx
+    Notification.objects.create(
+        tenant=tenant, recipient=owner,
+        notification_type=Notification.Type.STOCK_LOW, title="Stock",
+    )
+    Notification.objects.create(
+        tenant=tenant, recipient=owner,
+        notification_type=Notification.Type.ORDER_OVERDUE, title="Retard",
+    )
+    response = logged.get(reverse("notifications:list") + "?type=stock_low")
+    titles = [n.title for n in response.context["notifications"]]
+    assert "Stock" in titles
+    assert "Retard" not in titles
