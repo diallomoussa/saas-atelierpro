@@ -1,25 +1,85 @@
 {% extends "base.html" %}
-{% load humanize %}
+
 {% block title %}{{ item.name }} — AtelierPro{% endblock %}
 {% block page_title %}{{ item.name }}{% endblock %}
 
 {% block content %}
-{% url 'catalog:item_update' item.pk as url_edit %}
-{% include "partials/_page_hero.html" with hero_greeting="Article" hero_title=item.name hero_meta=item.get_category_display hero_action_url=url_edit hero_action_icon="pencil" hero_action_label="Modifier l'article" %}
+<div class="mb-3">
+    <a href="{% url 'catalog:item_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour au catalogue</span>
+</div>
+
+{# --- En-tête premium --- #}
+<div class="ap-detail-header">
+    <div class="detail-top">
+        <div class="detail-info">
+            <h2>{{ item.name }}</h2>
+            <div class="detail-meta">
+                <span class="ap-badge ap-badge-neutral">{{ item.get_category_display }}</span>
+                {% if item.is_featured %}
+                <span class="ap-badge ap-badge-brass ms-1"><i class="bi bi-star-fill"></i> À la une</span>
+                {% endif %}
+                {% if not item.is_active %}
+                <span class="ap-badge ap-badge-neutral ms-1">Masqué</span>
+                {% endif %}
+                {% if not item.is_available %}
+                <span class="ap-badge ap-badge-warning ms-1">Épuisé</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'catalog:public_detail' request.tenant.slug item.pk %}" target="_blank" class="btn-ap-outline">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Voir sur la vitrine
+            </a>
+            <a href="{% url 'catalog:item_update' item.pk %}" class="btn-ap-primary">
+                <i class="bi bi-pencil me-1"></i> Modifier
+            </a>
+        </div>
+    </div>
+
+    <div class="detail-info-grid">
+        <div class="detail-info-item">
+            <div class="detail-info-label">Prix</div>
+            <div class="detail-info-value mono" style="font-size: 1.3rem; font-weight: 700; color: var(--ap-indigo-700);">
+                {{ item.price|floatformat:0 }} FCFA
+            </div>
+        </div>
+        <div class="detail-info-item">
+            <div class="detail-info-label">Disponibilité</div>
+            <div class="detail-info-value">
+                {% if item.is_available %}
+                <span class="ap-badge ap-badge-success">En stock</span>
+                {% else %}
+                <span class="ap-badge ap-badge-warning">Épuisé</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="detail-info-item">
+            <div class="detail-info-label">Référence</div>
+            <div class="detail-info-value mono">{{ item.slug }}</div>
+        </div>
+        <div class="detail-info-item">
+            <div class="detail-info-label">Ajouté le</div>
+            <div class="detail-info-value mono">{{ item.created_at|date:"d/m/Y" }}</div>
+        </div>
+    </div>
+</div>
 
 <div class="row g-3">
-    <!-- Colonne gauche : image principale + galerie -->
+    {# --- Image principale + galerie --- #}
     <div class="col-12 col-lg-5">
         <div class="ap-card" style="padding: 0; overflow: hidden;">
-            {% if item.primary_image %}
             <div style="aspect-ratio: 1; background: var(--ap-surface-alt); overflow: hidden;">
+                {% if item.primary_image %}
                 <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                {% else %}
+                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--ap-text-light); font-size: 4rem;">
+                    <i class="bi bi-image"></i>
+                </div>
+                {% endif %}
             </div>
-            {% else %}
-            <div style="aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--ap-surface-alt); color: var(--ap-text-light);">
-                <i class="bi bi-image" style="font-size: 72px;"></i>
-            </div>
-            {% endif %}
         </div>
 
         {% if item.all_images %}
@@ -36,104 +96,44 @@
             {% endfor %}
         </div>
         {% endif %}
-
-        <div class="ap-card mt-3">
-            <h3 class="ap-card-title"><i class="bi bi-info-circle"></i> Informations</h3>
-            <dl class="row small mb-0 mt-3">
-                <dt class="col-5 ap-text-muted">Catégorie</dt>
-                <dd class="col-7">{{ item.get_category_display }}</dd>
-
-                <dt class="col-5 ap-text-muted">Prix</dt>
-                <dd class="col-7 fw-bold ap-mono" style="font-size: 16px;">{{ item.price|floatformat:0 }} FCFA</dd>
-
-                <dt class="col-5 ap-text-muted">Disponible</dt>
-                <dd class="col-7">
-                    {% if item.is_available %}
-                    <span class="ap-badge ap-badge-success"><i class="bi bi-check-circle-fill me-1"></i>Oui</span>
-                    {% else %}
-                    <span class="ap-badge ap-badge-warning"><i class="bi bi-x-circle-fill me-1"></i>Épuisé</span>
-                    {% endif %}
-                </dd>
-
-                <dt class="col-5 ap-text-muted">Visible vitrine</dt>
-                <dd class="col-7">
-                    {% if item.is_active %}
-                    <span class="ap-badge ap-badge-success">Oui</span>
-                    {% else %}
-                    <span class="ap-badge ap-badge-neutral">Non (masqué)</span>
-                    {% endif %}
-                </dd>
-
-                <dt class="col-5 ap-text-muted">À la une</dt>
-                <dd class="col-7">
-                    {% if item.is_featured %}
-                    <span class="ap-badge ap-badge-brass"><i class="bi bi-star-fill me-1"></i>Oui</span>
-                    {% else %}
-                    <span class="ap-text-light">—</span>
-                    {% endif %}
-                </dd>
-
-                <dt class="col-5 ap-text-muted">Référence</dt>
-                <dd class="col-7 ap-mono small">{{ item.slug }}</dd>
-
-                <dt class="col-5 ap-text-muted">Créé le</dt>
-                <dd class="col-7">{{ item.created_at|date:"d/m/Y à H:i" }}</dd>
-
-                <dt class="col-5 ap-text-muted">Modifié le</dt>
-                <dd class="col-7">{{ item.updated_at|date:"d/m/Y à H:i" }}</dd>
-            </dl>
-        </div>
     </div>
 
-    <!-- Colonne droite : description, tags, actions -->
+    {# --- Description + tags + actions --- #}
     <div class="col-12 col-lg-7">
-        <div class="ap-card">
+        <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-file-text"></i> Description</h3>
             {% if item.description %}
-            <p class="small mb-0 mt-3" style="line-height: 1.7;">{{ item.description|linebreaksbr }}</p>
+            <p class="small mb-0" style="line-height: 1.7;">{{ item.description|linebreaksbr }}</p>
             {% else %}
-            <div class="ap-empty ap-empty-sm mt-3">
-                <i class="bi bi-file-earmark-text"></i>
-                <p>Aucune description pour cet article</p>
+            <p class="ap-text-muted small mb-0">Aucune description pour cet article.</p>
+            {% endif %}
+
+            {% if item.tags_list %}
+            <div style="margin-top: var(--ap-space-5);">
+                <h4 class="ap-section-title">Tags</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for tag in item.tags_list %}
+                    <span class="ap-badge ap-badge-neutral">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
             </div>
             {% endif %}
         </div>
 
-        {% if item.tags_list %}
-        <div class="ap-card mt-3">
-            <h3 class="ap-card-title"><i class="bi bi-tags"></i> Tags</h3>
-            <div class="d-flex flex-wrap gap-2 mt-3">
-                {% for tag in item.tags_list %}
-                <span class="ap-badge ap-badge-neutral">#{{ tag }}</span>
-                {% endfor %}
-            </div>
-        </div>
-        {% endif %}
-
         <div class="ap-card mt-3">
             <h3 class="ap-card-title"><i class="bi bi-shop"></i> Vitrine publique</h3>
-            <p class="ap-card-subtitle">Cet article est publié sur votre vitrine publique.</p>
-            <div class="d-flex gap-2 mt-3 flex-wrap">
-                <a href="{% url 'catalog:public_detail' request.tenant.slug item.pk %}" target="_blank" class="btn btn-ap-outline">
-                    <i class="bi bi-eye me-1"></i> Voir sur la vitrine
+            <p class="small ap-text-muted mb-3">
+                Cet article est {% if item.is_active %}<strong>visible</strong>{% else %}<strong>masqué</strong>{% endif %} sur votre vitrine publique.
+            </p>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'catalog:public_detail' request.tenant.slug item.pk %}" target="_blank" class="btn-ap-outline">
+                    <i class="bi bi-eye me-1"></i> Voir la fiche
                 </a>
-                <a href="{% url 'catalog:public_list' request.tenant.slug %}" target="_blank" class="btn btn-ap-outline">
+                <a href="{% url 'catalog:public_list' request.tenant.slug %}" target="_blank" class="btn-ap-outline">
                     <i class="bi bi-grid me-1"></i> Toute la boutique
                 </a>
-            </div>
-        </div>
-
-        <div class="ap-card mt-3">
-            <h3 class="ap-card-title"><i class="bi bi-gear"></i> Actions</h3>
-            <div class="d-flex gap-2 mt-3 flex-wrap">
-                <a href="{% url 'catalog:item_update' item.pk %}" class="btn btn-ap-primary">
-                    <i class="bi bi-pencil me-1"></i> Modifier l'article
-                </a>
-                <a href="{% url 'catalog:item_delete' item.pk %}" class="btn btn-outline-danger">
-                    <i class="bi bi-trash me-1"></i> Archiver
-                </a>
-                <a href="{% url 'catalog:item_list' %}" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+                <a href="{% url 'catalog:item_delete' item.pk %}" class="btn btn-outline-danger ms-auto">
+                    <i class="bi bi-archive me-1"></i> Archiver
                 </a>
             </div>
         </div>

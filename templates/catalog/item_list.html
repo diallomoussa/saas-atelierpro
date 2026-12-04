@@ -1,87 +1,84 @@
 {% extends "base.html" %}
-{% block title %}Catalogue — AtelierPro{% endblock %}
-{% block page_title %}Catalogue{% endblock %}
+
+{% block title %}Prêt-à-porter — AtelierPro{% endblock %}
+{% block page_title %}Prêt-à-porter{% endblock %}
 
 {% block content %}
-{% url 'catalog:item_create' as url_new %}
-{% include "partials/_page_hero.html" with hero_greeting="Vente" hero_title="Catalogue prêt-à-porter" hero_meta=total_count|stringformat:"%s article(s) — %s en vitrine"|stringformat:"s" hero_action_url=url_new hero_action_icon="plus-lg" hero_action_label="Nouvel article" %}
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Vente</div>
+            <h1>Prêt-à-porter</h1>
+            <p class="page-subtitle">{{ total_count }} article{{ total_count|pluralize }} · {{ active_count }} en vitrine · {{ featured_count }} à la une</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'catalog:item_create' %}" class="btn-ap-primary">
+                <i class="bi bi-plus-lg me-1"></i> Nouvel article
+            </a>
+        </div>
+    </div>
+</div>
 
-<!-- KPI -->
+{# --- 3 KPI uniformes --- #}
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
+    <div class="col-12 col-md-4">
         <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-indigo"><i class="bi bi-tags"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">Articles</div>
-                <div class="stat-value">{{ total_count }}</div>
-                <div class="stat-hint">au total</div>
-            </div>
+            <div class="stat-label"><i class="bi bi-tags"></i> Articles</div>
+            <div class="stat-value">{{ total_count }}</div>
+            <div class="stat-hint">au total</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-emerald"><i class="bi bi-eye"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">En vitrine</div>
-                <div class="stat-value">{{ active_count }}</div>
-                <div class="stat-hint">visibles publiquement</div>
-            </div>
+    <div class="col-12 col-md-4">
+        <div class="ap-stat ap-stat--success">
+            <div class="stat-label"><i class="bi bi-eye"></i> En vitrine</div>
+            <div class="stat-value">{{ active_count }}</div>
+            <div class="stat-hint">visibles publiquement</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
+    <div class="col-12 col-md-4">
         <div class="ap-stat">
-            <div class="ap-stat-icon ap-stat-icon-brass"><i class="bi bi-star"></i></div>
-            <div class="ap-stat-body">
-                <div class="stat-label">À la une</div>
-                <div class="stat-value">{{ featured_count }}</div>
-                <div class="stat-hint">mis en avant</div>
-            </div>
+            <div class="stat-label"><i class="bi bi-star"></i> À la une</div>
+            <div class="stat-value">{{ featured_count }}</div>
+            <div class="stat-hint">mis en avant</div>
         </div>
     </div>
 </div>
 
-<!-- Toolbar -->
-<div class="ap-toolbar">
-    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
-        <div class="flex-grow-1" style="min-width: 220px; max-width: 400px;">
-            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher par nom, description, tag…">
-        </div>
-        <div>
-            <select name="category" class="form-select" style="min-width: 160px;">
-                <option value="">Toutes catégories</option>
-                {% for v, l in categories %}
-                <option value="{{ v }}" {% if category == v %}selected{% endif %}>{{ l }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div>
-            <select name="status" class="form-select" style="min-width: 160px;">
-                <option value="">Tous les statuts</option>
-                <option value="active" {% if status == 'active' %}selected{% endif %}>En vitrine</option>
-                <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Masqués</option>
-                <option value="unavailable" {% if status == 'unavailable' %}selected{% endif %}>Épuisés</option>
-                <option value="featured" {% if status == 'featured' %}selected{% endif %}>À la une</option>
-            </select>
-        </div>
-        <button type="submit" class="btn btn-ap-outline">
-            <i class="bi bi-funnel me-1"></i> Filtrer
-        </button>
-        {% if q or category or status %}
-        <a href="{% url 'catalog:item_list' %}" class="btn btn-outline-secondary" title="Réinitialiser">
-            <i class="bi bi-x-lg"></i>
-        </a>
-        {% endif %}
-    </form>
-</div>
+{# --- Toolbar --- #}
+<form method="get" class="ap-toolbar">
+    <div class="toolbar-search">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher par nom, description, tag…">
+    </div>
+    <select name="category" class="form-select">
+        <option value="">Toutes catégories</option>
+        {% for v, l in categories %}
+        <option value="{{ v }}" {% if category == v %}selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+    </select>
+    <select name="status" class="form-select">
+        <option value="">Tous les statuts</option>
+        <option value="active" {% if status == 'active' %}selected{% endif %}>En vitrine</option>
+        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Masqués</option>
+        <option value="unavailable" {% if status == 'unavailable' %}selected{% endif %}>Épuisés</option>
+        <option value="featured" {% if status == 'featured' %}selected{% endif %}>À la une</option>
+    </select>
+    <button type="submit" class="btn-ap-outline">
+        <i class="bi bi-funnel me-1"></i> Filtrer
+    </button>
+    {% if q or category or status %}
+    <a href="{% url 'catalog:item_list' %}" class="btn btn-link text-muted" style="font-size:0.85rem;">Réinitialiser</a>
+    {% endif %}
+</form>
 
-<!-- Grille d'articles -->
+{# --- Grille catalogue --- #}
 {% if items %}
 <div class="ap-catalog-grid">
     {% for item in items %}
-    <div class="ap-catalog-card {% if not item.is_active %}is-inactive{% endif %} {% if not item.is_available %}is-unavailable{% endif %}">
+    <article class="ap-catalog-card {% if not item.is_active %}is-inactive{% endif %} {% if not item.is_available %}is-unavailable{% endif %}">
         <div class="ap-catalog-card-image">
-            {% if item.image %}
-                <img src="{{ item.image.url }}" alt="{{ item.name }}">
+            {% if item.primary_image %}
+                <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" loading="lazy">
             {% else %}
                 <div class="ap-catalog-card-image-placeholder"><i class="bi bi-image"></i></div>
             {% endif %}
@@ -100,44 +97,42 @@
             <div class="ap-catalog-card-price">{{ item.price|floatformat:0 }} <small>FCFA</small></div>
             {% if item.tags_list %}
             <div class="ap-catalog-card-tags">
-                {% for tag in item.tags_list %}
-                <span class="ap-catalog-card-tag">{{ tag }}</span>
+                {% for tag in item.tags_list|slice:":3" %}
+                <span class="ap-catalog-card-tag">#{{ tag }}</span>
                 {% endfor %}
             </div>
             {% endif %}
             <div class="ap-catalog-card-actions">
-                <a href="{% url 'catalog:item_detail' item.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir">
+                <a href="{% url 'catalog:item_detail' item.pk %}" class="btn-icon" title="Voir">
                     <i class="bi bi-eye"></i>
                 </a>
-                <a href="{% url 'catalog:item_update' item.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                <a href="{% url 'catalog:item_update' item.pk %}" class="btn-icon" title="Modifier">
                     <i class="bi bi-pencil"></i>
                 </a>
-                <a href="{% url 'catalog:item_delete' item.pk %}" class="btn btn-sm btn-outline-danger" title="Archiver">
+                <a href="{% url 'catalog:item_delete' item.pk %}" class="btn-icon btn-icon-danger" title="Archiver">
                     <i class="bi bi-trash"></i>
                 </a>
             </div>
         </div>
-    </div>
+    </article>
     {% endfor %}
 </div>
 
 {% include "partials/_pagination.html" %}
 
 {% else %}
-<div class="ap-card">
-    <div class="ap-placeholder">
-        <i class="bi bi-tags"></i>
-        <h3>{% if q or category or status %}Aucun résultat{% else %}Aucun article dans votre catalogue{% endif %}</h3>
-        {% if q or category or status %}
-        <p>Aucun article ne correspond à vos critères.</p>
-        <a href="{% url 'catalog:item_list' %}" class="btn btn-ap-outline mt-3">Voir tout le catalogue</a>
-        {% else %}
-        <p>Ajoutez votre premier article prêt-à-porter pour commencer à le vendre en ligne.</p>
-        <a href="{% url 'catalog:item_create' %}" class="btn btn-ap-primary mt-3">
-            <i class="bi bi-plus-lg me-1"></i> Nouvel article
-        </a>
-        {% endif %}
-    </div>
+<div class="ap-catalog-empty">
+    <i class="bi bi-tags"></i>
+    <h3>{% if q or category or status %}Aucun résultat{% else %}Aucun article dans votre catalogue{% endif %}</h3>
+    {% if q or category or status %}
+    <p>Aucun article ne correspond à vos critères.</p>
+    <a href="{% url 'catalog:item_list' %}" class="btn-ap-outline">Voir tout le catalogue</a>
+    {% else %}
+    <p>Ajoutez votre premier article prêt-à-porter pour commencer à le vendre en ligne.</p>
+    <a href="{% url 'catalog:item_create' %}" class="btn-ap-primary">
+        <i class="bi bi-plus-lg me-1"></i> Nouvel article
+    </a>
+    {% endif %}
 </div>
 {% endif %}
 {% endblock %}

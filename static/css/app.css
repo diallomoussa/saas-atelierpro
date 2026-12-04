@@ -4732,3 +4732,255 @@ def test_sidebar_contains_catalog_links(client):
     assert f'/catalog/boutique/{tenant.slug}/' in content, (
         f"URL publique absente : /catalog/boutique/{tenant.slug}/"
     )
+/* ==================================================================
+   34. CATALOGUE — grille premium
+   ================================================================== */
+.ap-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--ap-space-4);
+}
+
+.ap-catalog-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--ap-shadow-xs);
+    transition: box-shadow var(--ap-dur-base) var(--ap-ease),
+                transform var(--ap-dur-base) var(--ap-ease);
+    position: relative;
+}
+.ap-catalog-card:hover {
+    box-shadow: var(--ap-shadow-md);
+    transform: translateY(-2px);
+}
+.ap-catalog-card.is-inactive { opacity: 0.6; }
+.ap-catalog-card.is-unavailable .ap-catalog-card-image { filter: grayscale(0.7); }
+
+/* Image — aspect-ratio FIXE, uniforme pour TOUTES les cartes */
+.ap-catalog-card-image {
+    aspect-ratio: 1 / 1;
+    background: var(--ap-surface-alt);
+    overflow: hidden;
+    position: relative;
+}
+.ap-catalog-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform var(--ap-dur-slow) var(--ap-ease);
+}
+.ap-catalog-card:hover .ap-catalog-card-image img {
+    transform: scale(1.04);
+}
+.ap-catalog-card-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--ap-text-light);
+    font-size: 2.5rem;
+}
+
+/* Badges superposés sur l'image */
+.ap-catalog-card-featured {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--ap-brass-500);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: var(--ap-radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.ap-catalog-card-status {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+}
+.ap-catalog-card-status .ap-badge {
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Corps — layout vertical flexible pour uniformiser les hauteurs */
+.ap-catalog-card-body {
+    padding: var(--ap-space-4);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--ap-space-2);
+}
+.ap-catalog-card-category {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    color: var(--ap-text-muted);
+}
+.ap-catalog-card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    line-height: 1.3;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+}
+.ap-catalog-card-price {
+    font-family: var(--ap-font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ap-indigo-700);
+    letter-spacing: -0.02em;
+}
+.ap-catalog-card-price small {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--ap-text-muted);
+    margin-left: 2px;
+}
+.ap-catalog-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.ap-catalog-card-tag {
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    background: var(--ap-surface-alt);
+    color: var(--ap-text-muted);
+    border-radius: var(--ap-radius-full);
+    font-weight: 500;
+}
+
+/* Actions — alignées en bas avec séparateur */
+.ap-catalog-card-actions {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+    margin-top: auto;
+    padding-top: var(--ap-space-3);
+    border-top: 1px solid var(--ap-border);
+}
+
+/* Empty state catalogue */
+.ap-catalog-empty {
+    text-align: center;
+    padding: var(--ap-space-12) var(--ap-space-6);
+    background: var(--ap-surface);
+    border: 1px dashed var(--ap-border-strong);
+    border-radius: var(--ap-radius-lg);
+}
+.ap-catalog-empty i {
+    font-size: 3rem;
+    color: var(--ap-text-light);
+    display: block;
+    margin-bottom: var(--ap-space-3);
+}
+.ap-catalog-empty h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ap-text);
+    margin: 0 0 var(--ap-space-2);
+}
+.ap-catalog-empty p {
+    color: var(--ap-text-muted);
+    font-size: 0.9rem;
+    margin: 0 0 var(--ap-space-4);
+}
+
+/* ==================================================================
+   35. VITRINE PUBLIQUE CATALOG
+   ================================================================== */
+.ap-vitrine-hero {
+    text-align: center;
+    padding: var(--ap-space-12) var(--ap-space-6) var(--ap-space-8);
+    background: linear-gradient(180deg, var(--ap-bg) 0%, var(--ap-surface) 100%);
+    margin-bottom: var(--ap-space-6);
+}
+.ap-vitrine-hero h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ap-ink-900);
+    margin: 0 0 var(--ap-space-2);
+}
+.ap-vitrine-hero p {
+    color: var(--ap-text-muted);
+    font-size: 1rem;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+/* Fiche produit vitrine */
+.ap-vitrine-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ap-space-6);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--ap-space-4);
+}
+@media (max-width: 991px) {
+    .ap-vitrine-detail-grid { grid-template-columns: 1fr; }
+}
+.ap-vitrine-main-image {
+    aspect-ratio: 1 / 1;
+    background: var(--ap-surface-alt);
+    border-radius: var(--ap-radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--ap-border);
+    box-shadow: var(--ap-shadow-sm);
+}
+.ap-vitrine-main-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.ap-vitrine-thumbs {
+    display: flex;
+    gap: var(--ap-space-2);
+    margin-top: var(--ap-space-3);
+    flex-wrap: wrap;
+}
+.ap-vitrine-thumb {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--ap-radius);
+    overflow: hidden;
+    border: 2px solid transparent;
+    cursor: pointer;
+    background: var(--ap-surface-alt);
+    padding: 0;
+    transition: border-color var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-vitrine-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.ap-vitrine-thumb.active {
+    border-color: var(--ap-indigo-600);
+}

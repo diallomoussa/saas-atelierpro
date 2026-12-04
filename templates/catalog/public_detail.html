@@ -1,98 +1,105 @@
 {% extends "base_public.html" %}
 {% load static %}
+
 {% block title %}{{ item.name }} — {{ tenant.name }}{% endblock %}
 
 {% block content %}
-<div style="max-width: 1200px; margin: 0 auto; padding: 24px;">
-    <a href="{% url 'catalog:public_list' tenant.slug %}" class="btn btn-ap-outline btn-sm mb-4">
-        <i class="bi bi-arrow-left me-1"></i> Retour au catalogue
+<div style="max-width: 1200px; margin: 0 auto; padding: 32px 16px 48px;">
+    <a href="{% url 'catalog:public_list' tenant.slug %}" class="btn-ap-outline" style="margin-bottom: 24px; display: inline-flex;">
+        <i class="bi bi-arrow-left me-1"></i> Retour à la boutique
     </a>
 
-    <div class="row g-4">
-        <!-- Galerie -->
-        <div class="col-12 col-lg-7">
-            {% if images %}
-            <div class="ap-card" style="padding: 0; overflow: hidden;">
-                <!-- Image principale grande -->
-                <div style="aspect-ratio: 1; background: var(--ap-surface-alt); overflow: hidden;">
-                    <img id="mainImage" src="{{ images.0.image.url }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+    <div class="ap-vitrine-detail-grid">
+        {# --- Galerie --- #}
+        <div>
+            <div class="ap-vitrine-main-image">
+                {% if item.primary_image %}
+                <img id="mainImage" src="{{ item.primary_image.url }}" alt="{{ item.name }}">
+                {% else %}
+                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--ap-text-light); font-size: 4rem;">
+                    <i class="bi bi-image"></i>
                 </div>
+                {% endif %}
             </div>
-            {% if images|length > 1 %}
-            <div class="row g-2 mt-2">
-                {% for img in images %}
-                <div class="col-3 col-md-2">
-                    <button type="button" class="thumbnail-btn" data-src="{{ img.image.url }}" style="padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; cursor: pointer; width: 100%; aspect-ratio: 1; background: var(--ap-surface-alt);">
-                        <img src="{{ img.image.url }}" alt="" style="width: 100%; height: 100%; object-fit: cover;">
-                    </button>
-                </div>
+
+            {% if item.all_images %}
+            <div class="ap-vitrine-thumbs">
+                {% for img in item.all_images %}
+                <button type="button" class="ap-vitrine-thumb {% if forloop.first %}active{% endif %}" data-src="{{ img.image.url }}">
+                    <img src="{{ img.image.url }}" alt="">
+                </button>
                 {% endfor %}
-            </div>
-            {% endif %}
-            {% else %}
-            <div class="ap-card" style="padding: 0; overflow: hidden;">
-                <div style="aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--ap-surface-alt); color: var(--ap-text-light);">
-                    <i class="bi bi-image" style="font-size: 96px;"></i>
-                </div>
             </div>
             {% endif %}
         </div>
 
-        <!-- Détails -->
-        <div class="col-12 col-lg-5">
-            <div class="ap-card">
-                {% if item.is_featured %}
-                <span class="ap-badge ap-badge-brass mb-3">
-                    <i class="bi bi-star-fill me-1"></i>À la une
+        {# --- Détails --- #}
+        <div>
+            {% if item.is_featured %}
+            <span class="ap-badge ap-badge-brass mb-2" style="display: inline-block;">
+                <i class="bi bi-star-fill me-1"></i> À la une
+            </span>
+            {% endif %}
+
+            <h1 style="font-size: 1.85rem; font-weight: 700; letter-spacing: -0.025em; color: var(--ap-ink-900); margin: 0 0 4px;">
+                {{ item.name }}
+            </h1>
+            <p style="color: var(--ap-text-muted); font-size: 0.95rem; margin: 0 0 24px;">
+                {{ item.get_category_display }}
+            </p>
+
+            {# Prix — bloc premium #}
+            <div style="background: linear-gradient(135deg, var(--ap-indigo-50), #f0f4ff); border-radius: var(--ap-radius-lg); padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: baseline; gap: 6px;">
+                <span style="font-family: var(--ap-font-mono); font-size: 2rem; font-weight: 700; color: var(--ap-indigo-700); letter-spacing: -0.02em;">
+                    {{ item.price|floatformat:0 }}
                 </span>
+                <span style="font-size: 0.9rem; color: var(--ap-text-muted); font-weight: 500;">FCFA</span>
+                {% if not item.is_available %}
+                <span class="ap-badge ap-badge-warning ms-auto">Épuisé</span>
                 {% endif %}
-                <h1 style="font-size: 28px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em;">{{ item.name }}</h1>
-                <p class="ap-text-muted mb-4">{{ item.get_category_display }}</p>
+            </div>
 
-                <div class="d-flex align-items-baseline gap-2 mb-4" style="padding: 16px; background: var(--ap-indigo-50); border-radius: var(--ap-radius-lg);">
-                    <span style="font-size: 32px; font-weight: 800; color: var(--ap-indigo-700); font-family: 'JetBrains Mono', monospace;">
-                        {{ item.price|floatformat:0 }}
-                    </span>
-                    <span class="ap-text-muted">FCFA</span>
+            {% if item.description %}
+            <h3 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ap-text-muted); margin: 0 0 8px;">
+                Description
+            </h3>
+            <p style="font-size: 0.92rem; line-height: 1.7; color: var(--ap-text); margin: 0 0 24px;">
+                {{ item.description|linebreaksbr }}
+            </p>
+            {% endif %}
+
+            {% if item.tags_list %}
+            <div style="margin-bottom: 24px;">
+                <h3 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ap-text-muted); margin: 0 0 8px;">
+                    Tags
+                </h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    {% for tag in item.tags_list %}
+                    <span class="ap-badge ap-badge-neutral">#{{ tag }}</span>
+                    {% endfor %}
                 </div>
+            </div>
+            {% endif %}
 
-                {% if item.description %}
-                <h3 class="ap-card-title"><i class="bi bi-file-text"></i> Description</h3>
-                <p class="small">{{ item.description|linebreaksbr }}</p>
-                {% endif %}
-
-                <hr class="my-3">
-
-                <div class="d-flex flex-column gap-2 small">
-                    {% if item.stock_quantity %}
-                    <div class="d-flex justify-content-between">
-                        <span class="ap-text-muted">Disponibilité</span>
-                        <span class="fw-semibold">
-                            {% if item.stock_quantity > 0 %}
-                            <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>En stock ({{ item.stock_quantity }})</span>
-                            {% else %}
-                            <span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>Épuisé</span>
-                            {% endif %}
-                        </span>
-                    </div>
-                    {% endif %}
-                    {% if tenant.tenant_settings.phone %}
-                    <div class="d-flex justify-content-between">
-                        <span class="ap-text-muted">Contact</span>
-                        <span class="fw-semibold ap-mono">{{ tenant.tenant_settings.phone }}</span>
-                    </div>
-                    {% endif %}
-                    {% if tenant.tenant_settings.address %}
-                    <div class="d-flex justify-content-between">
-                        <span class="ap-text-muted">Adresse</span>
-                        <span class="fw-semibold">{{ tenant.tenant_settings.address }}</span>
-                    </div>
-                    {% endif %}
-                </div>
-
+            {# Contact --- #}
+            <div style="background: var(--ap-surface-alt); border: 1px solid var(--ap-border); border-radius: var(--ap-radius-lg); padding: 20px; margin-top: 24px;">
+                <h3 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ap-text-muted); margin: 0 0 12px;">
+                    Contacter l'atelier
+                </h3>
                 {% if tenant.tenant_settings.phone %}
-                <a href="tel:{{ tenant.tenant_settings.phone }}" class="btn btn-ap-primary w-100 mt-4" style="padding: 12px;">
-                    <i class="bi bi-telephone me-2"></i> Contacter l'atelier
+                <p style="margin: 0 0 12px; font-family: var(--ap-font-mono); font-size: 1rem; color: var(--ap-text);">
+                    <i class="bi bi-telephone me-2" style="color: var(--ap-indigo-600);"></i>
+                    {{ tenant.tenant_settings.phone }}
+                </p>
+                {% endif %}
+                {% if tenant.tenant_settings.address %}
+                <p style="margin: 0 0 12px; font-size: 0.88rem; color: var(--ap-text-muted);">
+                    <i class="bi bi-geo-alt me-2"></i>{{ tenant.tenant_settings.address }}
+                </p>
+                {% endif %}
+                {% if tenant.tenant_settings.phone %}
+                <a href="tel:{{ tenant.tenant_settings.phone }}" class="btn-ap-primary" style="display: block; text-align: center; padding: 12px; margin-top: 16px;">
+                    <i class="bi bi-telephone me-2"></i> Appeler l'atelier
                 </a>
                 {% endif %}
             </div>
@@ -103,11 +110,12 @@
 
 {% block extra_scripts %}
 <script>
-document.querySelectorAll('.thumbnail-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-        document.getElementById('mainImage').src = btn.dataset.src;
-        document.querySelectorAll('.thumbnail-btn').forEach(b => b.style.borderColor = 'transparent');
-        btn.style.borderColor = 'var(--ap-indigo-600)';
+document.querySelectorAll('.ap-vitrine-thumb').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var main = document.getElementById('mainImage');
+        if (main) main.src = btn.dataset.src;
+        document.querySelectorAll('.ap-vitrine-thumb').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
     });
 });
 </script>
