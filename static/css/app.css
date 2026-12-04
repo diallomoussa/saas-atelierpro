@@ -4984,3 +4984,69 @@ def test_sidebar_contains_catalog_links(client):
 .ap-vitrine-thumb.active {
     border-color: var(--ap-indigo-600);
 }
+/* ==================================================================
+   36. CORRECTIF — Grille catalogue (spécificité renforcée)
+   Ce bloc écrase les éventuelles règles antérieures.
+   ================================================================== */
+
+/* Force la grille catalogue à s'afficher en colonnes */
+.ap-catalog-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+    gap: 16px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+}
+
+/* Une carte = une cellule de la grille, jamais plus large qu'une colonne */
+.ap-catalog-grid > .ap-catalog-card {
+    display: flex !important;
+    flex-direction: column !important;
+    max-width: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Image : ratio fixe, jamais en portrait libre */
+.ap-catalog-grid > .ap-catalog-card .ap-catalog-card-image {
+    aspect-ratio: 1 / 1 !important;
+    width: 100% !important;
+    height: auto !important;
+    background: var(--ap-surface-alt);
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.ap-catalog-grid > .ap-catalog-card .ap-catalog-card-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block;
+}
+
+/* Sur mobile : 2 colonnes minimum */
+@media (max-width: 576px) {
+    .ap-catalog-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+}
+
+/* Sur grand écran : 4 colonnes maximum pour ne pas étirer */
+@media (min-width: 1400px) {
+    .ap-catalog-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+    }
+}
+
+/* Le lien (page publique) qui englobe la carte doit se comporter comme la carte elle-même */
+a.ap-catalog-card {
+    text-decoration: none !important;
+    color: inherit !important;
+    display: flex !important;
+    flex-direction: column !important;
+    max-width: 100% !important;
+}

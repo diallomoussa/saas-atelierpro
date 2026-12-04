@@ -98,44 +98,48 @@
         {% endif %}
     </div>
 
-    {# --- Description + tags + actions --- #}
+    {# --- Description + Vitrine (empilées proprement) --- #}
     <div class="col-12 col-lg-7">
-        <div class="ap-card h-100">
-            <h3 class="ap-card-title"><i class="bi bi-file-text"></i> Description</h3>
-            {% if item.description %}
-            <p class="small mb-0" style="line-height: 1.7;">{{ item.description|linebreaksbr }}</p>
-            {% else %}
-            <p class="ap-text-muted small mb-0">Aucune description pour cet article.</p>
-            {% endif %}
+        <div class="d-flex flex-column gap-3 h-100">
 
-            {% if item.tags_list %}
-            <div style="margin-top: var(--ap-space-5);">
-                <h4 class="ap-section-title">Tags</h4>
-                <div class="d-flex flex-wrap gap-2">
-                    {% for tag in item.tags_list %}
-                    <span class="ap-badge ap-badge-neutral">#{{ tag }}</span>
-                    {% endfor %}
+            <div class="ap-card">
+                <h3 class="ap-card-title"><i class="bi bi-file-text"></i> Description</h3>
+                {% if item.description %}
+                <p class="small mb-0" style="line-height: 1.7;">{{ item.description|linebreaksbr }}</p>
+                {% else %}
+                <p class="ap-text-muted small mb-0">Aucune description pour cet article.</p>
+                {% endif %}
+
+                {% if item.tags_list %}
+                <div style="margin-top: var(--ap-space-5);">
+                    <h4 class="ap-section-title">Tags</h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for tag in item.tags_list %}
+                        <span class="ap-badge ap-badge-neutral">#{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="ap-card">
+                <h3 class="ap-card-title"><i class="bi bi-shop"></i> Vitrine publique</h3>
+                <p class="small ap-text-muted mb-3">
+                    Cet article est {% if item.is_active %}<strong>visible</strong>{% else %}<strong>masqué</strong>{% endif %} sur votre vitrine publique.
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'catalog:public_detail' request.tenant.slug item.pk %}" target="_blank" class="btn-ap-outline">
+                        <i class="bi bi-eye me-1"></i> Voir la fiche
+                    </a>
+                    <a href="{% url 'catalog:public_list' request.tenant.slug %}" target="_blank" class="btn-ap-outline">
+                        <i class="bi bi-grid me-1"></i> Toute la boutique
+                    </a>
+                    <a href="{% url 'catalog:item_delete' item.pk %}" class="btn btn-outline-danger ms-auto">
+                        <i class="bi bi-archive me-1"></i> Archiver
+                    </a>
                 </div>
             </div>
-            {% endif %}
-        </div>
 
-        <div class="ap-card mt-3">
-            <h3 class="ap-card-title"><i class="bi bi-shop"></i> Vitrine publique</h3>
-            <p class="small ap-text-muted mb-3">
-                Cet article est {% if item.is_active %}<strong>visible</strong>{% else %}<strong>masqué</strong>{% endif %} sur votre vitrine publique.
-            </p>
-            <div class="d-flex gap-2 flex-wrap">
-                <a href="{% url 'catalog:public_detail' request.tenant.slug item.pk %}" target="_blank" class="btn-ap-outline">
-                    <i class="bi bi-eye me-1"></i> Voir la fiche
-                </a>
-                <a href="{% url 'catalog:public_list' request.tenant.slug %}" target="_blank" class="btn-ap-outline">
-                    <i class="bi bi-grid me-1"></i> Toute la boutique
-                </a>
-                <a href="{% url 'catalog:item_delete' item.pk %}" class="btn btn-outline-danger ms-auto">
-                    <i class="bi bi-archive me-1"></i> Archiver
-                </a>
-            </div>
         </div>
     </div>
 </div>

@@ -22,12 +22,18 @@
                 <span>AtelierPro</span>
             </a>
             <div class="nav-links">
-                <a href="{% url 'accounts:login' %}" class="btn-ap-outline" style="padding: 8px 18px; font-size: 0.88rem;">
-                    Se connecter
-                </a>
-                <a href="{% url 'accounts:signup' %}" class="btn-ap-primary" style="padding: 8px 18px; font-size: 0.88rem;">
-                    Créer un atelier
-                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:home' %}" class="btn-ap-outline" style="padding: 8px 18px; font-size: 0.88rem;">
+                        <i class="bi bi-speedometer2 me-1"></i> Mon espace
+                    </a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn-ap-outline" style="padding: 8px 18px; font-size: 0.88rem;">
+                        Se connecter
+                    </a>
+                    <a href="{% url 'accounts:signup' %}" class="btn-ap-primary" style="padding: 8px 18px; font-size: 0.88rem;">
+                        Créer un atelier
+                    </a>
+                {% endif %}
             </div>
         </nav>
 
@@ -36,8 +42,7 @@
         </main>
 
         <footer class="public-footer">
-            &copy; 2025 AtelierPro — Tous droits réservés ·
-            <a href="{% url 'accounts:login' %}">Connexion</a>
+            &copy; 2025 AtelierPro — Tous droits réservés
         </footer>
     </div>
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
