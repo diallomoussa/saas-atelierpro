@@ -231,3 +231,35 @@ def test_isolation_between_tenants(client, settings, tmp_path):
     assert response.status_code == 404
     item_b.refresh_from_db()
     assert item_b.is_deleted is False
+
+# ----------------------------------------------------------------------
+# Test : présence des liens Catalogue dans la sidebar
+# ----------------------------------------------------------------------
+@pytest.mark.django_db
+def test_sidebar_contains_catalog_links(client):
+    """La sidebar du dashboard doit afficher Prêt-à-porter + Ma boutique."""
+    from apps.accounts.models import User
+    from apps.tenants.models import Tenant
+
+    tenant = Tenant.objects.create(name="Atelier Sidebar Test")
+    owner = User.objects.create_user(
+        email="sidebar@catalog.test",
+        password="x",
+        first_name="Side",
+        last_name="Bar",
+        tenant=tenant,
+        role=User.Role.OWNER,
+    )
+    client.force_login(owner)
+    response = client.get("/dashboard/")
+    assert response.status_code == 200
+    content = response.content.decode()
+
+    # Vérification des deux entrées Catalogue
+    assert "Prêt-à-porter" in content, "Lien Prêt-à-porter absent de la sidebar"
+    assert "Ma boutique" in content, "Lien Ma boutique absent de la sidebar"
+
+    # Vérification que les URLs sont correctes
+    assert f'/catalog/boutique/{tenant.slug}/' in content, (
+        f"URL publique absente : /catalog/boutique/{tenant.slug}/"
+    )
