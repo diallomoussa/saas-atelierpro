@@ -56,6 +56,10 @@
                 <i class="bi bi-tags"></i>
                 <span>Prêt-à-porter</span>
             </a>
+            <a href="{% url 'catalog:sale_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'sale_list' or request.resolver_match.url_name == 'sale_detail' or request.resolver_match.url_name == 'sale_create' %}active{% endif %}">
+                <i class="bi bi-cart-check"></i>
+                <span>Ventes</span>
+            </a>
             {% if current_tenant %}
             <a href="{% url 'catalog:public_list' tenant_slug=current_tenant.slug %}" target="_blank" rel="noopener" class="sidebar-link sidebar-link-external" title="Voir ce que vos clients voient">
                 <i class="bi bi-shop-window"></i>

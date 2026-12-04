@@ -14,6 +14,8 @@ from django.db.models import Count, Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
+from apps.catalog.models import ReadyToWearSale
+from apps.catalog.models import ReadyToWearSale
 from apps.clients.models import Client
 from apps.employees.models import Employee
 from apps.inventory.models import StockItem
@@ -46,7 +48,8 @@ def get_dashboard_kpis(tenant) -> dict:
 
     clients_total = Client.all_objects.filter(tenant=tenant, is_deleted=False).count()
 
-    revenue_month = (
+    # CA = paiements sur commandes + ventes prêt-à-porter
+    revenue_orders = (
         Payment.all_objects.filter(
             tenant=tenant,
             is_deleted=False,
@@ -55,6 +58,16 @@ def get_dashboard_kpis(tenant) -> dict:
         ).aggregate(s=Sum("amount"))["s"]
         or Decimal("0")
     )
+    revenue_sales = (
+        ReadyToWearSale.all_objects.filter(
+            tenant=tenant,
+            is_deleted=False,
+            sale_date__gte=month_start,
+            sale_date__lte=today,
+        ).aggregate(s=Sum("total_price"))["s"]
+        or Decimal("0")
+    )
+    revenue_month = revenue_orders + revenue_sales
     expenses_month = (
         Expense.all_objects.filter(
             tenant=tenant,
@@ -184,6 +197,14 @@ def get_report_data(tenant, start_date: date, end_date: date) -> dict:
     )
 
     revenue = payments_qs.aggregate(s=Sum("amount"))["s"] or Decimal("0")
+    sales_qs = ReadyToWearSale.all_objects.filter(
+        tenant=tenant,
+        is_deleted=False,
+        sale_date__gte=start_date,
+        sale_date__lte=end_date,
+    )
+    sales_revenue = sales_qs.aggregate(s=Sum("total_price"))["s"] or Decimal("0")
+    revenue = revenue + sales_revenue
     expenses = expenses_qs.aggregate(s=Sum("amount"))["s"] or Decimal("0")
     profit = revenue - expenses
 

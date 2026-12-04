@@ -1,18 +1,19 @@
 """Vues du catalogue prêt-à-porter (dashboard atelier)."""
 
 from __future__ import annotations
-
+from django.template.loader import render_to_string
 from django.contrib import messages
 from django.db.models import Q
+from django.http import HttpResponse
 from django.urls import reverse, reverse_lazy
-from django.views.generic import DetailView, ListView, TemplateView
+from django.views.generic import DetailView, ListView, TemplateView, View
 from django.views.generic.edit import CreateView, UpdateView
 
 from apps.catalog.forms import ReadyToWearImageFormSet, ReadyToWearItemForm
-from apps.catalog.models import ReadyToWearImage, ReadyToWearItem
+from apps.catalog.models import ReadyToWearImage, ReadyToWearItem, ReadyToWearSale
 from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
 
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from apps.tenants.models import Tenant
 
 class ItemListView(TenantRequiredMixin, ListView):
@@ -204,3 +205,130 @@ class ItemDetailView(TenantRequiredMixin, DetailView):
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = self.object.name
         return ctx
+
+# =====================================================================
+# Ventes prêt-à-porter
+# =====================================================================
+from apps.catalog.forms import ReadyToWearSaleForm
+from apps.catalog.services import record_sale
+
+
+class SaleListView(TenantRequiredMixin, ListView):
+    """Historique des ventes prêt-à-porter."""
+
+    model = ReadyToWearSale
+    template_name = "catalog/sale_list.html"
+    context_object_name = "sales"
+    paginate_by = 30
+
+    def get_queryset(self):
+        return ReadyToWearSale.objects.select_related(
+            "item", "client", "sold_by"
+        )
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Ventes prêt-à-porter"
+        qs = self.get_queryset()
+        ctx["total_count"] = qs.count()
+        from django.db.models import Sum
+
+        total = qs.aggregate(s=Sum("total_price"))["s"]
+        ctx["total_revenue"] = total or 0
+        return ctx
+
+
+class SaleCreateView(TenantRequiredMixin, View):
+    """Enregistrement d'une vente pour un article donné."""
+
+    template_name = "catalog/sale_form.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.item = get_object_or_404(
+            ReadyToWearItem.objects.all(), pk=kwargs["item_pk"]
+        )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, *args, **kwargs):
+        form = ReadyToWearSaleForm(tenant=request.tenant, item=self.item)
+        return render(
+            request,
+            self.template_name,
+            {
+                "page_title": f"Vendre — {self.item.name}",
+                "item": self.item,
+                "form": form,
+                "submit_label": "Enregistrer la vente",
+            },
+        )
+
+    def post(self, request, *args, **kwargs):
+        form = ReadyToWearSaleForm(
+            request.POST, tenant=request.tenant, item=self.item
+        )
+        if form.is_valid():
+            try:
+                sale = record_sale(
+                    item=self.item,
+                    quantity=form.cleaned_data["quantity"],
+                    unit_price=form.cleaned_data["unit_price"],
+                    payment_method=form.cleaned_data["payment_method"],
+                    client=form.cleaned_data.get("client"),
+                    sold_by=request.user,
+                    notes=form.cleaned_data.get("notes", ""),
+                )
+                messages.success(
+                    request,
+                    f"Vente {sale.reference} enregistrée "
+                    f"({sale.total_price} FCFA).",
+                )
+                return redirect("catalog:sale_detail", pk=sale.pk)
+            except ValueError as exc:
+                form.add_error(None, str(exc))
+        return render(
+            request,
+            self.template_name,
+            {
+                "page_title": f"Vendre — {self.item.name}",
+                "item": self.item,
+                "form": form,
+                "submit_label": "Enregistrer la vente",
+            },
+        )
+
+
+class SaleDetailView(TenantRequiredMixin, DetailView):
+    """Fiche détaillée d'une vente."""
+
+    model = ReadyToWearSale
+    template_name = "catalog/sale_detail.html"
+    context_object_name = "sale"
+
+    def get_queryset(self):
+        return ReadyToWearSale.objects.select_related(
+            "item", "client", "sold_by"
+        )
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = f"Vente {self.object.reference}"
+        return ctx
+
+class SaleReceiptPDFView(TenantRequiredMixin, View):
+    """Reçu PDF d'une vente prêt-à-porter."""
+
+    def get(self, request, *args, **kwargs):
+        sale = get_object_or_404(
+            ReadyToWearSale.objects.select_related("item", "client", "sold_by"),
+            pk=kwargs["pk"],
+        )
+        html = render_to_string(
+            "catalog/sale_receipt_pdf.html",
+            {"sale": sale, "tenant": request.tenant},
+            request=request,
+        )
+        from weasyprint import HTML
+        pdf_bytes = HTML(string=html, base_url=request.build_absolute_uri("/")).write_pdf()
+        response = HttpResponse(pdf_bytes, content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="vente-{sale.reference}.pdf"'
+        return response

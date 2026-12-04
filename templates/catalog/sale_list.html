@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Ventes prêt-à-porter — AtelierPro{% endblock %}
+{% block page_title %}Ventes prêt-à-porter{% endblock %}
+
+{% block content %}
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Vente</div>
+            <h1>Ventes prêt-à-porter</h1>
+            <p class="page-subtitle">{{ total_count }} vente{{ total_count|pluralize }} · {{ total_revenue|floatformat:0 }} FCFA cumulés</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'catalog:item_list' %}" class="btn-ap-primary">
+                <i class="bi bi-tags me-1"></i> Voir le catalogue
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if sales %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Date</th>
+                <th>Article</th>
+                <th style="text-align: right;">Qté</th>
+                <th>Client</th>
+                <th>Mode</th>
+                <th style="text-align: right;">Total</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sales %}
+            <tr>
+                <td class="cell-primary mono">
+                    <a href="{% url 'catalog:sale_detail' s.pk %}">{{ s.reference }}</a>
+                </td>
+                <td class="cell-muted">{{ s.sale_date|date:"d/m/Y" }}</td>
+                <td>{{ s.item.name }}</td>
+                <td class="mono" style="text-align: right;">{{ s.quantity }}</td>
+                <td>{{ s.client_display }}</td>
+                <td><span class="ap-badge ap-badge-info">{{ s.get_payment_method_display }}</span></td>
+                <td class="mono" style="text-align: right; font-weight: 600; color: var(--ap-success);">
+                    +{{ s.total_price|floatformat:0 }} F
+                </td>
+                <td class="cell-actions">
+                    <a href="{% url 'catalog:sale_detail' s.pk %}" class="btn-icon" title="Voir">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{% url 'catalog:sale_receipt' s.pk %}" target="_blank" class="btn-icon" title="Reçu PDF">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-cash-coin"></i>
+        <h3>Aucune vente prêt-à-porter</h3>
+        <p>Vendez un article depuis le catalogue pour voir vos ventes apparaître ici.</p>
+        <a href="{% url 'catalog:item_list' %}" class="btn-ap-primary mt-3">
+            <i class="bi bi-tags me-1"></i> Voir le catalogue
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

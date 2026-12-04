@@ -17,4 +17,10 @@ urlpatterns = [
     path("boutique/<slug:tenant_slug>/", views.PublicCatalogView.as_view(), name="public_list"),
     path("boutique/<slug:tenant_slug>/<int:item_pk>/", views.PublicItemDetailView.as_view(), name="public_detail"),
     path("<int:pk>/", views.ItemDetailView.as_view(), name="item_detail"),
+
+    # Ventes prêt-à-porter
+    path("ventes/", views.SaleListView.as_view(), name="sale_list"),
+    path("ventes/nouvelle/<int:item_pk>/", views.SaleCreateView.as_view(), name="sale_create"),
+    path("ventes/<int:pk>/", views.SaleDetailView.as_view(), name="sale_detail"),
+    path("ventes/<int:pk>/recu/", views.SaleReceiptPDFView.as_view(), name="sale_receipt"),
 ]

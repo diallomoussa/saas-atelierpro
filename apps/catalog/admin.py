@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.contrib import admin
 from django.utils.html import format_html
 
-from apps.catalog.models import ReadyToWearItem
+from apps.catalog.models import ReadyToWearItem, ReadyToWearSale
 
 
 @admin.register(ReadyToWearItem)
@@ -63,3 +63,12 @@ class ReadyToWearItemAdmin(admin.ModelAdmin):
     @admin.display(description="Prix", ordering="price")
     def price_display(self, obj: ReadyToWearItem) -> str:
         return f"{obj.price:,.0f} FCFA".replace(",", " ")
+
+@admin.register(ReadyToWearSale)
+class ReadyToWearSaleAdmin(admin.ModelAdmin):
+    list_display = ("reference", "sale_date", "item", "quantity", "total_price", "client", "tenant")
+    list_filter = ("payment_method", "tenant", "sale_date")
+    search_fields = ("reference", "item__name", "client__nom", "client__prenom")
+    readonly_fields = ("reference", "total_price", "created_at", "updated_at")
+    raw_id_fields = ("tenant", "item", "client", "sold_by")
+    date_hierarchy = "sale_date"

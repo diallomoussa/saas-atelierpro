@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'catalog:item_detail' item.pk %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à l'article</span>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        {# Récap article #}
+        <div class="ap-card mb-3" style="display: flex; gap: 16px; align-items: center;">
+            {% if item.primary_image %}
+            <div style="width: 80px; height: 80px; border-radius: var(--ap-radius); overflow: hidden; flex-shrink: 0; background: var(--ap-surface-alt);">
+                <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            </div>
+            {% endif %}
+            <div>
+                <div class="ap-text-muted small">{{ item.get_category_display }}</div>
+                <div style="font-size: 1.05rem; font-weight: 600;">{{ item.name }}</div>
+                <div class="ap-mono" style="font-size: 0.95rem; color: var(--ap-indigo-700); font-weight: 600;">
+                    {{ item.price|floatformat:0 }} FCFA
+                </div>
+            </div>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <div class="ap-form-card">
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-cart-check"></i> Vente</h3>
+
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }} *</label>
+                            {{ form.quantity }}
+                            {{ form.quantity.errors }}
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.unit_price.id_for_label }}">{{ form.unit_price.label }} *</label>
+                            {{ form.unit_price }}
+                            {{ form.unit_price.errors }}
+                            <div class="ap-text-muted small mt-1">Modifiable (négociation).</div>
+                        </div>
+                    </div>
+
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.client.id_for_label }}">{{ form.client.label }}</label>
+                            {{ form.client }}
+                            {{ form.client.errors }}
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.payment_method.id_for_label }}">{{ form.payment_method.label }} *</label>
+                            {{ form.payment_method }}
+                            {{ form.payment_method.errors }}
+                        </div>
+                    </div>
+
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                            {{ form.notes }}
+                            {{ form.notes.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                {# Total live #}
+                <div class="ap-total-block mb-4">
+                    <div>
+                        <div class="total-label">Total calculé</div>
+                        <div class="total-value" id="liveTotal">—</div>
+                    </div>
+                    <div class="text-end" style="font-size:0.8rem; color: rgba(255,255,255,0.6);">
+                        Quantité × Prix unitaire
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
+                    <a href="{% url 'catalog:item_detail' item.pk %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    const q = document.getElementById("{{ form.quantity.id_for_label }}");
+    const p = document.getElementById("{{ form.unit_price.id_for_label }}");
+    const total = document.getElementById("liveTotal");
+    if (!q || !p || !total) return;
+
+    function recalc() {
+        const quantity = parseFloat(q.value) || 0;
+        const price = parseFloat(p.value) || 0;
+        const amount = quantity * price;
+        total.textContent = amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " FCFA";
+    }
+    q.addEventListener("input", recalc);
+    p.addEventListener("input", recalc);
+    recalc();
+})();
+</script>
+{% endblock %}

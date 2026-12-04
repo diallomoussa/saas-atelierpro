@@ -10,19 +10,10 @@ from django.db.models import Sum
 from apps.payments.models import Expense, Payment
 
 
-def get_cash_journal(tenant, start_date: date, end_date: date) -> list[dict]:
-    """Retourne le journal de caisse fusionné (paiements + dépenses) trié
-    par date, avec un solde cumulé.
+def get_cash_journal(tenant, start_date, end_date) -> list[dict]:
+    """Retourne le journal de caisse fusionné (paiements + dépenses + ventes)."""
+    from apps.catalog.models import ReadyToWearSale
 
-    Chaque entrée :
-        {
-            "date": date,
-            "label": str,
-            "type": "in" | "out",
-            "amount": Decimal,
-            "balance": Decimal,  # solde cumulé après cette entrée
-        }
-    """
     payments = Payment.all_objects.filter(
         tenant=tenant,
         payment_date__range=(start_date, end_date),
@@ -33,6 +24,11 @@ def get_cash_journal(tenant, start_date: date, end_date: date) -> list[dict]:
         expense_date__range=(start_date, end_date),
         is_deleted=False,
     )
+    sales = ReadyToWearSale.all_objects.filter(
+        tenant=tenant,
+        sale_date__range=(start_date, end_date),
+        is_deleted=False,
+    ).select_related("item", "client")
 
     entries = []
     for p in payments:
@@ -53,6 +49,15 @@ def get_cash_journal(tenant, start_date: date, end_date: date) -> list[dict]:
             "id": e.pk,
             "source": "expense",
         })
+    for s in sales:
+        entries.append({
+            "date": s.sale_date,
+            "label": f"Vente {s.reference} — {s.item.name} ×{s.quantity}",
+            "type": "in",
+            "amount": s.total_price,
+            "id": s.pk,
+            "source": "sale",
+        })
 
     entries.sort(key=lambda x: (x["date"], x["id"]))
     balance = Decimal("0")
@@ -65,16 +70,27 @@ def get_cash_journal(tenant, start_date: date, end_date: date) -> list[dict]:
 
     return entries
 
-
 def total_income(tenant, start_date: date, end_date: date) -> Decimal:
-    return (
+    from apps.catalog.models import ReadyToWearSale
+    from django.db.models import Sum as _Sum
+
+    payments_total = (
         Payment.all_objects.filter(
             tenant=tenant,
             payment_date__range=(start_date, end_date),
             is_deleted=False,
-        ).aggregate(total=Sum("amount"))["total"]
+        ).aggregate(total=_Sum("amount"))["total"]
         or Decimal("0")
     )
+    sales_total = (
+        ReadyToWearSale.all_objects.filter(
+            tenant=tenant,
+            sale_date__range=(start_date, end_date),
+            is_deleted=False,
+        ).aggregate(total=_Sum("total_price"))["total"]
+        or Decimal("0")
+    )
+    return payments_total + sales_total
 
 
 def total_expenses(tenant, start_date: date, end_date: date) -> Decimal:

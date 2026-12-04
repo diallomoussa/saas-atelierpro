@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}Vente {{ sale.reference }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'catalog:sale_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux ventes</span>
+</div>
+
+<div class="ap-detail-header">
+    <div class="detail-top">
+        <div class="detail-info">
+            <h2 class="mono">{{ sale.reference }}</h2>
+            <div class="detail-meta">
+                {{ sale.sale_date|date:"d/m/Y" }} ·
+                {{ sale.item.name }} ×{{ sale.quantity }} ·
+                {{ sale.client_display }}
+            </div>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'catalog:sale_receipt' sale.pk %}" target="_blank" class="btn-ap-outline">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Reçu PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="detail-info-grid">
+        <div class="detail-info-item">
+            <div class="detail-info-label">Total</div>
+            <div class="detail-info-value mono" style="font-size: 1.3rem; font-weight: 700; color: var(--ap-success);">
+                {{ sale.total_price|floatformat:0 }} FCFA
+            </div>
+        </div>
+        <div class="detail-info-item">
+            <div class="detail-info-label">Mode</div>
+            <div class="detail-info-value">
+                <span class="ap-badge ap-badge-info">{{ sale.get_payment_method_display }}</span>
+            </div>
+        </div>
+        <div class="detail-info-item">
+            <div class="detail-info-label">Vendu par</div>
+            <div class="detail-info-value">
+                {% if sale.sold_by %}{{ sale.sold_by.full_name }}{% else %}—{% endif %}
+            </div>
+        </div>
+        <div class="detail-info-item">
+            <div class="detail-info-label">Enregistré le</div>
+            <div class="detail-info-value mono">{{ sale.created_at|date:"d/m/Y H:i" }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-tags"></i> Article vendu</h3>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                {% if sale.item.primary_image %}
+                <div style="width: 80px; height: 80px; border-radius: var(--ap-radius); overflow: hidden; flex-shrink: 0; background: var(--ap-surface-alt);">
+                    <img src="{{ sale.item.primary_image.url }}" alt="{{ sale.item.name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                </div>
+                {% endif %}
+                <div>
+                    <div class="ap-text-muted small">{{ sale.item.get_category_display }}</div>
+                    <div style="font-weight: 600;">{{ sale.item.name }}</div>
+                    <div class="ap-mono small">{{ sale.unit_price|floatformat:0 }} FCFA / unité</div>
+                </div>
+            </div>
+            <hr>
+            <dl class="row small mb-0">
+                <dt class="col-6 ap-text-muted">Quantité</dt>
+                <dd class="col-6 mono">{{ sale.quantity }}</dd>
+                <dt class="col-6 ap-text-muted">Prix unitaire</dt>
+                <dd class="col-6 mono">{{ sale.unit_price|floatformat:0 }} F</dd>
+                <dt class="col-6 ap-text-muted fw-semibold">Total</dt>
+                <dd class="col-6 mono fw-bold" style="color: var(--ap-success);">{{ sale.total_price|floatformat:0 }} F</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
+            <h3 class="ap-card-title"><i class="bi bi-person"></i> Client</h3>
+            {% if sale.client %}
+            <p class="mb-1"><a href="{% url 'clients:detail' sale.client.pk %}" class="fw-semibold">{{ sale.client.get_full_name }}</a></p>
+            {% if sale.client.telephone %}<p class="ap-mono small mb-0">{{ sale.client.telephone }}</p>{% endif %}
+            {% else %}
+            <p class="ap-text-muted small mb-0">Vente comptoir — aucun client enregistré.</p>
+            {% endif %}
+        </div>
+
+        {% if sale.notes %}
+        <div class="ap-card mt-3">
+            <h3 class="ap-card-title"><i class="bi bi-sticky"></i> Notes</h3>
+            <p class="small mb-0">{{ sale.notes|linebreaksbr }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

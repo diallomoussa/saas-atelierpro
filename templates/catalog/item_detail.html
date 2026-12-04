@@ -33,6 +33,9 @@
             <a href="{% url 'catalog:public_detail' request.tenant.slug item.pk %}" target="_blank" class="btn-ap-outline">
                 <i class="bi bi-box-arrow-up-right me-1"></i> Voir sur la vitrine
             </a>
+            <a href="{% url 'catalog:sale_create' item.pk %}" class="btn-ap-primary">
+                <i class="bi bi-cart-check me-1"></i> Vendre
+            </a>
             <a href="{% url 'catalog:item_update' item.pk %}" class="btn-ap-primary">
                 <i class="bi bi-pencil me-1"></i> Modifier
             </a>
@@ -68,12 +71,13 @@
 </div>
 
 <div class="row g-3">
-    {# --- Image principale + galerie --- #}
+    {# --- Colonne image + galerie --- #}
     <div class="col-12 col-lg-5">
         <div class="ap-card" style="padding: 0; overflow: hidden;">
             <div style="aspect-ratio: 1; background: var(--ap-surface-alt); overflow: hidden;">
                 {% if item.primary_image %}
-                <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                <img id="detailMainImage" src="{{ item.primary_image.url }}" alt="{{ item.name }}"
+                     style="width: 100%; height: 100%; object-fit: cover; display: block;">
                 {% else %}
                 <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--ap-text-light); font-size: 4rem;">
                     <i class="bi bi-image"></i>
@@ -83,22 +87,22 @@
         </div>
 
         {% if item.all_images %}
-        <div class="row g-2 mt-2">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
             {% for img in item.all_images %}
-            <div class="col-3">
-                <div style="aspect-ratio: 1; border-radius: var(--ap-radius); overflow: hidden; border: 1px solid var(--ap-border); background: var(--ap-surface-alt);">
-                    <img src="{{ img.image.url }}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                </div>
-                {% if img.is_primary %}
-                <span class="ap-badge ap-badge-brass mt-1" style="font-size: 9px; width: 100%; text-align: center;">Principale</span>
-                {% endif %}
-            </div>
+            <button type="button"
+                    class="detail-thumb"
+                    data-src="{{ img.image.url }}"
+                    title="Voir cette image"
+                    style="width: 72px; height: 72px; padding: 0; border: 2px solid var(--ap-border); border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--ap-surface-alt); transition: border-color 0.15s;">
+                <img src="{{ img.image.url }}" alt=""
+                     style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
+            </button>
             {% endfor %}
         </div>
         {% endif %}
     </div>
 
-    {# --- Description + Vitrine (empilées proprement) --- #}
+    {# --- Colonne description + vitrine --- #}
     <div class="col-12 col-lg-7">
         <div class="d-flex flex-column gap-3 h-100">
 
@@ -134,7 +138,10 @@
                     <a href="{% url 'catalog:public_list' request.tenant.slug %}" target="_blank" class="btn-ap-outline">
                         <i class="bi bi-grid me-1"></i> Toute la boutique
                     </a>
-                    <a href="{% url 'catalog:item_delete' item.pk %}" class="btn btn-outline-danger ms-auto">
+                    <a href="{% url 'catalog:sale_create' item.pk %}" class="btn-ap-primary ms-auto">
+                        <i class="bi bi-cart-check me-1"></i> Vendre
+                    </a>
+                    <a href="{% url 'catalog:item_delete' item.pk %}" class="btn btn-outline-danger">
                         <i class="bi bi-archive me-1"></i> Archiver
                     </a>
                 </div>
@@ -143,4 +150,24 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    var main = document.getElementById('detailMainImage');
+    var thumbs = document.querySelectorAll('.detail-thumb');
+    if (!main || !thumbs.length) return;
+
+    thumbs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            main.src = btn.dataset.src;
+            thumbs.forEach(function (b) {
+                b.style.borderColor = 'var(--ap-border)';
+            });
+            btn.style.borderColor = 'var(--ap-indigo-600)';
+        });
+    });
+})();
+</script>
 {% endblock %}

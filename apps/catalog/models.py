@@ -178,3 +178,92 @@ class ReadyToWearImage(TenantAwareModel):
         if self.item_id and not self.tenant_id:
             self.tenant_id = self.item.tenant_id
         super().save(*args, **kwargs)
+
+class ReadyToWearSale(TenantAwareModel):
+    """Vente directe d'un article prêt-à-porter.
+
+    Une vente n'est pas liée à une commande sur mesure : c'est une
+    transaction de comptoir. Elle est intégrée au journal de caisse
+    et au CA global du dashboard via les services adaptés.
+    """
+
+    class PaymentMethod(models.TextChoices):
+        # Aligné sur Payment.Method de apps.payments (duplication volontaire
+        # pour éviter un couplage inter-apps au niveau des modèles).
+        CASH = "cash", "Espèces"
+        MOBILE_MONEY = "mobile_money", "Mobile Money"
+        BANK = "bank", "Virement bancaire"
+        OTHER = "other", "Autre"
+
+    reference = models.CharField("référence", max_length=30, db_index=True)
+    item = models.ForeignKey(
+        ReadyToWearItem,
+        on_delete=models.PROTECT,
+        related_name="sales",
+        verbose_name="article",
+    )
+    quantity = models.PositiveIntegerField("quantité", default=1)
+    client = models.ForeignKey(
+        "clients.Client",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="ready_to_wear_sales",
+        verbose_name="client",
+        help_text="Optionnel : laisser vide pour une vente comptoir.",
+    )
+    unit_price = models.DecimalField(
+        "prix unitaire (FCFA)",
+        max_digits=12,
+        decimal_places=2,
+        help_text="Peut être modifié (négociation).",
+    )
+    total_price = models.DecimalField(
+        "montant total (FCFA)",
+        max_digits=12,
+        decimal_places=2,
+        editable=False,
+    )
+    payment_method = models.CharField(
+        "mode de paiement",
+        max_length=20,
+        choices=PaymentMethod.choices,
+        default=PaymentMethod.CASH,
+    )
+    sale_date = models.DateField("date", default=timezone.localdate)
+    sold_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="ready_to_wear_sales_made",
+        verbose_name="vendu par",
+    )
+    notes = models.TextField("notes", blank=True)
+
+    class Meta:
+        verbose_name = "vente prêt-à-porter"
+        verbose_name_plural = "ventes prêt-à-porter"
+        ordering = ["-sale_date", "-id"]
+        unique_together = [("tenant", "reference")]
+        indexes = [
+            models.Index(fields=["tenant", "sale_date"]),
+            models.Index(fields=["tenant", "item"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.reference} — {self.item.name} ×{self.quantity}"
+
+    def save(self, *args, **kwargs):
+        # Propagation du tenant depuis l'article
+        if self.item_id and not self.tenant_id:
+            self.tenant_id = self.item.tenant_id
+        # Calcul du total (immuable, pas de recalcul ultérieur)
+        self.total_price = self.quantity * self.unit_price
+        super().save(*args, **kwargs)
+
+    @property
+    def client_display(self) -> str:
+        if self.client_id:
+            return self.client.get_full_name()
+        return "Vente comptoir"

@@ -6,7 +6,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.forms.models import inlineformset_factory
 
-from apps.catalog.models import ReadyToWearImage, ReadyToWearItem
+from apps.catalog.models import ReadyToWearImage, ReadyToWearItem, ReadyToWearSale
 from apps.core.forms import BootstrapFormMixin
 
 
@@ -69,3 +69,52 @@ ReadyToWearImageFormSet = inlineformset_factory(
     max_num=8,
     validate_max=True,
 )
+
+class ReadyToWearSaleForm(forms.Form):
+    """Formulaire de vente prêt-à-porter.
+
+    L'article est pré-sélectionné via l'URL. Ce formulaire gère
+    la quantité, le prix (modifiable), le client (optionnel), le mode
+    de paiement et les notes.
+    """
+
+    quantity = forms.IntegerField(
+        label="Quantité",
+        min_value=1,
+        initial=1,
+        widget=forms.NumberInput(attrs={"min": 1}),
+    )
+    unit_price = forms.DecimalField(
+        label="Prix unitaire (FCFA)",
+        max_digits=12,
+        decimal_places=2,
+        min_value=0,
+        widget=forms.NumberInput(attrs={"min": 0, "step": "1"}),
+    )
+    client = forms.ModelChoiceField(
+        label="Client",
+        queryset=None,  # rempli dans __init__
+        required=False,
+        empty_label="— Vente comptoir (aucun client) —",
+    )
+    payment_method = forms.ChoiceField(
+        label="Mode de paiement",
+        choices=ReadyToWearSale.PaymentMethod.choices,
+        initial=ReadyToWearSale.PaymentMethod.CASH,
+    )
+    notes = forms.CharField(
+        label="Notes",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
+
+    def __init__(self, *args, tenant=None, item=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if tenant is not None:
+            from apps.clients.models import Client
+
+            self.fields["client"].queryset = Client.objects.all().order_by(
+                "nom", "prenom"
+            )
+        if item is not None and not self.is_bound:
+            self.fields["unit_price"].initial = item.price
