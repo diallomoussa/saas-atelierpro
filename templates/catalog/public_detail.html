@@ -1,6 +1,7 @@
 {% extends "base_public.html" %}
 {% load static %}
 {% load whatsapp_tags %}
+
 {% block title %}{{ item.name }} — {{ tenant.name }}{% endblock %}
 
 {% block content %}
@@ -27,12 +28,10 @@
             <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
                 {% for img in item.all_images %}
                 <button type="button"
-                        class="public-thumb {% if forloop.first %}is-active{% endif %}"
+                        class="ap-vitrine-thumb {% if forloop.first %}is-active{% endif %}"
                         data-src="{{ img.image.url }}"
-                        title="Voir cette image"
-                        style="width: 72px; height: 72px; padding: 0; border: 2px solid {% if forloop.first %}var(--ap-indigo-600){% else %}var(--ap-border){% endif %}; border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--ap-surface-alt); transition: border-color 0.15s;">
-                    <img src="{{ img.image.url }}" alt=""
-                         style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
+                        title="Voir cette image">
+                    <img src="{{ img.image.url }}" alt="">
                 </button>
                 {% endfor %}
             </div>
@@ -103,8 +102,6 @@
                     <i class="bi bi-geo-alt me-2"></i>{{ tenant.tenant_settings.address }}
                 </p>
                 {% endif %}
-
-                {# ✅ Bloc actions : Appeler / WhatsApp / Partager #}
                 <div style="display: flex; flex-direction: column; gap: 8px;">
                     {% if tenant.tenant_settings.phone %}
                     <a href="tel:{{ tenant.tenant_settings.phone }}" class="btn-ap-outline" style="text-align: center; padding: 12px;">
@@ -131,18 +128,40 @@
 {% block extra_scripts %}
 <script>
 (function () {
-    var main = document.getElementById('publicMainImage');
-    var thumbs = document.querySelectorAll('.public-thumb');
-    if (!main || !thumbs.length) return;
+    "use strict";
 
-    thumbs.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            main.src = btn.dataset.src;
-            thumbs.forEach(function (b) {
-                b.style.borderColor = 'var(--ap-border)';
-            });
-            btn.style.borderColor = 'var(--ap-indigo-600)';
-        });
+    /**
+     * Gestionnaire de galerie — version robuste.
+     *
+     * Stratégie : event delegation sur le document.
+     * Tout clic sur un élément avec la classe `.ap-vitrine-thumb`
+     * déclenche le changement d'image principale.
+     *
+     * Avantages :
+     * - Fonctionne même si les boutons sont ajoutés dynamiquement.
+     * - Ne dépend pas de `querySelectorAll` au chargement.
+     * - Sélecteur unique : `.ap-vitrine-thumb`.
+     */
+
+    document.addEventListener("click", function (event) {
+        var thumb = event.target.closest(".ap-vitrine-thumb");
+        if (!thumb) return;
+
+        var mainImage = document.getElementById("publicMainImage");
+        if (!mainImage) return;
+
+        var newSrc = thumb.getAttribute("data-src");
+        if (!newSrc) return;
+
+        event.preventDefault();
+        mainImage.src = newSrc;
+
+        // Mise à jour de l'état actif
+        var allThumbs = document.querySelectorAll(".ap-vitrine-thumb");
+        for (var i = 0; i < allThumbs.length; i++) {
+            allThumbs[i].classList.remove("is-active");
+        }
+        thumb.classList.add("is-active");
     });
 })();
 </script>
