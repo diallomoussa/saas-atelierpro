@@ -332,3 +332,45 @@ class SaleReceiptPDFView(TenantRequiredMixin, View):
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = f'inline; filename="vente-{sale.reference}.pdf"'
         return response
+
+# =====================================================================
+# Ajustement de stock
+# =====================================================================
+from apps.catalog.forms import StockAdjustForm
+from apps.catalog.services import adjust_stock
+from apps.accounts.models import User
+from django.core.exceptions import PermissionDenied
+
+class StockAdjustView(TenantRequiredMixin, View):
+    """Ajustement manuel du stock (Owner / Manager uniquement)."""
+
+    def dispatch(self, request, *args, **kwargs):
+        # Vérification du rôle
+        if request.user.role not in (User.Role.OWNER, User.Role.MANAGER):
+            raise PermissionDenied(
+                "Seuls les propriétaires et managers peuvent ajuster le stock."
+            )
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        item = get_object_or_404(
+            ReadyToWearItem.objects.all(), pk=kwargs["pk"]
+        )
+        form = StockAdjustForm(request.POST)
+        if form.is_valid():
+            try:
+                adjust_stock(
+                    item=item,
+                    new_quantity=form.cleaned_data["new_quantity"],
+                    reason=form.cleaned_data.get("reason", ""),
+                    adjusted_by=request.user,
+                )
+                messages.success(
+                    request,
+                    f"Stock mis à jour : {form.cleaned_data['new_quantity']} unité(s).",
+                )
+            except ValueError as exc:
+                messages.error(request, str(exc))
+        else:
+            messages.error(request, "Formulaire invalide.")
+        return redirect("catalog:item_detail", pk=item.pk)

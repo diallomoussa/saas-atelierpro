@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from decimal import Decimal
 
 from django.db import transaction
@@ -9,14 +10,12 @@ from django.utils import timezone
 
 from apps.catalog.models import ReadyToWearItem, ReadyToWearSale
 
+logger = logging.getLogger(__name__)
+
 
 @transaction.atomic
 def generate_sale_reference(tenant) -> str:
-    """Génère une référence unique par tenant : VTP-YYYY-NNNN.
-
-    Verrouille le Tenant pour éviter les collisions en concurrence.
-    """
-    # Verrou pessimiste sur le tenant
+    """Génère une référence unique par tenant : VTP-YYYY-NNNN."""
     type(tenant).objects.select_for_update().get(pk=tenant.pk)
 
     year = timezone.now().year
@@ -47,10 +46,10 @@ def record_sale(
     sold_by=None,
     notes: str = "",
 ) -> ReadyToWearSale:
-    """Enregistre une vente prêt-à-porter.
+    """Enregistre une vente prêt-à-porter et décrémente le stock.
 
-    Ne touche PAS au stock (choix MVP : is_available est un drapeau manuel).
-    Calcule la référence, calcule le total, crée la vente.
+    Le stock peut passer en négatif (overbooking toléré). Un warning
+    est loggé si le stock devient négatif après la vente.
     """
     if quantity < 1:
         raise ValueError("La quantité doit être au moins 1.")
@@ -69,4 +68,69 @@ def record_sale(
         sold_by=sold_by,
         notes=notes,
     )
+
+    # Décrément du stock (verrou pessimiste sur l'article)
+    locked_item = ReadyToWearItem.all_objects.select_for_update().get(pk=item.pk)
+    locked_item.stock_quantity -= quantity
+    locked_item.last_stock_updated_at = timezone.now()
+    locked_item.last_stock_updated_by = sold_by
+    locked_item.save(
+        update_fields=[
+            "stock_quantity",
+            "last_stock_updated_at",
+            "last_stock_updated_by",
+            "updated_at",
+        ]
+    )
+
+    if locked_item.stock_quantity < 0:
+        logger.warning(
+            "Stock négatif après vente : article=%s, stock=%s, référence=%s",
+            locked_item.pk,
+            locked_item.stock_quantity,
+            reference,
+        )
+
     return sale
+
+
+@transaction.atomic
+def adjust_stock(
+    *,
+    item: ReadyToWearItem,
+    new_quantity: int,
+    reason: str = "",
+    adjusted_by=None,
+) -> ReadyToWearItem:
+    """Ajuste manuellement le stock à une nouvelle valeur.
+
+    Enregistre la raison dans un log (pas de modèle d'historique au MVP).
+    """
+    if new_quantity < 0 and not reason:
+        raise ValueError(
+            "Une raison est obligatoire pour mettre le stock en négatif."
+        )
+
+    locked = ReadyToWearItem.all_objects.select_for_update().get(pk=item.pk)
+    old_quantity = locked.stock_quantity
+    locked.stock_quantity = new_quantity
+    locked.last_stock_updated_at = timezone.now()
+    locked.last_stock_updated_by = adjusted_by
+    locked.save(
+        update_fields=[
+            "stock_quantity",
+            "last_stock_updated_at",
+            "last_stock_updated_by",
+            "updated_at",
+        ]
+    )
+
+    logger.info(
+        "Ajustement stock : article=%s, %s -> %s, raison=%r, par=%s",
+        locked.pk,
+        old_quantity,
+        new_quantity,
+        reason,
+        getattr(adjusted_by, "pk", None),
+    )
+    return locked

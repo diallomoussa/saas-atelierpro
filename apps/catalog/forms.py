@@ -118,3 +118,23 @@ class ReadyToWearSaleForm(forms.Form):
             )
         if item is not None and not self.is_bound:
             self.fields["unit_price"].initial = item.price
+
+class StockAdjustForm(forms.Form):
+    """Ajustement manuel du stock d'un article prêt-à-porter."""
+
+    new_quantity = forms.IntegerField(
+        label="Nouvelle quantité en stock",
+        min_value=-999,
+        max_value=99999,
+        widget=forms.NumberInput(attrs={"min": -999, "max": 99999}),
+    )
+    reason = forms.CharField(
+        label="Raison de l'ajustement",
+        required=False,
+        max_length=255,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Ex. Réapprovisionnement, perte, inventaire physique…"
+            }
+        ),
+    )

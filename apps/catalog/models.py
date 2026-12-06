@@ -168,6 +168,23 @@ class ReadyToWearItem(TenantAwareModel):
             return False
         delta = timezone.now() - self.created_at
         return delta.days < 7
+    @property
+    def is_low_stock(self) -> bool:
+        """True si le stock est sous le seuil d'alerte (>0)."""
+        return (
+            self.stock_alert_threshold > 0
+            and self.stock_quantity <= self.stock_alert_threshold
+        )
+
+    @property
+    def is_out_of_stock(self) -> bool:
+        """True si le stock physique est à 0 ou négatif."""
+        return self.stock_quantity <= 0
+
+    @property
+    def is_purchasable(self) -> bool:
+        """État combiné pour l'affichage : visible ET disponible."""
+        return self.is_active and self.is_available and not self.is_out_of_stock
 
 class ReadyToWearImage(TenantAwareModel):
     """Image additionnelle pour un article prêt-à-porter."""

@@ -86,15 +86,34 @@
             <span class="ap-catalog-card-featured"><i class="bi bi-star-fill"></i> À la une</span>
             {% endif %}
             <div class="ap-catalog-card-status">
-                {% if not item.is_active %}<span class="ap-badge ap-badge-neutral">Masqué</span>{% endif %}
-                {% if not item.is_available %}<span class="ap-badge ap-badge-warning">Épuisé</span>{% endif %}
-                {% if item.is_new %}<span class="ap-badge ap-badge-info">Nouveau</span>{% endif %}
+                {% if not item.is_active %}
+                <span class="ap-badge ap-badge-neutral">Masqué</span>
+                {% endif %}
+                {% if not item.is_available %}
+                <span class="ap-badge ap-badge-warning">Épuisé</span>
+                {% elif item.is_low_stock %}
+                <span class="ap-badge ap-badge-warning">Stock bas</span>
+                {% endif %}
+                {% if item.is_new %}
+                <span class="ap-badge ap-badge-info">Nouveau</span>
+                {% endif %}
             </div>
         </div>
         <div class="ap-catalog-card-body">
             <div class="ap-catalog-card-category">{{ item.get_category_display }}</div>
             <h3 class="ap-catalog-card-title">{{ item.name }}</h3>
             <div class="ap-catalog-card-price">{{ item.price|floatformat:0 }} <small>FCFA</small></div>
+
+            {# ✅ Stock — ajouté après le prix #}
+            <div class="ap-catalog-card-stock" style="font-size: 0.78rem; color: var(--ap-text-muted); margin-top: 4px;">
+                <i class="bi bi-box-seam me-1"></i>
+                {% if item.is_out_of_stock %}
+                <span style="color: var(--ap-danger); font-weight: 600;">Épuisé</span>
+                {% else %}
+                <span>{{ item.stock_quantity }} en stock</span>
+                {% endif %}
+            </div>
+
             {% if item.tags_list %}
             <div class="ap-catalog-card-tags">
                 {% for tag in item.tags_list|slice:":3" %}

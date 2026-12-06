@@ -23,4 +23,5 @@ urlpatterns = [
     path("ventes/nouvelle/<int:item_pk>/", views.SaleCreateView.as_view(), name="sale_create"),
     path("ventes/<int:pk>/", views.SaleDetailView.as_view(), name="sale_detail"),
     path("ventes/<int:pk>/recu/", views.SaleReceiptPDFView.as_view(), name="sale_receipt"),
+    path("<int:pk>/stock/ajuster/", views.StockAdjustView.as_view(), name="stock_adjust"),
 ]

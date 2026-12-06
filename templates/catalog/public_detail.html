@@ -59,7 +59,9 @@
                     {{ item.price|floatformat:0 }}
                 </span>
                 <span style="font-size: 0.9rem; color: var(--ap-text-muted); font-weight: 500;">FCFA</span>
-                {% if not item.is_available %}
+                {% if item.is_purchasable %}
+                <span class="ap-badge ap-badge-success ms-auto">En stock</span>
+                {% else %}
                 <span class="ap-badge ap-badge-warning ms-auto">Épuisé</span>
                 {% endif %}
             </div>

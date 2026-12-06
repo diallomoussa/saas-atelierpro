@@ -15,16 +15,20 @@ class ReadyToWearItemAdmin(admin.ModelAdmin):
         "name",
         "tenant",
         "category",
+        "price",
+        "stock_quantity",
+        "stock_alert_threshold",
         "price_display",
         "is_available",
         "is_active",
         "is_featured",
         "created_at",
+        "tenant",
     )
     list_filter = (
         "category",
-        "is_active",
         "is_available",
+        "is_active",
         "is_featured",
         "tenant",
     )

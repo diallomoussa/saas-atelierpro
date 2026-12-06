@@ -102,9 +102,75 @@
         {% endif %}
     </div>
 
-    {# --- Colonne description + vitrine --- #}
+    {# --- Colonne droite : Stock + Description + Vitrine --- #}
     <div class="col-12 col-lg-7">
         <div class="d-flex flex-column gap-3 h-100">
+
+            {# --- Carte Stock (dashboard) --- #}
+            <div class="ap-card">
+                <h3 class="ap-card-title"><i class="bi bi-box-seam"></i> Stock physique</h3>
+
+                <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;">
+                    <span style="font-family: var(--ap-font-mono); font-size: 2rem; font-weight: 700;
+                                 color: {% if item.is_out_of_stock %}var(--ap-danger){% elif item.is_low_stock %}var(--ap-warning){% else %}var(--ap-text){% endif %};">
+                        {{ item.stock_quantity }}
+                    </span>
+                    <span class="ap-text-muted">unité{{ item.stock_quantity|pluralize }} en stock</span>
+                </div>
+
+                {% if item.stock_alert_threshold > 0 %}
+                <p class="ap-text-muted small mb-2">
+                    Seuil d'alerte : <strong>{{ item.stock_alert_threshold }}</strong>
+                    {% if item.is_low_stock %}
+                    <span class="ap-badge ap-badge-warning ms-1">Sous le seuil</span>
+                    {% endif %}
+                </p>
+                {% endif %}
+
+                {% if item.is_out_of_stock %}
+                <div class="ap-alert ap-alert-warning mb-3" style="padding: 8px 12px; font-size: 0.85rem;">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>Article épuisé. Les ventes restent possibles (stock négatif).</span>
+                </div>
+                {% endif %}
+
+                {# Formulaire d'ajustement (Owner/Manager uniquement) #}
+                {% if user.role == 'owner' or user.role == 'manager' %}
+                <details style="margin-top: 12px;">
+                    <summary style="cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--ap-indigo-600);">
+                        <i class="bi bi-pencil-square me-1"></i> Ajuster le stock
+                    </summary>
+                    <form method="post" action="{% url 'catalog:stock_adjust' item.pk %}" style="margin-top: 12px;">
+                        {% csrf_token %}
+                        <div class="ap-form-row" style="margin-bottom: 8px;">
+                            <div>
+                                <label class="form-label" style="font-size: 0.78rem;">Nouvelle quantité</label>
+                                <input type="number" name="new_quantity" value="{{ item.stock_quantity }}"
+                                       class="form-control" min="-999" max="99999" required>
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size: 0.78rem;">Raison</label>
+                                <input type="text" name="reason" class="form-control"
+                                       placeholder="Ex. Réapprovisionnement" maxlength="255">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-ap-primary btn-sm w-100">
+                            <i class="bi bi-check2 me-1"></i> Mettre à jour
+                        </button>
+                    </form>
+                </details>
+                {% endif %}
+
+                {% if item.last_stock_updated_at %}
+                <p class="ap-text-muted small mt-3 mb-0">
+                    Dernière modification :
+                    {{ item.last_stock_updated_at|date:"d/m/Y H:i" }}
+                    {% if item.last_stock_updated_by %}
+                    · par {{ item.last_stock_updated_by.full_name }}
+                    {% endif %}
+                </p>
+                {% endif %}
+            </div>
 
             <div class="ap-card">
                 <h3 class="ap-card-title"><i class="bi bi-file-text"></i> Description</h3>
@@ -152,7 +218,7 @@
 </div>
 {% endblock %}
 
-{% block extra_scripts %}
+{% block extra_js %}
 <script>
 (function () {
     var main = document.getElementById('detailMainImage');

@@ -28,6 +28,17 @@
                 <div class="ap-catalog-card-category">{{ item.get_category_display }}</div>
                 <h3 class="ap-catalog-card-title">{{ item.name }}</h3>
                 <div class="ap-catalog-card-price">{{ item.price|floatformat:0 }} <small>FCFA</small></div>
+
+                {# ✅ Disponibilité — ajouté après le prix #}
+                <div style="font-size: 0.78rem; color: var(--ap-text-muted); margin-top: 4px;">
+                    {% if item.is_purchasable %}
+                    <i class="bi bi-check-circle-fill me-1" style="color: var(--ap-success);"></i>
+                    <span style="color: var(--ap-success); font-weight: 600;">En stock</span>
+                    {% else %}
+                    <i class="bi bi-x-circle-fill me-1" style="color: var(--ap-warning);"></i>
+                    <span style="color: var(--ap-warning); font-weight: 600;">Épuisé</span>
+                    {% endif %}
+                </div>
             </div>
         </a>
         {% endfor %}
