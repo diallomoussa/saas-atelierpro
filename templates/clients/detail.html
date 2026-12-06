@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-
+{% load whatsapp_tags %}
 {% block title %}{{ client.get_full_name }} — AtelierPro{% endblock %}
 {% block page_title %}{{ client.get_full_name }}{% endblock %}
 
@@ -32,6 +32,11 @@
             <a href="{% url 'measurements:create' client.pk %}" class="btn-ap-outline">
                 <i class="bi bi-rulers me-1"></i> Nouvelle mesure
             </a>
+            {% if client.telephone %}
+            <a href="{{ client.telephone|wa_link:'Bonjour, je vous contacte depuis AtelierPro.' }}" target="_blank" rel="noopener" class="btn-ap-outline" title="Ouvrir WhatsApp">
+                <i class="bi bi-whatsapp me-1"></i> WhatsApp
+            </a>
+            {% endif %}
             <a href="{% url 'clients:update' client.pk %}" class="btn-ap-outline">
                 <i class="bi bi-pencil me-1"></i> Modifier
             </a>

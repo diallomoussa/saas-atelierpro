@@ -1,12 +1,26 @@
 {% extends "base_public.html" %}
 {% load static %}
-
+{% load whatsapp_tags %}
 {% block title %}Boutique — {{ tenant.name }}{% endblock %}
 
 {% block content %}
 <section class="ap-vitrine-hero">
     <h1>{{ tenant.name }}</h1>
     <p>Découvrez notre collection de vêtements prêts-à-porter, confectionnés avec passion et savoir-faire.</p>
+
+    {# ✅ Partage & contact — ajouté après la description #}
+    <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="{% wa_share 'Découvrez la boutique ' %}{{ tenant.name }} : {{ request.scheme }}://{{ request.get_host }}{% url 'catalog:public_list' tenant.slug %}"
+           target="_blank" rel="noopener" class="btn-ap-primary" style="padding: 10px 20px;">
+            <i class="bi bi-whatsapp me-2"></i> Partager la boutique
+        </a>
+        {% if tenant.tenant_settings.phone %}
+        <a href="{{ tenant.tenant_settings.phone|wa_link:'Bonjour, je souhaite des informations sur vos articles.' }}"
+           target="_blank" rel="noopener" class="btn-ap-outline" style="padding: 10px 20px;">
+            <i class="bi bi-whatsapp me-2"></i> Contacter
+        </a>
+        {% endif %}
+    </div>
 </section>
 
 <section style="max-width: 1200px; margin: 0 auto; padding: 0 24px 48px;">

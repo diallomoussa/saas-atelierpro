@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-
+{% load whatsapp_tags %}
 {% block title %}{{ item.name }} — AtelierPro{% endblock %}
 {% block page_title %}{{ item.name }}{% endblock %}
 
@@ -32,6 +32,10 @@
         <div class="detail-actions">
             <a href="{% url 'catalog:public_detail' request.tenant.slug item.pk %}" target="_blank" class="btn-ap-outline">
                 <i class="bi bi-box-arrow-up-right me-1"></i> Voir sur la vitrine
+            </a>
+            <a href="{% wa_share 'Découvrez cet article : ' %}{{ request.scheme }}://{{ request.get_host }}{% url 'catalog:public_detail' request.tenant.slug item.pk %}"
+               target="_blank" rel="noopener" class="btn-ap-outline" title="Partager sur WhatsApp">
+                <i class="bi bi-whatsapp me-1"></i> Partager
             </a>
             <a href="{% url 'catalog:sale_create' item.pk %}" class="btn-ap-primary">
                 <i class="bi bi-cart-check me-1"></i> Vendre

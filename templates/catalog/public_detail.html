@@ -1,6 +1,6 @@
 {% extends "base_public.html" %}
 {% load static %}
-
+{% load whatsapp_tags %}
 {% block title %}{{ item.name }} — {{ tenant.name }}{% endblock %}
 
 {% block content %}
@@ -103,11 +103,25 @@
                     <i class="bi bi-geo-alt me-2"></i>{{ tenant.tenant_settings.address }}
                 </p>
                 {% endif %}
-                {% if tenant.tenant_settings.phone %}
-                <a href="tel:{{ tenant.tenant_settings.phone }}" class="btn-ap-primary" style="display: block; text-align: center; padding: 12px; margin-top: 16px;">
-                    <i class="bi bi-telephone me-2"></i> Appeler l'atelier
-                </a>
-                {% endif %}
+
+                {# ✅ Bloc actions : Appeler / WhatsApp / Partager #}
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    {% if tenant.tenant_settings.phone %}
+                    <a href="tel:{{ tenant.tenant_settings.phone }}" class="btn-ap-outline" style="text-align: center; padding: 12px;">
+                        <i class="bi bi-telephone me-2"></i> Appeler l'atelier
+                    </a>
+                    <a href="{{ tenant.tenant_settings.phone|wa_link:'Bonjour, je suis intéressé(e) par un article de votre boutique.' }}"
+                       target="_blank" rel="noopener" class="btn-ap-primary"
+                       style="text-align: center; padding: 12px;">
+                        <i class="bi bi-whatsapp me-2"></i> WhatsApp
+                    </a>
+                    {% endif %}
+                    <a href="{% wa_share 'Découvrez cet article : ' %}{{ request.scheme }}://{{ request.get_host }}{% url 'catalog:public_detail' tenant.slug item.pk %}"
+                       target="_blank" rel="noopener" class="btn-ap-outline"
+                       style="text-align: center; padding: 12px;">
+                        <i class="bi bi-share me-2"></i> Partager
+                    </a>
+                </div>
             </div>
         </div>
     </div>

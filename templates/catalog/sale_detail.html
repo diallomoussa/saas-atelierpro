@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-
+{% load whatsapp_tags %}
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}Vente {{ sale.reference }}{% endblock %}
 
@@ -22,6 +22,11 @@
             </div>
         </div>
         <div class="detail-actions">
+             {% if sale.client and sale.client.telephone %}
+            <a href="{{ sale.client.telephone|wa_link:'Bonjour, merci pour votre achat. Voici votre reçu si besoin.' }}" target="_blank" rel="noopener" class="btn-ap-outline" title="Contacter par WhatsApp">
+                <i class="bi bi-whatsapp me-1"></i> WhatsApp
+            </a>
+            {% endif %}
             <a href="{% url 'catalog:sale_receipt' sale.pk %}" target="_blank" class="btn-ap-outline">
                 <i class="bi bi-file-earmark-pdf me-1"></i> Reçu PDF
             </a>

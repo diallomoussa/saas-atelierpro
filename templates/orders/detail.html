@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-
+{% load whatsapp_tags %}
 {% block title %}{{ order.reference }} — AtelierPro{% endblock %}
 {% block page_title %}Commande {{ order.reference }}{% endblock %}
 
@@ -23,6 +23,11 @@
             </div>
         </div>
         <div class="detail-actions">
+            {% if order.client.telephone %}
+            <a href="{{ order.client.telephone|wa_link:'Bonjour, voici des nouvelles de votre commande.' }}" target="_blank" rel="noopener" class="btn-ap-outline" title="Contacter par WhatsApp">
+                <i class="bi bi-whatsapp me-1"></i> WhatsApp
+            </a>
+            {% endif %}
             <a href="{% url 'orders:pdf' order.pk %}" target="_blank" class="btn-ap-outline">
                 <i class="bi bi-file-earmark-pdf me-1"></i> Bon de commande
             </a>
