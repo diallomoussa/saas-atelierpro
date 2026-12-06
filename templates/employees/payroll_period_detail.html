@@ -81,7 +81,7 @@
                 </td>
                 <td class="mono" style="text-align: right; font-weight: 600;">{{ line.net_due|floatformat:0 }} F</td>
                 <td class="mono" style="text-align: right; color: var(--ap-success);">{{ line.paid|floatformat:0 }} F</td>
-                <td class="mono" style="text-align: right; padding-right: 24px; font-weight: 700; color: {% if line.balance > 0 %}var(--ap-danger){% else %}var(--ap-success){% endif %};">
+                <td class="mono payroll-balance {% if line.balance > 0 %}is-positive{% else %}is-negative{% endif %}">
                     {{ line.balance|floatformat:0 }} F
                 </td>
             </tr>

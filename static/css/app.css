@@ -5050,3 +5050,42 @@ a.ap-catalog-card {
     flex-direction: column !important;
     max-width: 100% !important;
 }
+/* ==================================================================
+   37. CORRECTIFS — Remplacement des styles inline conditionnels
+   ================================================================== */
+
+/* Paie — montants (déduction vs gain) */
+.payroll-amount {
+    text-align: right;
+    font-weight: 600;
+}
+.payroll-amount.is-deduction { color: var(--ap-danger); }
+.payroll-amount.is-earn { color: var(--ap-success); }
+
+/* Paie — solde (positif vs négatif) */
+.payroll-balance {
+    text-align: right;
+    padding-right: 24px;
+    font-weight: 700;
+}
+.payroll-balance.is-positive { color: var(--ap-danger); }
+.payroll-balance.is-negative { color: var(--ap-success); }
+
+/* Stock — montant de mouvement (entrée vs sortie) */
+.stock-movement-amount {
+    text-align: right;
+    font-weight: 600;
+}
+.stock-movement-amount.is-in { color: var(--ap-success); }
+.stock-movement-amount.is-out { color: var(--ap-danger); }
+
+/* Pill "En alerte" (état warning) */
+.ap-filter-pills .pill.pill-warning {
+    border-color: var(--ap-warning);
+    color: var(--ap-warning);
+}
+.ap-filter-pills .pill.pill-warning.active {
+    background: var(--ap-warning);
+    border-color: var(--ap-warning);
+    color: #ffffff;
+}

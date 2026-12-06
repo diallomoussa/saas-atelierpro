@@ -39,7 +39,7 @@
     <a href="?category={{ value }}" class="pill {% if category == value %}active{% endif %}">{{ label }}</a>
     {% endfor %}
     {% if low_count %}
-    <a href="?low=1" class="pill {% if low_filter == '1' %}active{% endif %}" style="border-color: var(--ap-warning); color: {% if low_filter == '1' %}white{% else %}var(--ap-warning){% endif %}; {% if low_filter == '1' %}background: var(--ap-warning);{% endif %}">
+    <a href="?low=1" class="pill pill-warning {% if low_filter == '1' %}active{% endif %}">
         <i class="bi bi-exclamation-triangle-fill me-1"></i> En alerte <span class="count">{{ low_count }}</span>
     </a>
     {% endif %}

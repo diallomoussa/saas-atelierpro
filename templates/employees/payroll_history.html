@@ -68,7 +68,7 @@
                         {{ p.get_payment_type_display }}
                     </span>
                 </td>
-                <td class="mono" style="text-align: right; font-weight: 600; {% if p.payment_type == 'deduction' %}color: var(--ap-danger);{% else %}color: var(--ap-success);{% endif %}">
+                <td class="mono payroll-amount {% if p.payment_type == 'deduction' %}is-deduction{% else %}is-earn{% endif %}">
                     {% if p.payment_type == 'deduction' %}-{% endif %}{{ p.amount|floatformat:0 }} FCFA
                 </td>
                 <td class="cell-muted">{{ p.reference_period|default:"—" }}</td>
@@ -120,7 +120,7 @@
                 </td>
                 <td class="mono" style="text-align: right; font-weight: 600;">{{ line.net_due|floatformat:0 }} F</td>
                 <td class="mono" style="text-align: right; color: var(--ap-success);">{{ line.paid|floatformat:0 }} F</td>
-                <td class="mono" style="text-align: right; padding-right: 24px; font-weight: 700; color: {% if line.balance > 0 %}var(--ap-danger){% else %}var(--ap-success){% endif %};">
+                <td class="mono payroll-balance {% if line.balance > 0 %}is-positive{% else %}is-negative{% endif %}">
                     {{ line.balance|floatformat:0 }} F
                 </td>
             </tr>

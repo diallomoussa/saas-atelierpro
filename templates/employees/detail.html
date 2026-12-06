@@ -147,7 +147,7 @@
                         {{ p.get_payment_type_display }}
                     </span>
                 </td>
-                <td class="mono" style="text-align: right; font-weight: 600; {% if p.payment_type == 'deduction' %}color: var(--ap-danger);{% else %}color: var(--ap-success);{% endif %}">
+                <td class="mono payroll-amount {% if p.payment_type == 'deduction' %}is-deduction{% else %}is-earn{% endif %}">
                     {{ p.amount|floatformat:0 }} FCFA
                 </td>
                 <td class="cell-muted" style="padding-right: 24px;">{{ p.reference_period|default:"—" }}</td>
