@@ -78,6 +78,31 @@ class ReadyToWearItem(TenantAwareModel):
         blank=True,
         help_text="Mots-clés séparés par des virgules (ex. wax, brodé, cérémonie).",
     )
+    stock_quantity = models.IntegerField(
+        "quantité en stock",
+        default=0,
+        help_text="Nombre d'exemplaires disponibles. Peut être négatif (overbooking toléré).",
+    )
+    stock_alert_threshold = models.IntegerField(
+        "seuil d'alerte",
+        default=0,
+        help_text="Afficher une alerte quand le stock passe sous ce seuil.",
+    )
+    last_stock_updated_at = models.DateTimeField(
+        "stock mis à jour le",
+        null=True,
+        blank=True,
+        editable=False,
+    )
+    last_stock_updated_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="ready_to_wear_stock_updates",
+        verbose_name="stock mis à jour par",
+    )
 
     @property
     def primary_image(self):
