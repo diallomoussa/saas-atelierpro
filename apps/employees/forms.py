@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from django import forms
-
+from apps.core.phone import normalize_phone_digits, validate_phone_number
 from apps.core.forms import BootstrapFormMixin
 from apps.core.widgets import PhotoInput
 from apps.employees.models import (
@@ -42,6 +42,13 @@ class EmployeeForm(BootstrapFormMixin, forms.ModelForm):
             "address": forms.Textarea(attrs={"rows": 2}),
             "photo": PhotoInput(),
         }
+
+    def clean_phone(self):
+        value = self.cleaned_data.get("phone", "")
+        if not value:
+            return ""
+        normalized = validate_phone_number(value)
+        return normalize_phone_digits(normalized)
 
     def clean(self):
         cleaned = super().clean()

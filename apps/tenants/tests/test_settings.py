@@ -89,7 +89,7 @@ def test_settings_update_basic(logged, ctx):
     assert tenant.name == "Atelier Renommé"
     s = tenant.tenant_settings
     s.refresh_from_db()
-    assert s.phone == "+223 70 12 34 56"
+    assert s.phone == "22370123456"
     assert s.default_reference_prefix == "FAC"
 
 

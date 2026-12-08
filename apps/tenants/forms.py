@@ -68,3 +68,11 @@ class TenantSettingsForm(BootstrapFormMixin, forms.ModelForm):
             if not any(c[0] == self.instance.timezone for c in choices):
                 choices.append((self.instance.timezone, self.instance.timezone))
                 self.fields["timezone"].choices = choices
+
+    def clean_phone(self):
+        from apps.core.phone import normalize_phone_digits, validate_phone_number
+        value = self.cleaned_data.get("phone", "")
+        if not value:
+            return ""
+        normalized = validate_phone_number(value)
+        return normalize_phone_digits(normalized)

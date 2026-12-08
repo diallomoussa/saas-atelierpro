@@ -6,6 +6,8 @@ import re
 
 from django.core.exceptions import ValidationError
 
+from apps.core.phone import validate_phone_number
+
 
 def validate_positive_amount(value) -> None:
     """Vérifie qu'un montant est positif ou nul."""
@@ -25,3 +27,18 @@ def validate_logo_size(value) -> None:
     """Vérifie la taille d'un fichier (logo, image) — 2 Mo maximum."""
     if value and hasattr(value, "size") and value.size > 2 * 1024 * 1024:
         raise ValidationError("Le fichier ne doit pas dépasser 2 Mo.")
+
+class PhoneValidator:
+    """Validateur Django réutilisable pour les formulaires.
+
+    Usage :
+        telephone = forms.CharField(validators=[PhoneValidator()])
+    """
+
+    def __init__(self, country_code: str | None = None):
+        self.country_code = country_code
+
+    def __call__(self, value):
+        if not value:
+            return
+        validate_phone_number(value, self.country_code)

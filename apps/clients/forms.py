@@ -32,6 +32,22 @@ class ClientForm(BootstrapFormMixin, forms.ModelForm):
             "photo": PhotoInput(),
         }
 
+    def clean_telephone(self):
+        from apps.core.phone import normalize_phone_digits, validate_phone_number
+        value = self.cleaned_data.get("telephone", "")
+        if not value:
+            return ""
+        normalized = validate_phone_number(value)
+        return normalize_phone_digits(normalized)
+
+    def clean_whatsapp(self):
+        from apps.core.phone import normalize_phone_digits, validate_phone_number
+        value = self.cleaned_data.get("whatsapp", "")
+        if not value:
+            return ""
+        normalized = validate_phone_number(value)
+        return normalize_phone_digits(normalized)
+
 
 class ClientFilterForm(BootstrapFormMixin, forms.Form):
     """Filtres de la liste des clients."""
