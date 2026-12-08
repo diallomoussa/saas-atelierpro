@@ -6,7 +6,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.forms.models import inlineformset_factory
 
-from apps.catalog.models import ReadyToWearImage, ReadyToWearItem, ReadyToWearSale
+from apps.catalog.models import ReadyToWearImage, ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine
 from apps.core.forms import BootstrapFormMixin
 
 
@@ -70,54 +70,52 @@ ReadyToWearImageFormSet = inlineformset_factory(
     validate_max=True,
 )
 
-class ReadyToWearSaleForm(forms.Form):
-    """Formulaire de vente prêt-à-porter.
+from django.forms import inlineformset_factory
 
-    L'article est pré-sélectionné via l'URL. Ce formulaire gère
-    la quantité, le prix (modifiable), le client (optionnel), le mode
-    de paiement et les notes.
-    """
 
-    quantity = forms.IntegerField(
-        label="Quantité",
-        min_value=1,
-        initial=1,
-        widget=forms.NumberInput(attrs={"min": 1}),
-    )
-    unit_price = forms.DecimalField(
-        label="Prix unitaire (FCFA)",
-        max_digits=12,
-        decimal_places=2,
-        min_value=0,
-        widget=forms.NumberInput(attrs={"min": 0, "step": "1"}),
-    )
-    client = forms.ModelChoiceField(
-        label="Client",
-        queryset=None,  # rempli dans __init__
-        required=False,
-        empty_label="— Vente comptoir (aucun client) —",
-    )
-    payment_method = forms.ChoiceField(
-        label="Mode de paiement",
-        choices=ReadyToWearSale.PaymentMethod.choices,
-        initial=ReadyToWearSale.PaymentMethod.CASH,
-    )
-    notes = forms.CharField(
-        label="Notes",
-        required=False,
-        widget=forms.Textarea(attrs={"rows": 2}),
-    )
+class ReadyToWearSaleLineForm(forms.ModelForm):
+    """Formulaire d'une ligne de vente."""
 
-    def __init__(self, *args, tenant=None, item=None, **kwargs):
+    class Meta:
+        model = ReadyToWearSaleLine
+        fields = ("item", "quantity", "unit_price")
+        widgets = {
+            "item": forms.Select(attrs={"class": "form-select"}),
+            "quantity": forms.NumberInput(attrs={"min": 1, "class": "form-control"}),
+            "unit_price": forms.NumberInput(attrs={"min": 0, "step": "1", "class": "form-control"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["item"].queryset = ReadyToWearItem.objects.all()
+
+
+SaleLineFormSet = inlineformset_factory(
+    ReadyToWearSale,
+    ReadyToWearSaleLine,
+    form=ReadyToWearSaleLineForm,
+    extra=1,
+    can_delete=True,
+    min_num=1,
+    validate_min=True,
+)
+
+
+class ReadyToWearSaleForm(forms.ModelForm):
+    """Formulaire de l'en-tête de vente (client, paiement, notes)."""
+
+    class Meta:
+        model = ReadyToWearSale
+        fields = ("client", "payment_method", "notes")
+        widgets = {
+            "notes": forms.Textarea(attrs={"rows": 2}),
+        }
+
+    def __init__(self, *args, tenant=None, **kwargs):
         super().__init__(*args, **kwargs)
         if tenant is not None:
             from apps.clients.models import Client
-
-            self.fields["client"].queryset = Client.objects.all().order_by(
-                "nom", "prenom"
-            )
-        if item is not None and not self.is_bound:
-            self.fields["unit_price"].initial = item.price
+            self.fields["client"].queryset = Client.objects.all().order_by("nom", "prenom")
 
 class StockAdjustForm(forms.Form):
     """Ajustement manuel du stock d'un article prêt-à-porter."""

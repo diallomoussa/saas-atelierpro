@@ -28,7 +28,7 @@ def get_cash_journal(tenant, start_date, end_date) -> list[dict]:
         tenant=tenant,
         sale_date__range=(start_date, end_date),
         is_deleted=False,
-    ).select_related("item", "client")
+    ).select_related("client").prefetch_related("lines")
 
     entries = []
     for p in payments:
@@ -50,9 +50,10 @@ def get_cash_journal(tenant, start_date, end_date) -> list[dict]:
             "source": "expense",
         })
     for s in sales:
+        article_count = s.lines.count()
         entries.append({
             "date": s.sale_date,
-            "label": f"Vente {s.reference} — {s.item.name} ×{s.quantity}",
+            "label": f"Vente {s.reference} — {article_count} article{'s' if article_count > 1 else ''}",
             "type": "in",
             "amount": s.total_price,
             "id": s.pk,

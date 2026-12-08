@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load whatsapp_tags %}
+
 {% block title %}{{ page_title }} — AtelierPro{% endblock %}
 {% block page_title %}Vente {{ sale.reference }}{% endblock %}
 
@@ -17,16 +17,11 @@
             <h2 class="mono">{{ sale.reference }}</h2>
             <div class="detail-meta">
                 {{ sale.sale_date|date:"d/m/Y" }} ·
-                {{ sale.item.name }} ×{{ sale.quantity }} ·
+                {{ sale.lines.count }} article{{ sale.lines.count|pluralize }} ·
                 {{ sale.client_display }}
             </div>
         </div>
         <div class="detail-actions">
-             {% if sale.client and sale.client.telephone %}
-            <a href="{{ sale.client.telephone|wa_link:'Bonjour, merci pour votre achat. Voici votre reçu si besoin.' }}" target="_blank" rel="noopener" class="btn-ap-outline" title="Contacter par WhatsApp">
-                <i class="bi bi-whatsapp me-1"></i> WhatsApp
-            </a>
-            {% endif %}
             <a href="{% url 'catalog:sale_receipt' sale.pk %}" target="_blank" class="btn-ap-outline">
                 <i class="bi bi-file-earmark-pdf me-1"></i> Reçu PDF
             </a>
@@ -59,34 +54,37 @@
     </div>
 </div>
 
-<div class="row g-3">
-    <div class="col-12 col-lg-6">
-        <div class="ap-card">
-            <h3 class="ap-card-title"><i class="bi bi-tags"></i> Article vendu</h3>
-            <div style="display: flex; gap: 12px; align-items: center;">
-                {% if sale.item.primary_image %}
-                <div style="width: 80px; height: 80px; border-radius: var(--ap-radius); overflow: hidden; flex-shrink: 0; background: var(--ap-surface-alt);">
-                    <img src="{{ sale.item.primary_image.url }}" alt="{{ sale.item.name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                </div>
-                {% endif %}
-                <div>
-                    <div class="ap-text-muted small">{{ sale.item.get_category_display }}</div>
-                    <div style="font-weight: 600;">{{ sale.item.name }}</div>
-                    <div class="ap-mono small">{{ sale.unit_price|floatformat:0 }} FCFA / unité</div>
-                </div>
-            </div>
-            <hr>
-            <dl class="row small mb-0">
-                <dt class="col-6 ap-text-muted">Quantité</dt>
-                <dd class="col-6 mono">{{ sale.quantity }}</dd>
-                <dt class="col-6 ap-text-muted">Prix unitaire</dt>
-                <dd class="col-6 mono">{{ sale.unit_price|floatformat:0 }} F</dd>
-                <dt class="col-6 ap-text-muted fw-semibold">Total</dt>
-                <dd class="col-6 mono fw-bold" style="color: var(--ap-success);">{{ sale.total_price|floatformat:0 }} F</dd>
-            </dl>
-        </div>
-    </div>
+<div class="ap-card mb-3">
+    <h3 class="ap-card-title"><i class="bi bi-list-check"></i> Articles vendus</h3>
+    <table class="ap-items-table">
+        <thead>
+            <tr>
+                <th>Article</th>
+                <th style="text-align: center;">Qté</th>
+                <th style="text-align: right;">P.U.</th>
+                <th style="text-align: right;">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in lines %}
+            <tr>
+                <td class="cell-primary">{{ line.item.name }}</td>
+                <td style="text-align: center;">{{ line.quantity }}</td>
+                <td class="num">{{ line.unit_price|floatformat:0 }} F</td>
+                <td class="num" style="font-weight: 600;">{{ line.line_total|floatformat:0 }} F</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" style="text-align: right;">TOTAL</td>
+                <td class="num">{{ sale.total_price|floatformat:0 }} FCFA</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
 
+<div class="row g-3">
     <div class="col-12 col-lg-6">
         <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-person"></i> Client</h3>
@@ -97,13 +95,14 @@
             <p class="ap-text-muted small mb-0">Vente comptoir — aucun client enregistré.</p>
             {% endif %}
         </div>
-
-        {% if sale.notes %}
-        <div class="ap-card mt-3">
+    </div>
+    {% if sale.notes %}
+    <div class="col-12 col-lg-6">
+        <div class="ap-card">
             <h3 class="ap-card-title"><i class="bi bi-sticky"></i> Notes</h3>
             <p class="small mb-0">{{ sale.notes|linebreaksbr }}</p>
         </div>
-        {% endif %}
     </div>
+    {% endif %}
 </div>
 {% endblock %}

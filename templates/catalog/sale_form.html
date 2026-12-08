@@ -5,58 +5,30 @@
 
 {% block content %}
 <div class="mb-3">
-    <a href="{% url 'catalog:item_detail' item.pk %}" class="btn-icon" title="Retour">
+    <a href="{% url 'catalog:sale_list' %}" class="btn-icon" title="Retour">
         <i class="bi bi-arrow-left"></i>
     </a>
-    <span class="ms-2 ap-text-muted small">Retour à l'article</span>
+    <span class="ms-2 ap-text-muted small">Retour aux ventes</span>
 </div>
 
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-7">
-        {# Récap article #}
-        <div class="ap-card mb-3" style="display: flex; gap: 16px; align-items: center;">
-            {% if item.primary_image %}
-            <div style="width: 80px; height: 80px; border-radius: var(--ap-radius); overflow: hidden; flex-shrink: 0; background: var(--ap-surface-alt);">
-                <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-            </div>
-            {% endif %}
-            <div>
-                <div class="ap-text-muted small">{{ item.get_category_display }}</div>
-                <div style="font-size: 1.05rem; font-weight: 600;">{{ item.name }}</div>
-                <div class="ap-mono" style="font-size: 0.95rem; color: var(--ap-indigo-700); font-weight: 600;">
-                    {{ item.price|floatformat:0 }} FCFA
-                </div>
-            </div>
-        </div>
-
+    <div class="col-12 col-xl-10">
         <form method="post" novalidate>
             {% csrf_token %}
 
-            {% if form.non_field_errors %}
+            {% if form.non_field_errors or formset.non_form_errors %}
             <div class="ap-alert ap-alert-error mb-3">
                 <i class="bi bi-x-circle-fill"></i>
-                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+                <div>
+                    {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
+                    {% for e in formset.non_form_errors %}{{ e }}<br>{% endfor %}
+                </div>
             </div>
             {% endif %}
 
-            <div class="ap-form-card">
+            <div class="ap-form-card mb-3">
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-cart-check"></i> Vente</h3>
-
-                    <div class="ap-form-row">
-                        <div>
-                            <label class="form-label" for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }} *</label>
-                            {{ form.quantity }}
-                            {{ form.quantity.errors }}
-                        </div>
-                        <div>
-                            <label class="form-label" for="{{ form.unit_price.id_for_label }}">{{ form.unit_price.label }} *</label>
-                            {{ form.unit_price }}
-                            {{ form.unit_price.errors }}
-                            <div class="ap-text-muted small mt-1">Modifiable (négociation).</div>
-                        </div>
-                    </div>
-
+                    <h3><i class="bi bi-person"></i> Client et paiement</h3>
                     <div class="ap-form-row">
                         <div>
                             <label class="form-label" for="{{ form.client.id_for_label }}">{{ form.client.label }}</label>
@@ -69,7 +41,6 @@
                             {{ form.payment_method.errors }}
                         </div>
                     </div>
-
                     <div class="ap-form-row full">
                         <div>
                             <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
@@ -78,43 +49,140 @@
                         </div>
                     </div>
                 </div>
+            </div>
 
-                {# Total live #}
-                <div class="ap-total-block mb-4">
-                    <div>
-                        <div class="total-label">Total calculé</div>
-                        <div class="total-value" id="liveTotal">—</div>
-                    </div>
-                    <div class="text-end" style="font-size:0.8rem; color: rgba(255,255,255,0.6);">
-                        Quantité × Prix unitaire
-                    </div>
+            <div class="ap-form-card mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="ap-card-title mb-0"><i class="bi bi-cart-check"></i> Articles</h3>
+                    <button type="button" class="btn-ap-outline btn-sm" id="addLineBtn" style="padding: 6px 14px; font-size: 0.82rem;">
+                        <i class="bi bi-plus-lg me-1"></i> Ajouter un article
+                    </button>
                 </div>
 
-                <div class="ap-form-actions">
-                    <a href="{% url 'catalog:item_detail' item.pk %}" class="btn-ap-outline">Annuler</a>
-                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
+                {{ formset.management_form }}
+                <div id="lineFormsetContainer" class="ap-formset">
+                    {% for f in formset %}
+                    <div class="ap-formset-row">
+                        {{ f.id }}
+                        <div>
+                            <label class="form-label small">Article *</label>
+                            {{ f.item }}
+                        </div>
+                        <div>
+                            <label class="form-label small">Qté</label>
+                            {{ f.quantity }}
+                        </div>
+                        <div>
+                            <label class="form-label small">Prix unitaire</label>
+                            {{ f.unit_price }}
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: flex-end;">
+                            {% if formset.can_delete %}{{ f.DELETE }}{% endif %}
+                            <button type="button" class="btn-icon btn-icon-danger remove-line" title="Supprimer">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
+            </div>
+
+            <div class="ap-total-block mb-3">
+                <div>
+                    <div class="total-label">Total calculé</div>
+                    <div class="total-value" id="liveTotal">0 FCFA</div>
+                </div>
+                <div class="text-end" style="font-size: 0.8rem; color: rgba(255,255,255,0.6);">
+                    Vérifié à l'enregistrement
+                </div>
+            </div>
+
+            <div class="ap-form-actions">
+                <a href="{% url 'catalog:sale_list' %}" class="btn-ap-outline">Annuler</a>
+                <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
             </div>
         </form>
     </div>
 </div>
 
+<template id="emptyLineTemplate">
+    <div class="ap-formset-row">
+        <div>
+            <label class="form-label small">Article *</label>
+            <select name="lines-__prefix__-item" class="form-select"></select>
+        </div>
+        <div>
+            <label class="form-label small">Qté</label>
+            <input type="number" name="lines-__prefix__-quantity" class="form-control" value="1" min="1">
+        </div>
+        <div>
+            <label class="form-label small">Prix unitaire</label>
+            <input type="number" name="lines-__prefix__-unit_price" class="form-control" min="0" step="1">
+        </div>
+        <div style="display: flex; align-items: center; justify-content: flex-end;">
+            <input type="checkbox" name="lines-__prefix__-DELETE" class="d-none">
+            <button type="button" class="btn-icon btn-icon-danger remove-line" title="Supprimer">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+        <input type="hidden" name="lines-__prefix__-id">
+    </div>
+</template>
+
 <script>
 (function () {
-    const q = document.getElementById("{{ form.quantity.id_for_label }}");
-    const p = document.getElementById("{{ form.unit_price.id_for_label }}");
-    const total = document.getElementById("liveTotal");
-    if (!q || !p || !total) return;
+    const container = document.getElementById("lineFormsetContainer");
+    const template = document.getElementById("emptyLineTemplate");
+    const totalFormsInput = document.querySelector("input[name='lines-TOTAL_FORMS']");
+    const addBtn = document.getElementById("addLineBtn");
+    const totalEl = document.getElementById("liveTotal");
 
-    function recalc() {
-        const quantity = parseFloat(q.value) || 0;
-        const price = parseFloat(p.value) || 0;
-        const amount = quantity * price;
-        total.textContent = amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " FCFA";
+    if (!container || !template || !totalFormsInput || !addBtn) return;
+
+    function attachRemove(row) {
+        const btn = row.querySelector(".remove-line");
+        const del = row.querySelector("input[name$='-DELETE']");
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+            if (del) { del.checked = true; row.style.display = "none"; }
+            else { row.remove(); totalFormsInput.value = Math.max(0, parseInt(totalFormsInput.value, 10) - 1); }
+            recalcTotal();
+        });
     }
-    q.addEventListener("input", recalc);
-    p.addEventListener("input", recalc);
-    recalc();
+
+    function recalcTotal() {
+        if (!totalEl) return;
+        let total = 0;
+        document.querySelectorAll(".ap-formset-row").forEach(function (row) {
+            if (row.style.display === "none") return;
+            const q = row.querySelector("input[name$='-quantity']");
+            const p = row.querySelector("input[name$='-unit_price']");
+            if (q && p) {
+                total += (parseFloat(q.value) || 0) * (parseFloat(p.value) || 0);
+            }
+        });
+        totalEl.textContent = total.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " FCFA";
+    }
+
+    addBtn.addEventListener("click", function () {
+        const index = parseInt(totalFormsInput.value, 10);
+        const html = template.innerHTML.replace(/__prefix__/g, index);
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = html.trim();
+        const node = wrapper.firstChild;
+        container.appendChild(node);
+        totalFormsInput.value = index + 1;
+        attachRemove(node);
+        recalcTotal();
+    });
+
+    document.querySelectorAll(".ap-formset-row").forEach(function (row) {
+        attachRemove(row);
+        row.querySelectorAll("input[name$='-quantity'], input[name$='-unit_price']").forEach(function (inp) {
+            inp.addEventListener("input", recalcTotal);
+        });
+    });
+    recalcTotal();
 })();
 </script>
 {% endblock %}

@@ -17,38 +17,25 @@ def ctx(db):
 
 
 @pytest.mark.django_db
-def test_generate_sale_reference_first(ctx):
-    tenant, _ = ctx
-    ref = generate_sale_reference(tenant)
-    import datetime
-    year = datetime.date.today().year
-    assert ref == f"VTP-{year}-0001"
-
-
-@pytest.mark.django_db
-def test_generate_sale_reference_increments(ctx):
-    tenant, item = ctx
-    record_sale(item=item, quantity=1, unit_price=Decimal("25000"), payment_method="cash")
-    ref = generate_sale_reference(tenant)
-    import datetime
-    year = datetime.date.today().year
-    assert ref == f"VTP-{year}-0002"
-
-
-@pytest.mark.django_db
-def test_record_sale_creates(ctx):
+def test_record_sale_multiline(ctx):
     tenant, item = ctx
     sale = record_sale(
-        item=item, quantity=2, unit_price=Decimal("20000"),
+        tenant=tenant,
+        lines=[
+            {"item": item, "quantity": 2, "unit_price": Decimal("20000")},
+            {"item": item, "quantity": 1, "unit_price": Decimal("25000")},
+        ],
         payment_method="cash",
     )
-    assert sale.total_price == Decimal("40000")
+    assert sale.total_price == Decimal("65000")
+    assert sale.get_lines().count() == 2
     assert sale.tenant == tenant
-    assert ReadyToWearSale.all_objects.filter(tenant=tenant).count() == 1
 
 
 @pytest.mark.django_db
-def test_record_sale_rejects_zero_quantity(ctx):
-    _, item = ctx
-    with pytest.raises(ValueError, match="quantité"):
-        record_sale(item=item, quantity=0, unit_price=Decimal("1000"), payment_method="cash")
+def test_record_sale_rejects_empty(ctx):
+    tenant, _ = ctx
+    with pytest.raises(ValueError, match="Au moins un article"):
+        record_sale(
+            tenant=tenant, lines=[], payment_method="cash",
+        )

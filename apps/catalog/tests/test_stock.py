@@ -63,10 +63,12 @@ def test_is_purchasable(ctx):
 # ----------------------------------------------------------------------
 @pytest.mark.django_db
 def test_record_sale_decrements_stock(ctx):
-    _, owner, _, item = ctx
+    tenant, owner, _, item = ctx
     record_sale(
-        item=item, quantity=2, unit_price=Decimal("25000"),
-        payment_method="cash", sold_by=owner,
+        tenant=tenant,
+        lines=[{"item": item, "quantity": 2, "unit_price": Decimal("25000")}],
+        payment_method="cash",
+        sold_by=owner,
     )
     item.refresh_from_db()
     assert item.stock_quantity == 3
@@ -76,9 +78,10 @@ def test_record_sale_decrements_stock(ctx):
 @pytest.mark.django_db
 def test_record_sale_allows_negative_stock(ctx):
     """Vente même si stock insuffisant (overbooking toléré)."""
-    _, _, _, item = ctx
+    tenant, _, _, item = ctx
     record_sale(
-        item=item, quantity=10, unit_price=Decimal("25000"),
+        tenant=tenant,
+        lines=[{"item": item, "quantity": 10, "unit_price": Decimal("25000")}],
         payment_method="cash",
     )
     item.refresh_from_db()

@@ -1,6 +1,7 @@
 """Modèle ReadyToWearItem — Article prêt-à-porter d'un atelier."""
 
 from __future__ import annotations
+from decimal import Decimal
 
 from django.db import models
 from django.utils import timezone
@@ -222,29 +223,19 @@ class ReadyToWearImage(TenantAwareModel):
         super().save(*args, **kwargs)
 
 class ReadyToWearSale(TenantAwareModel):
-    """Vente directe d'un article prêt-à-porter.
+    """Vente prêt-à-porter — en-tête.
 
-    Une vente n'est pas liée à une commande sur mesure : c'est une
-    transaction de comptoir. Elle est intégrée au journal de caisse
-    et au CA global du dashboard via les services adaptés.
+    Regroupe N lignes (`ReadyToWearSaleLine`). Le total est calculé
+    à partir des lignes non supprimées.
     """
 
     class PaymentMethod(models.TextChoices):
-        # Aligné sur Payment.Method de apps.payments (duplication volontaire
-        # pour éviter un couplage inter-apps au niveau des modèles).
         CASH = "cash", "Espèces"
         MOBILE_MONEY = "mobile_money", "Mobile Money"
         BANK = "bank", "Virement bancaire"
         OTHER = "other", "Autre"
 
     reference = models.CharField("référence", max_length=30, db_index=True)
-    item = models.ForeignKey(
-        ReadyToWearItem,
-        on_delete=models.PROTECT,
-        related_name="sales",
-        verbose_name="article",
-    )
-    quantity = models.PositiveIntegerField("quantité", default=1)
     client = models.ForeignKey(
         "clients.Client",
         on_delete=models.SET_NULL,
@@ -253,18 +244,6 @@ class ReadyToWearSale(TenantAwareModel):
         related_name="ready_to_wear_sales",
         verbose_name="client",
         help_text="Optionnel : laisser vide pour une vente comptoir.",
-    )
-    unit_price = models.DecimalField(
-        "prix unitaire (FCFA)",
-        max_digits=12,
-        decimal_places=2,
-        help_text="Peut être modifié (négociation).",
-    )
-    total_price = models.DecimalField(
-        "montant total (FCFA)",
-        max_digits=12,
-        decimal_places=2,
-        editable=False,
     )
     payment_method = models.CharField(
         "mode de paiement",
@@ -282,6 +261,13 @@ class ReadyToWearSale(TenantAwareModel):
         verbose_name="vendu par",
     )
     notes = models.TextField("notes", blank=True)
+    total_price = models.DecimalField(
+        "montant total (FCFA)",
+        max_digits=12,
+        decimal_places=2,
+        editable=False,
+        default=Decimal("0"),
+    )
 
     class Meta:
         verbose_name = "vente prêt-à-porter"
@@ -290,22 +276,104 @@ class ReadyToWearSale(TenantAwareModel):
         unique_together = [("tenant", "reference")]
         indexes = [
             models.Index(fields=["tenant", "sale_date"]),
-            models.Index(fields=["tenant", "item"]),
         ]
 
     def __str__(self) -> str:
-        return f"{self.reference} — {self.item.name} ×{self.quantity}"
+        return f"{self.reference} — {self.client_display}"
 
-    def save(self, *args, **kwargs):
-        # Propagation du tenant depuis l'article
-        if self.item_id and not self.tenant_id:
-            self.tenant_id = self.item.tenant_id
-        # Calcul du total (immuable, pas de recalcul ultérieur)
-        self.total_price = self.quantity * self.unit_price
-        super().save(*args, **kwargs)
+    def recalculate_total(self) -> None:
+        """Recalcule le total à partir des lignes (utilise all_objects
+        pour fonctionner hors contexte tenant)."""
+        from django.db.models import DecimalField, ExpressionWrapper, F, Sum
+
+        total = (
+            ReadyToWearSaleLine.all_objects.filter(sale=self, is_deleted=False)
+            .aggregate(
+                s=Sum(
+                    ExpressionWrapper(
+                        F("quantity") * F("unit_price"),
+                        output_field=DecimalField(max_digits=12, decimal_places=2),
+                    )
+                )
+            )["s"]
+            or Decimal("0")
+        )
+        self.total_price = total
+        self.save(update_fields=["total_price", "updated_at"])
+
+    @property
+    def items_count(self) -> int:
+        """Nombre total d'unités vendues (somme des quantités)."""
+        return sum(
+            line.quantity
+            for line in ReadyToWearSaleLine.all_objects.filter(
+                sale=self, is_deleted=False
+            )
+        )
+
+    def get_lines(self):
+        """Retourne les lignes non supprimées, indépendamment du contexte tenant.
+
+        `self.lines.all()` utilise TenantManager qui renvoie un ensemble vide
+        hors middleware. `get_lines()` garantit l'accès aux données en toutes
+        circonstances (templates, PDF, tâches de fond, tests).
+        """
+        return ReadyToWearSaleLine.all_objects.filter(
+            sale=self, is_deleted=False
+        ).order_by("id")
 
     @property
     def client_display(self) -> str:
         if self.client_id:
             return self.client.get_full_name()
         return "Vente comptoir"
+
+    @property
+    def items_count(self) -> int:
+        """Nombre total d'unités vendues (somme des quantités)."""
+        return sum(
+            line.quantity for line in self.lines.filter(is_deleted=False)
+        )
+
+class ReadyToWearSaleLine(TenantAwareModel):
+    """Ligne de vente prêt-à-porter.
+
+    Une vente = N lignes. Chaque ligne porte un article, une quantité
+    et un prix unitaire (modifiable pour négociation).
+    """
+
+    sale = models.ForeignKey(
+        ReadyToWearSale,
+        on_delete=models.CASCADE,
+        related_name="lines",
+        verbose_name="vente",
+    )
+    item = models.ForeignKey(
+        ReadyToWearItem,
+        on_delete=models.PROTECT,
+        related_name="sale_lines",
+        verbose_name="article",
+    )
+    quantity = models.PositiveIntegerField("quantité", default=1)
+    unit_price = models.DecimalField(
+        "prix unitaire (FCFA)",
+        max_digits=12,
+        decimal_places=2,
+    )
+
+    class Meta:
+        verbose_name = "ligne de vente"
+        verbose_name_plural = "lignes de vente"
+        ordering = ["id"]
+
+    def __str__(self) -> str:
+        return f"{self.item.name} ×{self.quantity}"
+
+    def save(self, *args, **kwargs):
+        if self.sale_id and not self.tenant_id:
+            self.tenant_id = self.sale.tenant_id
+        super().save(*args, **kwargs)
+
+    @property
+    def line_total(self) -> Decimal:
+        return self.quantity * self.unit_price

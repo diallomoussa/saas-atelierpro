@@ -1,8 +1,7 @@
 from __future__ import annotations
 from decimal import Decimal
 import pytest
-from apps.accounts.models import User
-from apps.catalog.models import ReadyToWearItem, ReadyToWearSale
+from apps.catalog.models import ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine
 from apps.clients.models import Client
 from apps.tenants.models import Tenant
 
@@ -19,41 +18,44 @@ def ctx(db):
 
 
 @pytest.mark.django_db
-def test_sale_inherits_tenant_from_item(ctx):
+def test_sale_with_lines(ctx):
+    tenant, item, client = ctx
+    sale = ReadyToWearSale.all_objects.create(
+        tenant=tenant, reference="VTP-2026-0001", client=client,
+    )
+    ReadyToWearSaleLine.all_objects.create(
+        tenant=tenant, sale=sale, item=item, quantity=2, unit_price=Decimal("25000"),
+    )
+    sale.recalculate_total()
+    assert sale.total_price == Decimal("50000")
+    assert sale.get_lines().count() == 1
+
+
+@pytest.mark.django_db
+def test_sale_total_with_multiple_lines(ctx):
     tenant, item, _ = ctx
     sale = ReadyToWearSale.all_objects.create(
-        reference="VTP-2026-0001", item=item,
-        quantity=2, unit_price=Decimal("25000"),
+        tenant=tenant, reference="VTP-2026-0002",
     )
-    assert sale.tenant == tenant
-    assert sale.total_price == Decimal("50000")
+    ReadyToWearSaleLine.all_objects.create(
+        tenant=tenant, sale=sale, item=item, quantity=2, unit_price=Decimal("25000"),
+    )
+    ReadyToWearSaleLine.all_objects.create(
+        tenant=tenant, sale=sale, item=item, quantity=1, unit_price=Decimal("30000"),
+    )
+    sale.recalculate_total()
+    assert sale.total_price == Decimal("80000")
 
 
 @pytest.mark.django_db
-def test_sale_total_auto_calculated(ctx):
-    _, item, _ = ctx
+def test_sale_client_display(ctx):
+    tenant, item, client = ctx
     sale = ReadyToWearSale.all_objects.create(
-        reference="VTP-2026-0002", item=item,
-        quantity=3, unit_price=Decimal("20000"),
-    )
-    assert sale.total_price == Decimal("60000")
-
-
-@pytest.mark.django_db
-def test_sale_with_client(ctx):
-    _, item, client = ctx
-    sale = ReadyToWearSale.all_objects.create(
-        reference="VTP-2026-0003", item=item,
-        quantity=1, unit_price=Decimal("25000"), client=client,
+        tenant=tenant, reference="VTP-2026-0003", client=client,
     )
     assert sale.client_display == "Fatou Diallo"
 
-
-@pytest.mark.django_db
-def test_sale_without_client(ctx):
-    _, item, _ = ctx
-    sale = ReadyToWearSale.all_objects.create(
-        reference="VTP-2026-0004", item=item,
-        quantity=1, unit_price=Decimal("25000"),
+    sale2 = ReadyToWearSale.all_objects.create(
+        tenant=tenant, reference="VTP-2026-0004",
     )
-    assert sale.client_display == "Vente comptoir"
+    assert sale2.client_display == "Vente comptoir"

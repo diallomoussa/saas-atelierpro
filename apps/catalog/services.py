@@ -8,7 +8,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
-from apps.catalog.models import ReadyToWearItem, ReadyToWearSale
+from apps.catalog.models import ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine
 
 logger = logging.getLogger(__name__)
 
@@ -38,59 +38,84 @@ def generate_sale_reference(tenant) -> str:
 @transaction.atomic
 def record_sale(
     *,
-    item: ReadyToWearItem,
-    quantity: int,
-    unit_price: Decimal,
+    tenant,
+    lines: list[dict],
     payment_method: str,
     client=None,
     sold_by=None,
     notes: str = "",
 ) -> ReadyToWearSale:
-    """Enregistre une vente prêt-à-porter et décrémente le stock.
+    """Enregistre une vente prêt-à-porter multi-lignes.
 
-    Le stock peut passer en négatif (overbooking toléré). Un warning
-    est loggé si le stock devient négatif après la vente.
+    `lines` est une liste de dicts :
+        [{"item": <ReadyToWearItem>, "quantity": int, "unit_price": Decimal}, ...]
+
+    Pour chaque ligne :
+      - valide la quantité et le prix,
+      - crée la ligne,
+      - décrémente le stock de l'article (overbooking toléré).
+
+    La référence de vente est générée avant la création des lignes.
     """
-    if quantity < 1:
-        raise ValueError("La quantité doit être au moins 1.")
-    if unit_price < 0:
-        raise ValueError("Le prix ne peut pas être négatif.")
+    if not lines:
+        raise ValueError("Au moins un article est requis pour enregistrer une vente.")
 
-    reference = generate_sale_reference(item.tenant)
+    reference = generate_sale_reference(tenant)
     sale = ReadyToWearSale.all_objects.create(
-        tenant=item.tenant,
+        tenant=tenant,
         reference=reference,
-        item=item,
-        quantity=quantity,
-        unit_price=unit_price,
         payment_method=payment_method,
         client=client,
         sold_by=sold_by,
         notes=notes,
     )
 
-    # Décrément du stock (verrou pessimiste sur l'article)
-    locked_item = ReadyToWearItem.all_objects.select_for_update().get(pk=item.pk)
-    locked_item.stock_quantity -= quantity
-    locked_item.last_stock_updated_at = timezone.now()
-    locked_item.last_stock_updated_by = sold_by
-    locked_item.save(
-        update_fields=[
-            "stock_quantity",
-            "last_stock_updated_at",
-            "last_stock_updated_by",
-            "updated_at",
-        ]
-    )
+    for line_data in lines:
+        item = line_data["item"]
+        quantity = int(line_data["quantity"])
+        unit_price = Decimal(line_data["unit_price"])
 
-    if locked_item.stock_quantity < 0:
-        logger.warning(
-            "Stock négatif après vente : article=%s, stock=%s, référence=%s",
-            locked_item.pk,
-            locked_item.stock_quantity,
-            reference,
+        # Isolation stricte : l'article doit appartenir au même tenant
+        if item.tenant_id != tenant.pk:
+            raise ValueError(
+                f"L'article « {item.name} » n'appartient pas à cet atelier."
+            )
+
+        if quantity < 1:
+            raise ValueError("La quantité doit être au moins 1.")
+        if unit_price < 0:
+            raise ValueError("Le prix ne peut pas être négatif.")
+
+        ReadyToWearSaleLine.all_objects.create(
+            tenant=tenant,
+            sale=sale,
+            item=item,
+            quantity=quantity,
+            unit_price=unit_price,
         )
 
+        # Décrément du stock (verrou pessimiste)
+        locked_item = ReadyToWearItem.all_objects.select_for_update().get(pk=item.pk)
+        locked_item.stock_quantity -= quantity
+        locked_item.last_stock_updated_at = timezone.now()
+        locked_item.last_stock_updated_by = sold_by
+        locked_item.save(
+            update_fields=[
+                "stock_quantity",
+                "last_stock_updated_at",
+                "last_stock_updated_by",
+                "updated_at",
+            ]
+        )
+        if locked_item.stock_quantity < 0:
+            logger.warning(
+                "Stock négatif après vente : article=%s, stock=%s, référence=%s",
+                locked_item.pk,
+                locked_item.stock_quantity,
+                reference,
+            )
+
+    sale.recalculate_total()
     return sale
 
 
@@ -102,10 +127,7 @@ def adjust_stock(
     reason: str = "",
     adjusted_by=None,
 ) -> ReadyToWearItem:
-    """Ajuste manuellement le stock à une nouvelle valeur.
-
-    Enregistre la raison dans un log (pas de modèle d'historique au MVP).
-    """
+    """Ajuste manuellement le stock à une nouvelle valeur."""
     if new_quantity < 0 and not reason:
         raise ValueError(
             "Une raison est obligatoire pour mettre le stock en négatif."

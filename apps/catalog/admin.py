@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.contrib import admin
 from django.utils.html import format_html
 
-from apps.catalog.models import ReadyToWearItem, ReadyToWearSale
+from apps.catalog.models import ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine
 
 
 @admin.register(ReadyToWearItem)
@@ -68,11 +68,20 @@ class ReadyToWearItemAdmin(admin.ModelAdmin):
     def price_display(self, obj: ReadyToWearItem) -> str:
         return f"{obj.price:,.0f} FCFA".replace(",", " ")
 
+class ReadyToWearSaleLineInline(admin.TabularInline):
+    model = ReadyToWearSaleLine
+    extra = 0
+    raw_id_fields = ("item",)
+    fields = ("item", "quantity", "unit_price")
+
+
+# Enregistrer l'inline sur ReadyToWearSaleAdmin
 @admin.register(ReadyToWearSale)
 class ReadyToWearSaleAdmin(admin.ModelAdmin):
-    list_display = ("reference", "sale_date", "item", "quantity", "total_price", "client", "tenant")
+    list_display = ("reference", "sale_date", "client", "payment_method", "total_price", "tenant")
     list_filter = ("payment_method", "tenant", "sale_date")
-    search_fields = ("reference", "item__name", "client__nom", "client__prenom")
+    search_fields = ("reference", "client__nom", "client__prenom")
     readonly_fields = ("reference", "total_price", "created_at", "updated_at")
-    raw_id_fields = ("tenant", "item", "client", "sold_by")
+    raw_id_fields = ("tenant", "client", "sold_by")
     date_hierarchy = "sale_date"
+    inlines = [ReadyToWearSaleLineInline]

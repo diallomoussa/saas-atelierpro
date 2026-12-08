@@ -11,6 +11,7 @@ from django.views.generic.edit import CreateView, UpdateView
 
 from apps.catalog.forms import ReadyToWearImageFormSet, ReadyToWearItemForm
 from apps.catalog.models import ReadyToWearImage, ReadyToWearItem, ReadyToWearSale
+from apps.catalog.services import record_sale
 from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
 
 from django.shortcuts import get_object_or_404, redirect, render
@@ -207,10 +208,12 @@ class ItemDetailView(TenantRequiredMixin, DetailView):
         return ctx
 
 # =====================================================================
-# Ventes prêt-à-porter
+# Ventes prêt-à-porter (multi-lignes)
 # =====================================================================
-from apps.catalog.forms import ReadyToWearSaleForm
-from apps.catalog.services import record_sale
+from apps.catalog.forms import (
+    ReadyToWearSaleForm,
+    SaleLineFormSet,
+)
 
 
 class SaleListView(TenantRequiredMixin, ListView):
@@ -223,8 +226,8 @@ class SaleListView(TenantRequiredMixin, ListView):
 
     def get_queryset(self):
         return ReadyToWearSale.objects.select_related(
-            "item", "client", "sold_by"
-        )
+            "client", "sold_by"
+        ).prefetch_related("lines__item")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -239,39 +242,62 @@ class SaleListView(TenantRequiredMixin, ListView):
 
 
 class SaleCreateView(TenantRequiredMixin, View):
-    """Enregistrement d'une vente pour un article donné."""
+    """Enregistrement d'une vente multi-lignes."""
 
     template_name = "catalog/sale_form.html"
 
-    def dispatch(self, request, *args, **kwargs):
-        self.item = get_object_or_404(
-            ReadyToWearItem.objects.all(), pk=kwargs["item_pk"]
-        )
-        return super().dispatch(request, *args, **kwargs)
-
     def get(self, request, *args, **kwargs):
-        form = ReadyToWearSaleForm(tenant=request.tenant, item=self.item)
+        form = ReadyToWearSaleForm(tenant=request.tenant)
+        formset = SaleLineFormSet()
         return render(
             request,
             self.template_name,
             {
-                "page_title": f"Vendre — {self.item.name}",
-                "item": self.item,
+                "page_title": "Nouvelle vente",
                 "form": form,
+                "formset": formset,
                 "submit_label": "Enregistrer la vente",
             },
         )
 
     def post(self, request, *args, **kwargs):
-        form = ReadyToWearSaleForm(
-            request.POST, tenant=request.tenant, item=self.item
-        )
-        if form.is_valid():
+        form = ReadyToWearSaleForm(request.POST, tenant=request.tenant)
+        formset = SaleLineFormSet(request.POST)
+
+        if form.is_valid() and formset.is_valid():
+            lines_data = []
+            for f in formset:
+                if not hasattr(f, "cleaned_data") or not f.cleaned_data:
+                    continue
+                if f.cleaned_data.get("DELETE"):
+                    continue
+                item = f.cleaned_data.get("item")
+                quantity = f.cleaned_data.get("quantity")
+                unit_price = f.cleaned_data.get("unit_price")
+                if item and quantity and unit_price is not None:
+                    lines_data.append({
+                        "item": item,
+                        "quantity": quantity,
+                        "unit_price": unit_price,
+                    })
+
+            if not lines_data:
+                form.add_error(None, "Ajoutez au moins un article.")
+                return render(
+                    request,
+                    self.template_name,
+                    {
+                        "page_title": "Nouvelle vente",
+                        "form": form,
+                        "formset": formset,
+                        "submit_label": "Enregistrer la vente",
+                    },
+                )
+
             try:
                 sale = record_sale(
-                    item=self.item,
-                    quantity=form.cleaned_data["quantity"],
-                    unit_price=form.cleaned_data["unit_price"],
+                    tenant=request.tenant,
+                    lines=lines_data,
                     payment_method=form.cleaned_data["payment_method"],
                     client=form.cleaned_data.get("client"),
                     sold_by=request.user,
@@ -279,19 +305,19 @@ class SaleCreateView(TenantRequiredMixin, View):
                 )
                 messages.success(
                     request,
-                    f"Vente {sale.reference} enregistrée "
-                    f"({sale.total_price} FCFA).",
+                    f"Vente {sale.reference} enregistrée ({sale.total_price} FCFA).",
                 )
                 return redirect("catalog:sale_detail", pk=sale.pk)
             except ValueError as exc:
                 form.add_error(None, str(exc))
+
         return render(
             request,
             self.template_name,
             {
-                "page_title": f"Vendre — {self.item.name}",
-                "item": self.item,
+                "page_title": "Nouvelle vente",
                 "form": form,
+                "formset": formset,
                 "submit_label": "Enregistrer la vente",
             },
         )
@@ -306,20 +332,22 @@ class SaleDetailView(TenantRequiredMixin, DetailView):
 
     def get_queryset(self):
         return ReadyToWearSale.objects.select_related(
-            "item", "client", "sold_by"
-        )
+            "client", "sold_by"
+        ).prefetch_related("lines__item")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = f"Vente {self.object.reference}"
+        ctx["lines"] = self.object.lines.filter(is_deleted=False)
         return ctx
+
 
 class SaleReceiptPDFView(TenantRequiredMixin, View):
     """Reçu PDF d'une vente prêt-à-porter."""
 
     def get(self, request, *args, **kwargs):
         sale = get_object_or_404(
-            ReadyToWearSale.objects.select_related("item", "client", "sold_by"),
+            ReadyToWearSale.objects.select_related("client", "sold_by").prefetch_related("lines__item"),
             pk=kwargs["pk"],
         )
         html = render_to_string(
