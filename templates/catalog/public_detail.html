@@ -154,24 +154,28 @@
 (function () {
     "use strict";
 
-    var mainImage = document.getElementById("publicMainImage");
-    if (!mainImage) return;
+    var main = document.getElementById("publicMainImage");
+    if (!main) return;
 
     var thumbs = document.querySelectorAll(".ap-vitrine-thumb");
     if (!thumbs.length) return;
 
-    // 1) Précharger toutes les images de la galerie en mémoire
-    var preloaded = {};
     thumbs.forEach(function (thumb) {
         var src = thumb.getAttribute("data-src");
-        if (src) {
-            var img = new Image();
-            img.src = src;
-            preloaded[src] = img;
-        }
+        if (src) new Image().src = src;
     });
 
-    // 2) Écouter les clics sur les miniatures
+    function updateBorders(activeThumb) {
+        for (var i = 0; i < thumbs.length; i++) {
+            thumbs[i].classList.remove("is-active");
+        }
+        activeThumb.classList.add("is-active");
+    }
+
+    if (thumbs[0]) {
+        thumbs[0].classList.add("is-active");
+    }
+
     document.addEventListener("click", function (event) {
         var thumb = event.target.closest(".ap-vitrine-thumb");
         if (!thumb) return;
@@ -179,39 +183,32 @@
         var newSrc = thumb.getAttribute("data-src");
         if (!newSrc) return;
 
-        // Si déjà active, ne rien faire
-        if (thumb.classList.contains("is-active")) {
-            event.preventDefault();
-            return;
-        }
-
         event.preventDefault();
 
-        // 3) Swap uniquement si l'image est prête (évite le blanc)
-        var img = preloaded[newSrc];
+        if (thumb.classList.contains("is-active")) return;
+
+        var swapped = false;
         var doSwap = function () {
-            mainImage.src = newSrc;
+            if (swapped) return;
+            swapped = true;
+            main.src = newSrc;
+            updateBorders(thumb);
         };
 
-        if (img && img.complete && img.naturalWidth > 0) {
-            // Déjà chargée → swap immédiat
-            doSwap();
-        } else if (img) {
-            // En cours de chargement → attendre
-            img.onload = doSwap;
-            img.onerror = function () {
-                console.error("Image introuvable :", newSrc);
-            };
-        } else {
-            // Fallback (ne devrait pas arriver)
-            doSwap();
-        }
+        var loader = new Image();
+        loader.onerror = function () {
+            console.error("[Gallery] Failed to load:", newSrc);
+        };
+        loader.onload = doSwap;
+        loader.src = newSrc;
 
-        // 4) Mettre à jour l'état actif
-        thumbs.forEach(function (b) {
-            b.classList.remove("is-active");
-        });
-        thumb.classList.add("is-active");
+        if (loader.complete && loader.naturalWidth > 0) {
+            if (typeof loader.decode === "function") {
+                loader.decode().then(doSwap).catch(doSwap);
+            } else {
+                doSwap();
+            }
+        }
     });
 })();
 </script>

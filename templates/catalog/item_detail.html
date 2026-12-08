@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load whatsapp_tags %}
+
 {% block title %}{{ item.name }} — AtelierPro{% endblock %}
 {% block page_title %}{{ item.name }}{% endblock %}
 
@@ -33,15 +33,14 @@
                 {% if not item.is_available %}
                 <span class="ap-badge ap-badge-warning ms-1">Épuisé</span>
                 {% endif %}
+                {% if item.is_new %}
+                <span class="ap-badge ap-badge-info ms-1">Nouveau</span>
+                {% endif %}
             </div>
         </div>
         <div class="detail-actions">
             <a href="{% url 'catalog:public_detail' request.tenant.slug item.pk %}" target="_blank" class="btn-ap-outline">
                 <i class="bi bi-box-arrow-up-right me-1"></i> Voir sur la vitrine
-            </a>
-            <a href="{% wa_share 'Découvrez cet article : ' %}{{ request.scheme }}://{{ request.get_host }}{% url 'catalog:public_detail' request.tenant.slug item.pk %}"
-               target="_blank" rel="noopener" class="btn-ap-outline" title="Partager sur WhatsApp">
-                <i class="bi bi-whatsapp me-1"></i> Partager
             </a>
             <a href="{% url 'catalog:sale_create' %}?item={{ item.pk }}" class="btn-ap-primary">
                 <i class="bi bi-cart-check me-1"></i> Vendre
@@ -112,7 +111,7 @@
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
             {% for img in item.all_images %}
             <button type="button"
-                    class="detail-thumb"
+                    class="detail-thumb {% if forloop.first %}is-active{% endif %}"
                     data-src="{{ img.image.url }}"
                     title="Voir cette image"
                     style="width: 72px; height: 72px; padding: 0; border: 2px solid var(--ap-border); border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--ap-surface-alt); transition: border-color 0.15s;">
@@ -124,14 +123,13 @@
         {% endif %}
     </div>
 
-    {# --- Colonne droite : Stock + Description + Vitrine --- #}
+    {# --- Colonne description + stock + vitrine --- #}
     <div class="col-12 col-lg-7">
         <div class="d-flex flex-column gap-3 h-100">
 
-            {# --- Carte Stock (dashboard) --- #}
+            {# Stock #}
             <div class="ap-card">
                 <h3 class="ap-card-title"><i class="bi bi-box-seam"></i> Stock physique</h3>
-
                 <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;">
                     <span style="font-family: var(--ap-font-mono); font-size: 2rem; font-weight: 700;
                                  color: {% if item.is_out_of_stock %}var(--ap-danger){% elif item.is_low_stock %}var(--ap-warning){% else %}var(--ap-text){% endif %};">
@@ -139,24 +137,18 @@
                     </span>
                     <span class="ap-text-muted">unité{{ item.stock_quantity|pluralize }} en stock</span>
                 </div>
-
                 {% if item.stock_alert_threshold > 0 %}
                 <p class="ap-text-muted small mb-2">
                     Seuil d'alerte : <strong>{{ item.stock_alert_threshold }}</strong>
-                    {% if item.is_low_stock %}
-                    <span class="ap-badge ap-badge-warning ms-1">Sous le seuil</span>
-                    {% endif %}
+                    {% if item.is_low_stock %}<span class="ap-badge ap-badge-warning ms-1">Sous le seuil</span>{% endif %}
                 </p>
                 {% endif %}
-
                 {% if item.is_out_of_stock %}
                 <div class="ap-alert ap-alert-warning mb-3" style="padding: 8px 12px; font-size: 0.85rem;">
                     <i class="bi bi-exclamation-triangle-fill"></i>
                     <span>Article épuisé. Les ventes restent possibles (stock négatif).</span>
                 </div>
                 {% endif %}
-
-                {# Formulaire d'ajustement (Owner/Manager uniquement) #}
                 {% if user.role == 'owner' or user.role == 'manager' %}
                 <details style="margin-top: 12px;">
                     <summary style="cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--ap-indigo-600);">
@@ -182,18 +174,15 @@
                     </form>
                 </details>
                 {% endif %}
-
                 {% if item.last_stock_updated_at %}
                 <p class="ap-text-muted small mt-3 mb-0">
-                    Dernière modification :
-                    {{ item.last_stock_updated_at|date:"d/m/Y H:i" }}
-                    {% if item.last_stock_updated_by %}
-                    · par {{ item.last_stock_updated_by.full_name }}
-                    {% endif %}
+                    Dernière modification : {{ item.last_stock_updated_at|date:"d/m/Y H:i" }}
+                    {% if item.last_stock_updated_by %}· par {{ item.last_stock_updated_by.full_name }}{% endif %}
                 </p>
                 {% endif %}
             </div>
 
+            {# Description #}
             <div class="ap-card">
                 <h3 class="ap-card-title"><i class="bi bi-file-text"></i> Description</h3>
                 {% if item.description %}
@@ -201,7 +190,6 @@
                 {% else %}
                 <p class="ap-text-muted small mb-0">Aucune description pour cet article.</p>
                 {% endif %}
-
                 {% if item.tags_list %}
                 <div style="margin-top: var(--ap-space-5);">
                     <h4 class="ap-section-title">Tags</h4>
@@ -214,6 +202,7 @@
                 {% endif %}
             </div>
 
+            {# Vitrine publique #}
             <div class="ap-card">
                 <h3 class="ap-card-title"><i class="bi bi-shop"></i> Vitrine publique</h3>
                 <p class="small ap-text-muted mb-3">
@@ -240,21 +229,87 @@
 </div>
 {% endblock %}
 
-{% block extra_js %}
+{% block extra_scripts %}
 <script>
 (function () {
-    var main = document.getElementById('detailMainImage');
-    var thumbs = document.querySelectorAll('.detail-thumb');
-    if (!main || !thumbs.length) return;
+    "use strict";
 
-    thumbs.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            main.src = btn.dataset.src;
-            thumbs.forEach(function (b) {
-                b.style.borderColor = 'var(--ap-border)';
-            });
-            btn.style.borderColor = 'var(--ap-indigo-600)';
-        });
+    var main = document.getElementById("detailMainImage");
+    if (!main) return;
+
+    var thumbs = document.querySelectorAll(".detail-thumb");
+    if (!thumbs.length) return;
+
+    // ------------------------------------------------------------------
+    // 1) Précharger toutes les images (réchauffe le cache HTTP)
+    // ------------------------------------------------------------------
+    thumbs.forEach(function (thumb) {
+        var src = thumb.getAttribute("data-src");
+        if (src) new Image().src = src;
+    });
+
+    // ------------------------------------------------------------------
+    // 2) Helper : mise à jour des bordures
+    // ------------------------------------------------------------------
+    function updateBorders(activeThumb) {
+        for (var i = 0; i < thumbs.length; i++) {
+            thumbs[i].style.borderColor = "var(--ap-border)";
+        }
+        activeThumb.style.borderColor = "var(--ap-indigo-600)";
+    }
+
+    // ------------------------------------------------------------------
+    // 3) Bordure initiale sur la première miniature
+    // ------------------------------------------------------------------
+    if (thumbs[0]) {
+        thumbs[0].style.borderColor = "var(--ap-indigo-600)";
+    }
+
+    // ------------------------------------------------------------------
+    // 4) Gestionnaire de clic — attend le décodage AVANT de swapper
+    // ------------------------------------------------------------------
+    document.addEventListener("click", function (event) {
+        var thumb = event.target.closest(".detail-thumb");
+        if (!thumb) return;
+
+        var newSrc = thumb.getAttribute("data-src");
+        if (!newSrc) return;
+
+        event.preventDefault();
+
+        // Skip si déjà active
+        if (thumb.style.borderColor === "var(--ap-indigo-600)" ||
+            thumb.style.borderColor === "rgb(59, 91, 219)") {
+            return;
+        }
+
+        // Garde anti-double-swap
+        var swapped = false;
+        var doSwap = function () {
+            if (swapped) return;
+            swapped = true;
+            main.src = newSrc;
+            updateBorders(thumb);
+        };
+
+        // Créer un Image de chargement dédié
+        var loader = new Image();
+        loader.onerror = function () {
+            console.error("[Gallery] Failed to load:", newSrc);
+        };
+        loader.onload = doSwap;
+        loader.src = newSrc;
+
+        // Si déjà en cache, on attend que ce soit décodé avant de swapper
+        if (loader.complete && loader.naturalWidth > 0) {
+            if (typeof loader.decode === "function") {
+                // API moderne : garantit que l'image est peinte
+                loader.decode().then(doSwap).catch(doSwap);
+            } else {
+                // Fallback anciens navigateurs
+                doSwap();
+            }
+        }
     });
 })();
 </script>
