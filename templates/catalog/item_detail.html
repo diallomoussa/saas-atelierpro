@@ -208,7 +208,7 @@
                     <a href="{% url 'catalog:public_list' request.tenant.slug %}" target="_blank" class="btn-ap-outline">
                         <i class="bi bi-grid me-1"></i> Toute la boutique
                     </a>
-                    <a href="{% url 'catalog:sale_create' item.pk %}" class="btn-ap-primary ms-auto">
+                    <a href="{% url 'catalog:sale_create' %}?item={{ item.pk }}" class="btn-ap-primary ms-auto">
                         <i class="bi bi-cart-check me-1"></i> Vendre
                     </a>
                     <a href="{% url 'catalog:item_delete' item.pk %}" class="btn btn-outline-danger">

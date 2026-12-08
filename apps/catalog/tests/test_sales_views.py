@@ -61,3 +61,14 @@ def test_sale_create_preselect_item(logged, ctx):
     # L'option <option> de l'article doit être sélectionnée
     # ou le formulaire doit contenir au moins une ligne avec l'item pré-rempli
     assert f'value="{item.pk}"' in content
+
+@pytest.mark.django_db
+def test_sale_create_preselect_item(logged, ctx):
+    """Le formulaire pré-sélectionne l'article si ?item=<pk> est passé."""
+    _, _, item = ctx
+    response = logged.get(
+        reverse("catalog:sale_create") + f"?item={item.pk}"
+    )
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert f'value="{item.pk}"' in content
