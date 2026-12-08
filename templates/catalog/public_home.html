@@ -135,6 +135,16 @@
 
 {% endif %}
 
+    {# ============ RÉCEMMENT CONSULTÉS ============ #}
+    {% if recently_viewed %}
+    <section class="ap-vitrine-section">
+        <div class="ap-vitrine-section-header">
+            <h2><i class="bi bi-clock-history" style="color: var(--ap-text-muted);"></i> Vous avez consulté récemment</h2>
+        </div>
+        {% include "catalog/partials/_product_grid.html" with items=recently_viewed %}
+    </section>
+    {% endif %}
+    
 {# ============ CONTACT ============ #}
 <section class="ap-vitrine-contact-block">
     <h2>Une question ?</h2>

@@ -147,6 +147,18 @@
         </div>
     </div>
 </div>
+{# ============ PRODUITS SIMILAIRES ============ #}
+{% if similar_items %}
+<section class="ap-vitrine-section" style="padding-top: 48px;">
+    <div class="ap-vitrine-section-header">
+        <h2><i class="bi bi-heart" style="color: var(--ap-danger);"></i> Vous aimerez aussi</h2>
+        <a href="{% url 'catalog:public_list' tenant.slug %}?category={{ item.category }}" class="ap-vitrine-section-link">
+            Voir plus <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    {% include "catalog/partials/_product_grid.html" with items=similar_items %}
+</section>
+{% endif %}
 {% endblock %}
 
 {% block extra_scripts %}

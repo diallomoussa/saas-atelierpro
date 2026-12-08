@@ -302,7 +302,7 @@ class PublicHomeView(TemplateView):
             base_qs.filter(is_featured=True).order_by("-created_at")[:6]
         )
 
-        # Nouveautés (is_new_until futur OU créés < 30j)
+        # Nouveautés
         new_items = list(
             base_qs.filter(
                 Q(is_new_until__gte=today)
@@ -339,7 +339,7 @@ class PublicHomeView(TemplateView):
             for c in categories_data
         ]
 
-        # Collections actives (pour la section « Nos collections »)
+        # Collections actives (limité à 6)
         collections = list(
             Collection.all_objects.filter(
                 tenant=tenant, is_active=True, is_deleted=False
@@ -347,6 +347,18 @@ class PublicHomeView(TemplateView):
         )
         for c in collections:
             c.products_count_computed = c.products_count
+
+        # NOUVEAU — Récemment consultés (session)
+        recent_ids = _get_recently_viewed(self.request.session, tenant)
+        recent_items_map = {
+            item.pk: item
+            for item in ReadyToWearItem.all_objects.filter(
+                tenant=tenant, is_active=True, is_deleted=False, pk__in=recent_ids
+            )
+        }
+        recently_viewed = [
+            recent_items_map[pk] for pk in reversed(recent_ids) if pk in recent_items_map
+        ]
 
         ctx.update({
             "tenant": tenant,
@@ -357,8 +369,9 @@ class PublicHomeView(TemplateView):
             "promotions": promotions,
             "popular_items": popular_items,
             "categories": categories,
-            "has_products": base_qs.exists(),
             "collections": collections,
+            "recently_viewed": recently_viewed,
+            "has_products": base_qs.exists(),
         })
         return ctx
 
@@ -380,10 +393,37 @@ class PublicItemDetailView(DetailView):
         ).prefetch_related("gallery_images")
 
     def get_context_data(self, **kwargs):
+        from django.db.models import F
+
         ctx = super().get_context_data(**kwargs)
-        ctx["tenant"] = self.tenant
-        ctx["page_title"] = self.object.name
-        ctx["images"] = self.object.all_images
+        tenant = self.tenant
+        item = self.object
+
+        # 1) Incrémenter views_count de manière atomique
+        ReadyToWearItem.all_objects.filter(pk=item.pk).update(
+            views_count=F("views_count") + 1
+        )
+
+        # 2) Tracker dans les récemment consultés (session)
+        _add_recently_viewed(self.request.session, tenant, item.pk)
+
+        # 3) Produits similaires (même catégorie, exclusions)
+        similar_qs = (
+            ReadyToWearItem.all_objects.filter(
+                tenant=tenant, is_active=True, is_deleted=False,
+                category=item.category,
+            )
+            .exclude(pk=item.pk)
+            .order_by("-views_count", "-created_at")[:4]
+        )
+
+        ctx.update({
+            "tenant": tenant,
+            "page_title": item.name,
+            "images": item.all_images,
+            "similar_items": list(similar_qs),
+            "favorite_ids": _get_favorites(self.request.session, tenant),
+        })
         return ctx
 
 class ItemDetailView(TenantRequiredMixin, DetailView):
@@ -667,6 +707,25 @@ def _get_favorites(session, tenant) -> list[int]:
     """Récupère la liste des IDs favoris pour ce tenant."""
     return list(session.get(_favorites_key(tenant), []))
 
+def _recent_key(tenant) -> str:
+    """Clé de session des produits récemment consultés, isolée par tenant."""
+    return f"recently_viewed_{tenant.pk}"
+
+
+def _get_recently_viewed(session, tenant) -> list[int]:
+    """Retourne la liste des IDs récemment consultés (plus récent en dernier)."""
+    return list(session.get(_recent_key(tenant), []))
+
+
+def _add_recently_viewed(session, tenant, item_id: int) -> None:
+    """Ajoute un produit en tête de liste, en gardant max 5."""
+    key = _recent_key(tenant)
+    recent = list(session.get(key, []))
+    if item_id in recent:
+        recent.remove(item_id)
+    recent.append(item_id)
+    session[key] = recent[-5:]  # garde les 5 plus récents
+
 
 class PublicQuickViewJSONView(View):
     """Retourne les données minimales d'un produit pour la modale quick view."""
@@ -768,12 +827,26 @@ class PublicFavoriteListView(TemplateView):
         }
         favorite_items = [items_map[pk] for pk in favorite_ids if pk in items_map]
 
+        # Récemment consultés (session)
+        recent_ids = _get_recently_viewed(self.request.session, tenant)
+        recent_items_map = {
+            item.pk: item
+            for item in ReadyToWearItem.all_objects.filter(
+                tenant=tenant, is_active=True, is_deleted=False, pk__in=recent_ids
+            )
+        }
+        # Conserver l'ordre : plus récent en premier
+        recently_viewed = [
+            recent_items_map[pk] for pk in reversed(recent_ids) if pk in recent_items_map
+        ]
+
         ctx.update({
             "tenant": tenant,
             "page_title": f"Mes favoris — {tenant.name}",
             "items": favorite_items,
             "favorites_count": len(favorite_items),
             "favorite_ids": favorite_ids,
+            "recently_viewed": recently_viewed,
         })
         return ctx
 

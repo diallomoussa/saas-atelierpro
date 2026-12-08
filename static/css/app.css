@@ -5660,3 +5660,9 @@ a.ap-catalog-card {
     font-size: 0.78rem !important;
     line-height: 1.5;
 }
+/* ==================================================================
+   44. FICHE PRODUIT — espacement sections bas de page
+   ================================================================== */
+.ap-vitrine-section + .ap-vitrine-section {
+    padding-top: 24px;
+}
