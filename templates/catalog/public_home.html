@@ -24,6 +24,19 @@
 
 {% if has_products %}
 
+    {# ============ SECTION MASONRY FEATURED ============ #}
+    {% if featured_items %}
+    <section class="ap-vitrine-section ap-vitrine-section-masonry">
+        <div class="ap-vitrine-section-header">
+            <h2><i class="bi bi-stars" style="color: var(--ap-brass-500);"></i> Coup de cœur</h2>
+            <a href="{% url 'catalog:public_list' tenant.slug %}" class="ap-vitrine-section-link">
+                Voir tout <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% include "catalog/partials/_masonry_featured.html" with items=featured_items|slice:":5" %}
+    </section>
+    {% endif %}
+
     {# ============ À LA UNE ============ #}
     {% if featured_items %}
     <section class="ap-vitrine-section">

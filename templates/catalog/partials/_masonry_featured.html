@@ -1,0 +1,35 @@
+{% load catalog_tags %}
+
+{% if items %}
+<div class="ap-masonry-featured">
+    {% for item in items %}
+    <a href="{% url 'catalog:public_detail' tenant.slug item.pk %}" class="ap-masonry-item ap-masonry-item-{{ forloop.counter }}">
+        <div class="ap-masonry-image">
+            {% if item.primary_image %}
+                <img src="{{ item.primary_image.url }}"
+                     srcset="{% responsive_srcset item.primary_image %}"
+                     sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                     alt="{{ item.name }}"
+                     loading="lazy"
+                     decoding="async">
+            {% else %}
+                <div class="ap-catalog-card-image-placeholder"><i class="bi bi-image"></i></div>
+            {% endif %}
+            <div class="ap-masonry-overlay">
+                <div class="ap-masonry-info">
+                    <h3>{{ item.name }}</h3>
+                    <div class="ap-masonry-price">
+                        {% if item.is_on_promotion %}
+                        <span style="text-decoration: line-through; font-size: 0.8rem;">{{ item.price|floatformat:0 }}</span>
+                        <span style="color: #fbbf24;">{{ item.promotional_price|floatformat:0 }} FCFA</span>
+                        {% else %}
+                        {{ item.price|floatformat:0 }} FCFA
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}

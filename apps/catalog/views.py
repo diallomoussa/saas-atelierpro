@@ -85,25 +85,25 @@ class ItemCreateView(TenantFormMixin, CreateView):
         return ctx
 
     def form_valid(self, form):
-        # 1. Valider d'abord le formset
         ctx = self.get_context_data(form=form)
         images_formset = ctx["images_formset"]
 
         if not images_formset.is_valid():
-            # Le template affichera les erreurs du formset
             return self.render_to_response(ctx)
 
-        # 2. Valider le formulaire principal (déjà validé par CreateView, mais on assigne tenant)
         form.instance.tenant = self.request.tenant
         self.object = form.save()
 
-        # 3. Associer le formset au nouvel objet + sauvegarder
+        # Générer les thumbnails pour l'image principale
+        if self.object.image:
+            from apps.catalog.utils import generate_thumbnails
+            generate_thumbnails(self.object.image)
+
         images_formset.instance = self.object
         images_formset.save()
 
         messages.success(self.request, "Article créé.")
         return redirect(self.success_url)
-
 
 class ItemUpdateView(TenantFormMixin, UpdateView):
     model = ReadyToWearItem
@@ -132,10 +132,16 @@ class ItemUpdateView(TenantFormMixin, UpdateView):
 
         form.instance.tenant = self.request.tenant
         self.object = form.save()
+
+        # Générer les thumbnails pour l'image principale
+        if self.object.image:
+            from apps.catalog.utils import generate_thumbnails
+            generate_thumbnails(self.object.image)
+
         images_formset.instance = self.object
         images_formset.save()
 
-        messages.success(self.request, "Article mis à jour.")
+        messages.success(self.request, "Article créé.")
         return redirect(self.success_url)
 
 class ItemDeleteView(TenantSoftDeleteView):

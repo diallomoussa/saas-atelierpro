@@ -544,6 +544,7 @@ code, pre, .ap-mono {
 }
 
 .btn-ap-primary {
+    display: inline-block;
     background: var(--ap-indigo-600);
     border: 1px solid var(--ap-indigo-600);
     color: var(--ap-text-inverse);
@@ -562,6 +563,7 @@ code, pre, .ap-mono {
 }
 
 .btn-ap-outline {
+    display: inline-block;
     background: transparent;
     border: 1px solid var(--ap-border-strong);
     color: var(--ap-text);
@@ -5665,4 +5667,135 @@ a.ap-catalog-card {
    ================================================================== */
 .ap-vitrine-section + .ap-vitrine-section {
     padding-top: 24px;
+}
+/* ==================================================================
+   45. MASONRY FEATURED (Pinterest contrôlée)
+   ================================================================== */
+.ap-masonry-featured {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 200px 200px;
+    gap: 12px;
+}
+@media (max-width: 991px) {
+    .ap-masonry-featured {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 180px 180px 180px;
+    }
+}
+@media (max-width: 640px) {
+    .ap-masonry-featured {
+        grid-template-columns: 1fr;
+        grid-template-rows: 240px 240px 240px;
+    }
+}
+
+.ap-masonry-item {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--ap-radius-lg);
+    text-decoration: none;
+    color: inherit;
+    background: var(--ap-surface-alt);
+}
+.ap-masonry-item:hover {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Pattern Masonry contrôlé : 1er grand, 4e large en bas, autres standards */
+.ap-masonry-item-1 {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+.ap-masonry-item-2,
+.ap-masonry-item-3 {
+    grid-column: span 1;
+    grid-row: span 1;
+}
+.ap-masonry-item-4 {
+    grid-column: span 1;
+    grid-row: span 1;
+}
+.ap-masonry-item-5 {
+    grid-column: span 1;
+    grid-row: span 1;
+}
+
+/* Sur tablette, réinitialiser le pattern */
+@media (max-width: 991px) {
+    .ap-masonry-item-1,
+    .ap-masonry-item-2,
+    .ap-masonry-item-3,
+    .ap-masonry-item-4,
+    .ap-masonry-item-5 {
+        grid-column: span 1;
+        grid-row: span 1;
+    }
+    .ap-masonry-item-1 {
+        grid-column: span 2;
+    }
+}
+
+/* Sur mobile, tout en pleine largeur */
+@media (max-width: 640px) {
+    .ap-masonry-item-1 {
+        grid-column: span 1;
+    }
+}
+
+.ap-masonry-image {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+.ap-masonry-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform var(--ap-dur-slow) var(--ap-ease);
+}
+.ap-masonry-item:hover .ap-masonry-image img {
+    transform: scale(1.06);
+}
+
+/* Overlay dégradé avec infos produit */
+.ap-masonry-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(11, 20, 40, 0.85) 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 20px;
+    opacity: 1;
+    transition: opacity var(--ap-dur-base) var(--ap-ease);
+}
+.ap-masonry-item:hover .ap-masonry-overlay {
+    background: linear-gradient(180deg, transparent 30%, rgba(11, 20, 40, 0.95) 100%);
+}
+
+.ap-masonry-info {
+    color: white;
+    width: 100%;
+}
+.ap-masonry-info h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: white;
+    letter-spacing: -0.01em;
+}
+.ap-masonry-price {
+    font-family: var(--ap-font-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Section Masonry : pas de bordure inférieure */
+.ap-vitrine-section-masonry {
+    border-bottom: none;
 }

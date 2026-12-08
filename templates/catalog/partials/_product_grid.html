@@ -1,3 +1,5 @@
+{% load catalog_tags %}
+
 {% if items %}
 <div class="ap-catalog-grid">
     {% for item in items %}
@@ -5,7 +7,12 @@
         <div class="ap-catalog-card-image">
             <a href="{% url 'catalog:public_detail' tenant.slug item.pk %}" class="ap-card-image-link">
                 {% if item.primary_image %}
-                    <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" loading="lazy">
+                    <img src="{{ item.primary_image.url }}"
+                         srcset="{% responsive_srcset item.primary_image %}"
+                         sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                         alt="{{ item.name }}"
+                         loading="lazy"
+                         decoding="async">
                 {% else %}
                     <div class="ap-catalog-card-image-placeholder"><i class="bi bi-image"></i></div>
                 {% endif %}
@@ -17,7 +24,6 @@
             <span class="ap-catalog-card-featured" style="background: var(--ap-danger); left: auto; right: 10px;">-{{ item.has_discount }}%</span>
             {% endif %}
 
-            {# Bouton favori #}
             <button type="button"
                     class="ap-catalog-card-fav {% if item.pk in favorite_ids %}is-active{% endif %}"
                     data-toggle-fav="{{ item.pk }}"
@@ -27,7 +33,6 @@
                 <i class="bi {% if item.pk in favorite_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
             </button>
 
-            {# Bouton quick view (apparaît au survol) #}
             <button type="button"
                     class="ap-catalog-card-quick"
                     data-quick-view="{{ item.pk }}"
