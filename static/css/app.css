@@ -5426,3 +5426,170 @@ a.ap-catalog-card {
     position: relative;
     z-index: 1;
 }
+/* ==================================================================
+   42. QUICK VIEW + FAVORIS
+   ================================================================== */
+
+/* Bouton favori sur carte */
+.ap-catalog-card-fav {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    border: none;
+    color: var(--ap-text);
+    font-size: 1.05rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+    z-index: 2;
+}
+.ap-catalog-card-fav:hover {
+    background: #fff;
+    transform: scale(1.1);
+}
+.ap-catalog-card-fav.is-active {
+    color: var(--ap-danger);
+}
+.ap-catalog-card-fav.is-active i::before {
+    content: "\f415"; /* bi-heart-fill déjà appliqué via la classe */
+}
+
+/* Bouton quick view (apparaît au survol) */
+.ap-catalog-card-quick {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    opacity: 0;
+    background: rgba(11, 20, 40, 0.9);
+    color: white;
+    border: none;
+    border-radius: var(--ap-radius);
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all var(--ap-dur-base) var(--ap-ease);
+    white-space: nowrap;
+    z-index: 2;
+}
+.ap-catalog-card:hover .ap-catalog-card-quick {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+.ap-catalog-card-quick:hover {
+    background: var(--ap-indigo-600);
+}
+
+/* Lien image + lien body (sans hover de fond) */
+.ap-card-image-link { display: block; width: 100%; height: 100%; }
+.ap-catalog-card-link { text-decoration: none; color: inherit; display: block; }
+.ap-catalog-card-link:hover { text-decoration: none; color: inherit; }
+
+/* Modale quick view */
+.ap-quick-image-main {
+    aspect-ratio: 1 / 1;
+    background: var(--ap-surface-alt);
+    overflow: hidden;
+}
+.ap-quick-image-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.ap-quick-thumbs {
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    background: var(--ap-surface-alt);
+}
+.ap-quick-thumb {
+    width: 56px;
+    height: 56px;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    overflow: hidden;
+    padding: 0;
+    cursor: pointer;
+    background: white;
+}
+.ap-quick-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.ap-quick-thumb.is-active {
+    border-color: var(--ap-indigo-600);
+}
+.ap-quick-category {
+    font-size: 0.78rem;
+    color: var(--ap-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+}
+.ap-quick-price {
+    margin: 16px 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.ap-quick-price-old {
+    text-decoration: line-through;
+    color: var(--ap-text-muted);
+    font-size: 0.95rem;
+    font-family: var(--ap-font-mono);
+}
+.ap-quick-price-new {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ap-indigo-700);
+    font-family: var(--ap-font-mono);
+}
+.ap-quick-stock {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+.ap-quick-stock.in-stock { color: var(--ap-success); }
+.ap-quick-stock.out-of-stock { color: var(--ap-warning); }
+.ap-quick-description {
+    font-size: 0.9rem;
+    color: var(--ap-text-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+/* Lien favoris dans le header */
+.ap-favorites-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-full);
+    background: var(--ap-surface);
+    color: var(--ap-text);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+.ap-favorites-link:hover {
+    border-color: var(--ap-indigo-600);
+    color: var(--ap-indigo-600);
+    text-decoration: none;
+}
+.ap-favorites-link i { color: var(--ap-danger); }

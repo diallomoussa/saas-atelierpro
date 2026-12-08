@@ -14,6 +14,21 @@ urlpatterns = [
     path("<int:pk>/modifier/", views.ItemUpdateView.as_view(), name="item_update"),
     path("<int:pk>/supprimer/", views.ItemDeleteView.as_view(), name="item_delete"),
     # Routes publiques (visiteurs)
+    path(
+        "boutique/<slug:tenant_slug>/favoris/",
+        views.PublicFavoriteListView.as_view(),
+        name="public_favorites",
+    ),
+    path(
+        "boutique/<slug:tenant_slug>/api/item/<int:item_pk>/quick-view/",
+        views.PublicQuickViewJSONView.as_view(),
+        name="public_quick_view_api",
+    ),
+    path(
+        "boutique/<slug:tenant_slug>/api/favorite/<int:item_pk>/toggle/",
+        views.FavoriteToggleView.as_view(),
+        name="public_favorite_toggle",
+    ),
     path("boutique/<slug:tenant_slug>/", views.PublicHomeView.as_view(), name="public_home"),
     path("boutique/<slug:tenant_slug>/tous/", views.PublicCatalogView.as_view(), name="public_list"),
     path("boutique/<slug:tenant_slug>/<int:item_pk>/", views.PublicItemDetailView.as_view(), name="public_detail"),

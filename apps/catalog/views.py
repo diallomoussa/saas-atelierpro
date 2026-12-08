@@ -16,6 +16,9 @@ from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDel
 
 from django.shortcuts import get_object_or_404, redirect, render
 from apps.tenants.models import Tenant
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.utils.decorators import method_decorator
 
 class ItemListView(TenantRequiredMixin, ListView):
     """Liste des articles prêt-à-porter de l'atelier."""
@@ -242,18 +245,23 @@ class PublicCatalogView(ListView):
         ctx["tenant"] = self.tenant
         ctx["page_title"] = f"Boutique — {self.tenant.name}"
 
-        # Form avec données GET pour préserver l'état
+        # Form de filtres (lié à la requête GET pour préserver l'état)
         ctx["filter_form"] = PublicCatalogFilterForm(
             self.request.GET or None, tenant=self.tenant
         )
 
         # Compteur total (après filtres, avant pagination)
         ctx["total_results"] = self.get_queryset().count()
+
+        # Indicateur d'état : au moins un filtre actif ?
         ctx["has_active_filters"] = any(
             self.request.GET.get(k)
             for k in ("q", "category", "subcategory", "brand",
                       "price_min", "price_max", "availability", "promo")
         )
+
+        # Favoris du visiteur (session) — pour afficher les cœurs remplis au chargement
+        ctx["favorite_ids"] = _get_favorites(self.request.session, self.tenant)
 
         return ctx
 
@@ -334,6 +342,7 @@ class PublicHomeView(TemplateView):
         ctx.update({
             "tenant": tenant,
             "page_title": f"Boutique — {tenant.name}",
+            "favorite_ids": _get_favorites(self.request.session, tenant),
             "featured_items": featured_items,
             "new_items": new_items,
             "promotions": promotions,
@@ -635,3 +644,125 @@ class SaleExportCSVView(TenantRequiredMixin, View):
             ],
             rows=rows,
         )
+
+# =====================================================================
+# Quick view + Favoris (session-based)
+# =====================================================================
+def _favorites_key(tenant) -> str:
+    """Clé de session des favoris, isolée par tenant."""
+    return f"favorites_{tenant.pk}"
+
+
+def _get_favorites(session, tenant) -> list[int]:
+    """Récupère la liste des IDs favoris pour ce tenant."""
+    return list(session.get(_favorites_key(tenant), []))
+
+
+class PublicQuickViewJSONView(View):
+    """Retourne les données minimales d'un produit pour la modale quick view."""
+
+    def get(self, request, *args, **kwargs):
+        tenant = get_object_or_404(Tenant, slug=kwargs["tenant_slug"])
+        item = get_object_or_404(
+            ReadyToWearItem.all_objects.filter(
+                tenant=tenant, is_active=True, is_deleted=False
+            ),
+            pk=kwargs["item_pk"],
+        )
+
+        images = [
+            img.image.url for img in item.all_images
+        ] if item.all_images else (
+            [item.primary_image.url] if item.primary_image else []
+        )
+
+        data = {
+            "id": item.pk,
+            "name": item.name,
+            "category": item.get_category_display(),
+            "subcategory": item.subcategory.name if item.subcategory else "",
+            "brand": item.brand,
+            "description": item.description,
+            "price_display": f"{item.price:,.0f} FCFA".replace(",", " "),
+            "promo_display": (
+                f"{item.promotional_price:,.0f} FCFA".replace(",", " ")
+                if item.is_on_promotion else ""
+            ),
+            "has_promo": item.is_on_promotion,
+            "discount": item.has_discount,
+            "in_stock": item.is_purchasable,
+            "images": images,
+            "detail_url": reverse(
+                "catalog:public_detail", args=[tenant.slug, item.pk]
+            ),
+            "whatsapp_url": (
+                f"https://wa.me/{tenant.tenant_settings.phone.replace(' ', '').replace('+', '')}"
+                f"?text=Bonjour%2C%20je%20suis%20int%C3%A9ress%C3%A9(e)%20par%20%3A%20{item.name}"
+                if tenant.tenant_settings.phone else ""
+            ),
+        }
+        return JsonResponse(data)
+
+
+class FavoriteToggleView(View):
+    """Toggle un favori en session. Retourne l'état + nombre total."""
+
+    def post(self, request, *args, **kwargs):
+        tenant = get_object_or_404(Tenant, slug=kwargs["tenant_slug"])
+        item = get_object_or_404(
+            ReadyToWearItem.all_objects.filter(
+                tenant=tenant, is_active=True, is_deleted=False
+            ),
+            pk=kwargs["item_pk"],
+        )
+
+        key = _favorites_key(tenant)
+        favorites = list(request.session.get(key, []))
+        item_id = item.pk
+
+        if item_id in favorites:
+            favorites.remove(item_id)
+            is_favorite = False
+        else:
+            favorites.append(item_id)
+            is_favorite = True
+
+        request.session[key] = favorites
+
+        return JsonResponse({
+            "is_favorite": is_favorite,
+            "count": len(favorites),
+        })
+
+
+class PublicFavoriteListView(TemplateView):
+    """Page des favoris du visiteur (session)."""
+
+    template_name = "catalog/public_favorites.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.tenant = get_object_or_404(Tenant, slug=kwargs["tenant_slug"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        tenant = self.tenant
+
+        favorite_ids = _get_favorites(self.request.session, tenant)
+        # Conserver l'ordre d'ajout (plus récent en dernier)
+        items_map = {
+            item.pk: item
+            for item in ReadyToWearItem.all_objects.filter(
+                tenant=tenant, is_active=True, is_deleted=False, pk__in=favorite_ids
+            )
+        }
+        favorite_items = [items_map[pk] for pk in favorite_ids if pk in items_map]
+
+        ctx.update({
+            "tenant": tenant,
+            "page_title": f"Mes favoris — {tenant.name}",
+            "items": favorite_items,
+            "favorites_count": len(favorite_items),
+            "favorite_ids": favorite_ids,
+        })
+        return ctx

@@ -1,0 +1,46 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% load whatsapp_tags %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="ap-vitrine-hero" style="padding-bottom: 24px;">
+    <h1>Mes favoris</h1>
+    <p>
+        {% if favorites_count %}
+        {{ favorites_count }} produit{{ favorites_count|pluralize }} enregistré{{ favorites_count|pluralize }}.
+        {% else %}
+        Aucun produit en favori pour le moment.
+        {% endif %}
+    </p>
+    <div class="hero-cta-row">
+        <a href="{% url 'catalog:public_home' tenant.slug %}" class="btn-ap-outline" style="padding: 10px 24px;">
+            <i class="bi bi-arrow-left me-2"></i> Retour à la boutique
+        </a>
+    </div>
+</section>
+
+{% if items %}
+<section style="max-width: 1400px; margin: 0 auto; padding: 24px;">
+    {% include "catalog/partials/_product_grid.html" with items=items %}
+</section>
+{% else %}
+<section style="max-width: 600px; margin: 40px auto; padding: 24px;">
+    <div class="ap-catalog-empty">
+        <i class="bi bi-heart"></i>
+        <h3>Votre liste est vide</h3>
+        <p>Cliquez sur le cœur d'un produit pour l'ajouter à vos favoris.</p>
+        <a href="{% url 'catalog:public_home' tenant.slug %}" class="btn-ap-primary mt-3">
+            <i class="bi bi-shop me-1"></i> Découvrir la boutique
+        </a>
+    </div>
+</section>
+{% endif %}
+
+{% include "catalog/partials/_quick_view_modal.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/public_catalog.js' %}"></script>
+{% endblock %}

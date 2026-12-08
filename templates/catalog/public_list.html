@@ -5,11 +5,12 @@
 {% block title %}Boutique — {{ tenant.name }}{% endblock %}
 
 {% block content %}
+{# ============ HERO ============ #}
 <section class="ap-vitrine-hero">
     <h1>{{ tenant.name }}</h1>
     <p>Découvrez notre collection de vêtements prêts-à-porter, confectionnés avec passion et savoir-faire.</p>
-    <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-        <a href="{% wa_share 'Découvrez la boutique ' %}{{ tenant.name }} : {{ request.scheme }}://{{ request.get_host }}{% url 'catalog:public_list' tenant.slug %}"
+    <div class="hero-cta-row">
+        <a href="{% wa_share 'Découvrez la boutique ' %}{{ tenant.name }} : {{ request.scheme }}://{{ request.get_host }}{% url 'catalog:public_home' tenant.slug %}"
            target="_blank" rel="noopener" class="btn-ap-primary" style="padding: 10px 20px;">
             <i class="bi bi-whatsapp me-2"></i> Partager la boutique
         </a>
@@ -22,9 +23,15 @@
     </div>
 </section>
 
-{# ============================================================ #}
-{# BARRE DE FILTRES MOBILE (sticky)                              #}
-{# ============================================================ #}
+{# Lien favoris #}
+<div style="max-width: 1400px; margin: 0 auto; padding: 12px 24px; display: flex; justify-content: flex-end;">
+    <a href="{% url 'catalog:public_favorites' tenant.slug %}" class="ap-favorites-link">
+        <i class="bi bi-heart-fill"></i>
+        Mes favoris (<span id="fav-count-inline">{{ favorite_ids|length }}</span>)
+    </a>
+</div>
+
+{# ============ TOOLBAR MOBILE ============ #}
 <div class="ap-vitrine-toolbar-mobile">
     <button type="button" class="btn-ap-outline" data-bs-toggle="offcanvas" data-bs-target="#filtersOffcanvas">
         <i class="bi bi-funnel me-1"></i> Filtrer
@@ -32,44 +39,36 @@
     <span class="ap-text-muted small">{{ total_results }} produit{{ total_results|pluralize }}</span>
 </div>
 
-{# ============================================================ #}
-{# LAYOUT : SIDEBAR + GRILLE                                     #}
-{# ============================================================ #}
+{# ============ LAYOUT : SIDEBAR + GRILLE ============ #}
 <section class="ap-vitrine-layout">
     {# -------- SIDEBAR FILTRES (desktop) -------- #}
     <aside class="ap-vitrine-sidebar">
         <form method="get" id="filterForm">
-            {# Barre de recherche #}
             <div class="ap-filter-group">
                 <label class="ap-filter-label">{{ filter_form.q.label }}</label>
                 {{ filter_form.q }}
             </div>
 
-            {# Tri (mobile) — sur desktop, on le mettra en haut de la grille #}
             <div class="ap-filter-group">
                 <label class="ap-filter-label">{{ filter_form.sort.label }}</label>
                 {{ filter_form.sort }}
             </div>
 
-            {# Catégorie #}
             <div class="ap-filter-group">
                 <label class="ap-filter-label">{{ filter_form.category.label }}</label>
                 {{ filter_form.category }}
             </div>
 
-            {# Sous-catégorie #}
             <div class="ap-filter-group">
                 <label class="ap-filter-label">{{ filter_form.subcategory.label }}</label>
                 {{ filter_form.subcategory }}
             </div>
 
-            {# Marque #}
             <div class="ap-filter-group">
                 <label class="ap-filter-label">{{ filter_form.brand.label }}</label>
                 {{ filter_form.brand }}
             </div>
 
-            {# Prix min/max #}
             <div class="ap-filter-group">
                 <label class="ap-filter-label">Prix (FCFA)</label>
                 <div class="ap-price-range">
@@ -79,13 +78,11 @@
                 </div>
             </div>
 
-            {# Disponibilité #}
             <div class="ap-filter-group">
                 <label class="ap-filter-label">{{ filter_form.availability.label }}</label>
                 {{ filter_form.availability }}
             </div>
 
-            {# Promotion #}
             <div class="ap-filter-group">
                 <label class="ap-filter-label">{{ filter_form.promo.label }}</label>
                 {{ filter_form.promo }}
@@ -104,41 +101,36 @@
 
     {# -------- GRILLE PRODUITS -------- #}
     <div class="ap-vitrine-grid-col">
-
-        {# ✅ Lien retour — ajouté avant la barre de tri #}
+        {# Retour à l'accueil boutique #}
         <div style="margin-bottom: 16px;">
-            <a href="{% url 'catalog:public_list' tenant.slug %}" class="btn-icon" title="Retour à la boutique">
+            <a href="{% url 'catalog:public_home' tenant.slug %}" class="btn-icon" title="Retour à l'accueil">
                 <i class="bi bi-arrow-left"></i>
             </a>
-            <span class="ms-2 ap-text-muted small">Retour à la boutique</span>
+            <span class="ms-2 ap-text-muted small">Retour à l'accueil boutique</span>
         </div>
 
         {# Barre de tri desktop #}
         <div class="ap-vitrine-toolbar-desktop">
             <span class="ap-text-muted small">{{ total_results }} produit{{ total_results|pluralize }}</span>
             <form method="get" style="display: inline-flex; gap: 8px; align-items: center;">
-                {# Conserver les filtres actifs #}
                 {% for key, value in request.GET.items %}
                     {% if key != "sort" %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
                 {% endfor %}
-                <label class="ap-text-muted small" for="id_sort">Trier par :</label>
+                <label class="ap-text-muted small" for="id_sort_desktop">Trier par :</label>
                 {{ filter_form.sort }}
             </form>
         </div>
 
         {% if items %}
-        {# ✅ Grille externalisée dans un partial #}
         {% include "catalog/partials/_product_grid.html" with items=items %}
 
-        {# Pagination préservant les filtres #}
+        {# Pagination #}
         {% if is_paginated %}
         <nav class="mt-4">
             <ul class="pagination justify-content-center">
                 {% if page_obj.has_previous %}
                 <li class="page-item">
-                    <a class="page-link" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
-                        &laquo;
-                    </a>
+                    <a class="page-link" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">&laquo;</a>
                 </li>
                 {% endif %}
                 <li class="page-item disabled">
@@ -146,9 +138,7 @@
                 </li>
                 {% if page_obj.has_next %}
                 <li class="page-item">
-                    <a class="page-link" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
-                        &raquo;
-                    </a>
+                    <a class="page-link" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">&raquo;</a>
                 </li>
                 {% endif %}
             </ul>
@@ -170,9 +160,7 @@
     </div>
 </section>
 
-{# ============================================================ #}
-{# OFFCANVAS FILTRES (mobile)                                    #}
-{# ============================================================ #}
+{# ============ OFFCANVAS FILTRES (mobile) ============ #}
 <div class="offcanvas offcanvas-start" tabindex="-1" id="filtersOffcanvas" style="width: 320px;">
     <div class="offcanvas-header" style="border-bottom: 1px solid var(--ap-border);">
         <h5 class="offcanvas-title" style="font-weight: 600;">
@@ -182,23 +170,26 @@
     </div>
     <div class="offcanvas-body">
         <p class="ap-text-muted small mb-3">
-            Appliquez vos filtres en bas du panneau.
+            Appliquez vos filtres depuis la barre latérale.
         </p>
         <p class="ap-text-muted small">
             <i class="bi bi-info-circle me-1"></i>
-            Sur mobile, les filtres sont accessibles via le bouton <strong>Filtrer</strong> en haut de la page.
+            Sur mobile, utilisez le panneau latéral pour filtrer la liste.
         </p>
     </div>
 </div>
+
+{# Modal quick view #}
+{% include "catalog/partials/_quick_view_modal.html" %}
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/public_catalog.js' %}"></script>
 <script>
 (function () {
     "use strict";
 
-    // Synchroniser le tri : quand on change le select dans le header desktop,
-    // le select dans le sidebar (mobile) doit refléter la même valeur.
+    // Synchronisation du tri : tous les selects `name="sort"` partagent la même valeur.
     var selects = document.querySelectorAll("select[name='sort']");
     if (selects.length > 1) {
         var first = selects[0];
@@ -210,4 +201,4 @@
     }
 })();
 </script>
-{% endblock %}  
+{% endblock %}
