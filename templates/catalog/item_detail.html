@@ -37,7 +37,7 @@
                target="_blank" rel="noopener" class="btn-ap-outline" title="Partager sur WhatsApp">
                 <i class="bi bi-whatsapp me-1"></i> Partager
             </a>
-            <a href="{% url 'catalog:sale_create' item.pk %}" class="btn-ap-primary">
+            <a href="{% url 'catalog:sale_create' %}?item={{ item.pk }}" class="btn-ap-primary">
                 <i class="bi bi-cart-check me-1"></i> Vendre
             </a>
             <a href="{% url 'catalog:item_update' item.pk %}" class="btn-ap-primary">

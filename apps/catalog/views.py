@@ -248,7 +248,25 @@ class SaleCreateView(TenantRequiredMixin, View):
 
     def get(self, request, *args, **kwargs):
         form = ReadyToWearSaleForm(tenant=request.tenant)
-        formset = SaleLineFormSet()
+
+        # Pré-sélection d'un article via ?item=<pk>
+        initial_lines = []
+        preselect_pk = request.GET.get("item")
+        if preselect_pk:
+            from apps.catalog.models import ReadyToWearItem
+            try:
+                item = ReadyToWearItem.objects.get(pk=preselect_pk)
+                initial_lines = [{
+                    "item": item,
+                    "quantity": 1,
+                    "unit_price": item.price,
+                }]
+            except ReadyToWearItem.DoesNotExist:
+                pass
+
+        formset = SaleLineFormSet(
+            initial=initial_lines if initial_lines else None
+        )
         return render(
             request,
             self.template_name,
