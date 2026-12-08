@@ -63,6 +63,16 @@ class Tenant(models.Model):
             self.slug = slug
         super().save(*args, **kwargs)
 
+    @property
+    def initials(self) -> str:
+        """Retourne 2 lettres pour l'avatar (ex. 'MASS FASHION' → 'MF')."""
+        words = [w for w in self.name.split() if w]
+        if len(words) >= 2:
+            return (words[0][:1] + words[1][:1]).upper()
+        if words:
+            return words[0][:2].upper()
+        return "AP"
+
     # ------------------------------------------------------------------
     # Aides à la lecture de l'abonnement courant
     # ------------------------------------------------------------------

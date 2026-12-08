@@ -5113,3 +5113,26 @@ a.ap-catalog-card {
     display: block;
     pointer-events: none;
 }
+/* ==================================================================
+   39. SIDEBAR — avatar avec initiales (fallback logo)
+   ================================================================== */
+.app-sidebar .sidebar-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ap-radius);
+    background: linear-gradient(135deg, var(--ap-indigo-600), var(--ap-indigo-700));
+    color: var(--ap-text-inverse);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+}
+
+.app-sidebar .sidebar-brand img {
+    object-fit: contain;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px;
+}

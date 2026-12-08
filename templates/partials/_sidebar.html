@@ -1,10 +1,18 @@
 {% load static %}
 <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
     <a href="{% url 'dashboard:home' %}" class="sidebar-brand">
-        <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+        {% if current_tenant and current_tenant.tenant_settings.logo %}
+            <img src="{{ current_tenant.tenant_settings.logo.url }}" alt="{{ current_tenant.name }}">
+        {% elif current_tenant %}
+            <span class="sidebar-avatar">{{ current_tenant.initials }}</span>
+        {% else %}
+            <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+        {% endif %}
         <span>
-            <span class="brand-name">AtelierPro</span>
-            <span class="brand-sub">Gestion d'atelier</span>
+            <span class="brand-name">{{ current_tenant.name|default:"AtelierPro" }}</span>
+            <span class="brand-sub">
+                {% if current_tenant %}Gestion d'atelier{% else %}Console éditeur{% endif %}
+            </span>
         </span>
     </a>
 
@@ -51,8 +59,8 @@
                 <span>Employés</span>
             </a>
 
-                        <div class="sidebar-section">Catalogue</div>
-            <a href="{% url 'catalog:item_list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'catalog' and request.resolver_match.url_name != 'public_list' and request.resolver_match.url_name != 'public_detail' %}active{% endif %}">
+            <div class="sidebar-section">Catalogue</div>
+            <a href="{% url 'catalog:item_list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'catalog' and request.resolver_match.url_name != 'public_list' and request.resolver_match.url_name != 'public_detail' and request.resolver_match.url_name != 'sale_list' and request.resolver_match.url_name != 'sale_create' and request.resolver_match.url_name != 'sale_detail' %}active{% endif %}">
                 <i class="bi bi-tags"></i>
                 <span>Prêt-à-porter</span>
             </a>

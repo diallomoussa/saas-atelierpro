@@ -5,8 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b1428">
-    <title>{% block title %}AtelierPro{% endblock %}</title>
+    <title>{% block title %}{% if tenant %}{{ tenant.name }}{% else %}AtelierPro{% endif %}{% endblock %}</title>
+    {% if tenant and tenant.tenant_settings.logo %}
+    <link rel="icon" type="image/png" href="{{ tenant.tenant_settings.logo.url }}">
+    {% else %}
     <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    {% endif %}
     <link rel="preload" as="font" type="font/woff2" href="{% static 'vendor/fonts/inter-variable.woff2' %}" crossorigin>
     <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
@@ -18,8 +22,12 @@
     <div class="public-shell">
         <nav class="public-nav">
             <a href="/" class="nav-brand">
-                <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
-                <span>AtelierPro</span>
+                {% if tenant and tenant.tenant_settings.logo %}
+                    <img src="{{ tenant.tenant_settings.logo.url }}" alt="{{ tenant.name }}">
+                {% else %}
+                    <img src="{% static 'img/logo.svg' %}" alt="AtelierPro">
+                {% endif %}
+                <span>{% if tenant %}{{ tenant.name }}{% else %}AtelierPro{% endif %}</span>
             </a>
             <div class="nav-links">
                 {% if user.is_authenticated %}
@@ -42,9 +50,11 @@
         </main>
 
         <footer class="public-footer">
-            &copy; 2025 AtelierPro — Tous droits réservés
+            &copy; {% now "Y" %} {% if tenant %}{{ tenant.name }}{% else %}AtelierPro{% endif %} — Tous droits réservés
         </footer>
     </div>
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>

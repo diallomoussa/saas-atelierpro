@@ -130,37 +130,63 @@
 (function () {
     "use strict";
 
-    /**
-     * Gestionnaire de galerie — version robuste.
-     *
-     * Stratégie : event delegation sur le document.
-     * Tout clic sur un élément avec la classe `.ap-vitrine-thumb`
-     * déclenche le changement d'image principale.
-     *
-     * Avantages :
-     * - Fonctionne même si les boutons sont ajoutés dynamiquement.
-     * - Ne dépend pas de `querySelectorAll` au chargement.
-     * - Sélecteur unique : `.ap-vitrine-thumb`.
-     */
+    var mainImage = document.getElementById("publicMainImage");
+    if (!mainImage) return;
 
+    var thumbs = document.querySelectorAll(".ap-vitrine-thumb");
+    if (!thumbs.length) return;
+
+    // 1) Précharger toutes les images de la galerie en mémoire
+    var preloaded = {};
+    thumbs.forEach(function (thumb) {
+        var src = thumb.getAttribute("data-src");
+        if (src) {
+            var img = new Image();
+            img.src = src;
+            preloaded[src] = img;
+        }
+    });
+
+    // 2) Écouter les clics sur les miniatures
     document.addEventListener("click", function (event) {
         var thumb = event.target.closest(".ap-vitrine-thumb");
         if (!thumb) return;
 
-        var mainImage = document.getElementById("publicMainImage");
-        if (!mainImage) return;
-
         var newSrc = thumb.getAttribute("data-src");
         if (!newSrc) return;
 
-        event.preventDefault();
-        mainImage.src = newSrc;
-
-        // Mise à jour de l'état actif
-        var allThumbs = document.querySelectorAll(".ap-vitrine-thumb");
-        for (var i = 0; i < allThumbs.length; i++) {
-            allThumbs[i].classList.remove("is-active");
+        // Si déjà active, ne rien faire
+        if (thumb.classList.contains("is-active")) {
+            event.preventDefault();
+            return;
         }
+
+        event.preventDefault();
+
+        // 3) Swap uniquement si l'image est prête (évite le blanc)
+        var img = preloaded[newSrc];
+        var doSwap = function () {
+            mainImage.src = newSrc;
+        };
+
+        if (img && img.complete && img.naturalWidth > 0) {
+            // Déjà chargée → swap immédiat
+            doSwap();
+        } else if (img) {
+            // En cours de chargement → attendre
+            img.onload = doSwap;
+            img.onerror = function () {
+                console.error("Image introuvable :", newSrc);
+            };
+        } else {
+            // Fallback (ne devrait pas arriver)
+            doSwap();
+        }
+
+        // 4) Mettre à jour l'état actif
+        thumbs.forEach(function (b) {
+            b.classList.remove("is-active");
+        });
         thumb.classList.add("is-active");
     });
 })();

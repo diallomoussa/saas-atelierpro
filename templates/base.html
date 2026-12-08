@@ -5,8 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b1428">
-    <title>{% block title %}AtelierPro{% endblock %}</title>
+    <title>{% block title %}{{ current_tenant.name|default:"AtelierPro" }}{% endblock %}</title>
+    {% if current_tenant and current_tenant.tenant_settings.logo %}
+    <link rel="icon" type="image/png" href="{{ current_tenant.tenant_settings.logo.url }}">
+    {% else %}
     <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    {% endif %}
     <link rel="preload" as="font" type="font/woff2" href="{% static 'vendor/fonts/inter-variable.woff2' %}" crossorigin>
     <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
@@ -24,7 +28,7 @@
                 {% block content %}{% endblock %}
             </main>
             <footer class="app-footer">
-                &copy; 2025 AtelierPro — Tous droits réservés
+                &copy; {% now "Y" %} {{ current_tenant.name|default:"AtelierPro" }} — Tous droits réservés
             </footer>
         </div>
     </div>
