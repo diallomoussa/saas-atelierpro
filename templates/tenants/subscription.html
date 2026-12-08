@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Mon abonnement — AtelierPro{% endblock %}
+{% block page_title %}Mon abonnement{% endblock %}
+
+{% block content %}
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Compte</div>
+            <h1>Mon abonnement</h1>
+            <p class="page-subtitle">Statut, formule et historique</p>
+        </div>
+    </div>
+</div>
+
+{% if subscription %}
+<div class="row g-3 mb-4">
+    {# --- Carte statut --- #}
+    <div class="col-12 col-lg-7">
+        <div class="ap-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <div class="page-eyebrow" style="margin-bottom: 4px;">Formule actuelle</div>
+                    <h2 style="font-size: 1.5rem; margin: 0;">{{ subscription.plan.name }}</h2>
+                </div>
+                {% if subscription.status == 'active' %}
+                <span class="ap-badge ap-badge-success"><i class="bi bi-check-circle-fill me-1"></i>Actif</span>
+                {% elif subscription.status == 'trial' %}
+                <span class="ap-badge ap-badge-info"><i class="bi bi-clock me-1"></i>Essai</span>
+                {% elif subscription.status == 'expired' %}
+                <span class="ap-badge ap-badge-danger">Expiré</span>
+                {% elif subscription.status == 'cancelled' %}
+                <span class="ap-badge ap-badge-neutral">Annulé</span>
+                {% elif subscription.status == 'past_due' %}
+                <span class="ap-badge ap-badge-warning">En retard</span>
+                {% endif %}
+            </div>
+
+            {% if subscription.is_trial and subscription.trial_ends_at %}
+                {% now "U" as now_ts %}
+                <div style="background: var(--ap-warning-bg); border-left: 4px solid var(--ap-warning); padding: 12px 16px; border-radius: 6px; margin-bottom: 16px;">
+                    <div style="font-size: 0.85rem; color: #92400e; font-weight: 600;">
+                        <i class="bi bi-hourglass-split me-1"></i>
+                        Essai gratuit en cours
+                    </div>
+                    <div style="font-size: 0.85rem; color: #92400e; margin-top: 2px;">
+                        Fin de l'essai : <strong>{{ subscription.trial_ends_at|date:"d/m/Y" }}</strong>
+                    </div>
+                </div>
+            {% endif %}
+
+            <dl class="row mb-0 small">
+                {% if subscription.current_period_start %}
+                <dt class="col-5 ap-text-muted">Début de période</dt>
+                <dd class="col-7 mono">{{ subscription.current_period_start|date:"d/m/Y" }}</dd>
+                {% endif %}
+                {% if subscription.current_period_end %}
+                <dt class="col-5 ap-text-muted">Fin de période</dt>
+                <dd class="col-7 mono">{{ subscription.current_period_end|date:"d/m/Y" }}</dd>
+                {% endif %}
+                <dt class="col-5 ap-text-muted">Formule</dt>
+                <dd class="col-7">
+                    {{ subscription.plan.price_monthly|floatformat:0 }} FCFA / mois
+                    {% if subscription.plan.price_yearly %}
+                    · {{ subscription.plan.price_yearly|floatformat:0 }} FCFA / an
+                    {% endif %}
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    {# --- Carte contact --- #}
+    <div class="col-12 col-lg-5">
+        <div class="ap-card h-100">
+            <h3 class="ap-card-title"><i class="bi bi-headset"></i> Besoin d'aide ?</h3>
+            <p class="small ap-text-muted mb-3">
+                Pour renouveler votre abonnement, changer de formule ou poser une question,
+                contactez notre support.
+            </p>
+            <div class="d-flex flex-column gap-2">
+                {% if support_whatsapp %}
+                <a href="https://wa.me/{{ support_whatsapp }}?text=Bonjour%2C%20je%20souhaite%20renouveler%20mon%20abonnement."
+                   target="_blank" rel="noopener" class="btn-ap-primary" style="text-align: center; padding: 10px;">
+                    <i class="bi bi-whatsapp me-2"></i> Contacter sur WhatsApp
+                </a>
+                {% endif %}
+                {% if support_phone %}
+                <a href="tel:{{ support_phone }}" class="btn-ap-outline" style="text-align: center; padding: 10px;">
+                    <i class="bi bi-telephone me-2"></i> {{ support_phone }}
+                </a>
+                {% endif %}
+                {% if support_email %}
+                <a href="mailto:{{ support_email }}" class="btn-ap-outline" style="text-align: center; padding: 10px;">
+                    <i class="bi bi-envelope me-2"></i> {{ support_email }}
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ap-card mb-4">
+    <div class="ap-placeholder">
+        <i class="bi bi-exclamation-triangle"></i>
+        <h3>Aucun abonnement actif</h3>
+        <p>Contactez le support pour activer votre compte.</p>
+        {% if support_whatsapp %}
+        <a href="https://wa.me/{{ support_whatsapp }}" target="_blank" class="btn-ap-primary mt-3">
+            <i class="bi bi-whatsapp me-1"></i> Contacter le support
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{# --- Formules disponibles --- #}
+{% if available_plans %}
+<div class="ap-card mb-4">
+    <h3 class="ap-card-title"><i class="bi bi-box"></i> Formules disponibles</h3>
+    <div class="row g-3">
+        {% for plan in available_plans %}
+        <div class="col-12 col-md-4">
+            <div style="border: 1px solid var(--ap-border); border-radius: var(--ap-radius-lg); padding: 20px; height: 100%; position: relative; {% if subscription and subscription.plan_id == plan.pk %}background: var(--ap-indigo-50); border-color: var(--ap-indigo-600);{% endif %}">
+                {% if subscription and subscription.plan_id == plan.pk %}
+                <span class="ap-badge ap-badge-info" style="position: absolute; top: 12px; right: 12px;">Votre formule</span>
+                {% endif %}
+                <div class="page-eyebrow" style="margin-bottom: 4px;">Formule</div>
+                <h4 style="font-size: 1.15rem; margin: 0 0 12px;">{{ plan.name }}</h4>
+                <div style="font-family: var(--ap-font-mono); font-size: 1.5rem; font-weight: 700; color: var(--ap-indigo-700);">
+                    {{ plan.price_monthly|floatformat:0 }}
+                    <span style="font-size: 0.8rem; color: var(--ap-text-muted); font-weight: 500;">FCFA/mois</span>
+                </div>
+                {% if plan.price_yearly %}
+                <div style="font-size: 0.8rem; color: var(--ap-text-muted); margin-top: 4px;">
+                    ou {{ plan.price_yearly|floatformat:0 }} FCFA/an
+                </div>
+                {% endif %}
+                {% if plan.description %}
+                <p class="small ap-text-muted" style="margin-top: 12px;">{{ plan.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{# --- Historique --- #}
+{% if history %}
+<div class="ap-card">
+    <details>
+        <summary style="cursor: pointer; font-weight: 600; font-size: 0.95rem;">
+            <i class="bi bi-clock-history me-2"></i> Historique des abonnements ({{ history|length }})
+        </summary>
+        <table class="ap-table mt-3">
+            <thead>
+                <tr>
+                    <th>Formule</th>
+                    <th>Statut</th>
+                    <th>Période</th>
+                    <th>Créé le</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in history %}
+                <tr>
+                    <td class="cell-primary">{{ sub.plan.name }}</td>
+                    <td><span class="ap-badge ap-badge-neutral">{{ sub.get_status_display }}</span></td>
+                    <td class="mono small">
+                        {{ sub.current_period_start|date:"d/m/Y"|default:"—" }}
+                        → {{ sub.current_period_end|date:"d/m/Y"|default:"—" }}
+                    </td>
+                    <td class="cell-muted mono">{{ sub.created_at|date:"d/m/Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </details>
+</div>
+{% endif %}
+{% endblock %}

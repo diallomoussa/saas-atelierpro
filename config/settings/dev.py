@@ -55,3 +55,6 @@ LOGGING["root"]["level"] = "DEBUG"  # noqa: F405
 # ------------------------------------------------------------------
 CSRF_COOKIE_SECURE = False
 SESSION_COOKIE_SECURE = False
+# En développement : ne pas bloquer les ateliers expirés.
+# Le middleware SubscriptionMiddleware est ignoré.
+SUBSCRIPTION_ENFORCEMENT_ENABLED = False

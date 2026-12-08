@@ -43,3 +43,73 @@ class GeneralSettingsView(RoleRequiredMixin, TemplateView):
             "settings_form": settings_form
             or TenantSettingsForm(instance=request.tenant.tenant_settings),
         }
+
+class SubscriptionExpiredView(TemplateView):
+    """Page affichée quand l'abonnement de l'atelier est expiré.
+
+    Accessible même si l'enforcement est actif (path exempté).
+    """
+
+    template_name = "tenants/subscription_expired.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        from django.conf import settings as django_settings
+
+        ctx["page_title"] = "Abonnement expiré"
+        ctx["support_phone"] = getattr(
+            django_settings, "ATELIERPRO_SUPPORT_PHONE", ""
+        )
+        ctx["support_whatsapp"] = getattr(
+            django_settings, "ATELIERPRO_SUPPORT_WHATSAPP", ""
+        )
+        ctx["support_email"] = getattr(
+            django_settings, "ATELIERPRO_SUPPORT_EMAIL", ""
+        )
+
+        # Récupérer l'abonnement courant pour afficher le statut précis
+        if self.request.user.is_authenticated:
+            tenant = getattr(self.request, "tenant", None)
+            if tenant:
+                ctx["tenant"] = tenant
+                ctx["subscription"] = tenant.current_subscription
+
+        return ctx
+
+class SubscriptionView(TemplateView):
+    """Page 'Mon abonnement' : statut, formule, historique, contact."""
+
+    template_name = "tenants/subscription.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        # Accessible à tous les utilisateurs connectés d'un atelier.
+        # (pas de restriction de rôle : un employé peut aussi consulter)
+        from django.contrib.auth.mixins import LoginRequiredMixin
+
+        if not request.user.is_authenticated:
+            from django.shortcuts import redirect
+
+            return redirect("accounts:login")
+
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        from django.conf import settings as django_settings
+        from apps.tenants.models import Plan
+
+        tenant = self.request.tenant
+        ctx["page_title"] = "Mon abonnement"
+        ctx["tenant"] = tenant
+        ctx["subscription"] = tenant.current_subscription if tenant else None
+        ctx["history"] = (
+            tenant.subscriptions.select_related("plan").order_by("-created_at")
+            if tenant else []
+        )
+        ctx["available_plans"] = Plan.objects.filter(is_active=True).order_by(
+            "sort_order", "price_monthly"
+        )
+        ctx["support_phone"] = getattr(django_settings, "ATELIERPRO_SUPPORT_PHONE", "")
+        ctx["support_whatsapp"] = getattr(django_settings, "ATELIERPRO_SUPPORT_WHATSAPP", "")
+        ctx["support_email"] = getattr(django_settings, "ATELIERPRO_SUPPORT_EMAIL", "")
+        return ctx

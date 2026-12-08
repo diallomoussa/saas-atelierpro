@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abonnement expiré — AtelierPro</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="error-shell">
+    <div class="error-card" style="max-width: 580px;">
+        <div class="ap-confirm-icon" style="background: var(--ap-danger-bg); color: var(--ap-danger);">
+            <i class="bi bi-exclamation-octagon"></i>
+        </div>
+
+        <h1 class="error-title">Abonnement expiré</h1>
+
+        {% if subscription %}
+            {% if subscription.is_trial %}
+            <p class="error-message">
+                Votre essai gratuit de <strong>{{ tenant.name }}</strong>
+                a expiré le {{ subscription.trial_ends_at|date:"d/m/Y" }}.
+            </p>
+            {% elif subscription.status == "cancelled" %}
+            <p class="error-message">
+                L'abonnement de <strong>{{ tenant.name }}</strong> a été annulé.
+            </p>
+            {% else %}
+            <p class="error-message">
+                L'abonnement de <strong>{{ tenant.name }}</strong> n'est plus valide.
+            </p>
+            {% endif %}
+        {% else %}
+            <p class="error-message">
+                Aucun abonnement actif n'est associé à votre atelier.
+            </p>
+        {% endif %}
+
+        <p class="ap-text-muted small" style="margin-top: 16px;">
+            Vos données sont <strong>conservées en sécurité</strong>. Contactez-nous
+            pour réactiver votre accès et continuer à gérer votre atelier.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 24px;">
+            {% if support_phone %}
+            <a href="tel:{{ support_phone }}" class="btn-ap-outline" style="text-align: center; padding: 12px;">
+                <i class="bi bi-telephone me-2"></i> Appeler le support : {{ support_phone }}
+            </a>
+            {% endif %}
+
+            {% if support_whatsapp %}
+            <a href="https://wa.me/{{ support_whatsapp }}?text=Bonjour%2C%20je%20souhaite%20renouveler%20mon%20abonnement%20AtelierPro."
+               target="_blank" rel="noopener" class="btn-ap-primary"
+               style="text-align: center; padding: 12px;">
+                <i class="bi bi-whatsapp me-2"></i> Contacter le support sur WhatsApp
+            </a>
+            {% endif %}
+
+            {% if support_email %}
+            <a href="mailto:{{ support_email }}" class="btn-ap-outline" style="text-align: center; padding: 12px;">
+                <i class="bi bi-envelope me-2"></i> {{ support_email }}
+            </a>
+            {% endif %}
+        </div>
+
+        {% if user.is_authenticated %}
+        <hr style="margin: 24px 0 16px; border-color: var(--ap-border);">
+        <a href="{% url 'accounts:logout' %}"
+           onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+           class="ap-text-muted small" style="text-decoration: none;">
+            <i class="bi bi-box-arrow-right me-1"></i> Se déconnecter
+        </a>
+        <form id="logout-form" method="post" action="{% url 'accounts:logout' %}" style="display: none;">
+            {% csrf_token %}
+        </form>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

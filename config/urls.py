@@ -6,6 +6,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.dashboard import views as dashboard_views
+from apps.tenants.views import SubscriptionExpiredView  # ✅ import propre
 
 # ------------------------------------------------------------------
 # 1. URLS DE LA DEBUG TOOLBAR EN PREMIER (indispensable si DEBUG=True)
@@ -39,6 +40,14 @@ urlpatterns += [
     path("notifications/", include("apps.notifications.urls")),
     path("settings/", include("apps.tenants.urls")),
     path("saas-admin/", include("apps.saas_admin.urls")),
+
+    # ✅ Abonnement expiré — juste avant la racine
+    path(
+        "subscription-expired/",
+        SubscriptionExpiredView.as_view(),
+        name="subscription_expired",
+    ),
+
     path("", dashboard_views.root_view, name="home"),
 ]
 

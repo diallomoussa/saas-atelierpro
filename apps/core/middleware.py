@@ -70,3 +70,90 @@ class ContentSecurityPolicyMiddleware:
         if not settings.DEBUG and not response.has_header("Content-Security-Policy"):
             response["Content-Security-Policy"] = self.CSP_VALUE
         return response
+
+class SubscriptionMiddleware:
+    """Bloque les ateliers dont l'essai a expiré ou dont l'abonnement
+    n'est plus valide.
+
+    Désactivé si SUBSCRIPTION_ENFORCEMENT_ENABLED=False (cas du dev).
+
+    Exemptions (toujours accessibles même si expiré) :
+      - /accounts/login/, logout, signup, reset password
+      - /subscription-expired/ (page de blocage)
+      - /settings/subscription/ (page "Mon abonnement")
+      - /saas-admin/ (console éditeur)
+      - /admin/ (Django admin)
+      - /static/, /media/
+      - /catalog/boutique/ (vitrine publique)
+      - /__debug__/ (debug toolbar)
+
+    Logique de validation :
+      - Abonnement ACTIVE → OK
+      - Abonnement TRIAL non expiré → OK
+      - Tout le reste → redirection vers /subscription-expired/
+    """
+
+    EXEMPT_PREFIXES = (
+        "/accounts/login/",
+        "/accounts/logout/",
+        "/accounts/signup/",
+        "/accounts/password-reset/",
+        "/subscription-expired/",
+        "/settings/subscription/",
+        "/saas-admin/",
+        "/admin/",
+        "/static/",
+        "/media/",
+        "/catalog/boutique/",
+        "/__debug__/",
+    )
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        # Skip si l'enforcement est désactivé (dev)
+        from django.conf import settings as django_settings
+
+        if not getattr(django_settings, "SUBSCRIPTION_ENFORCEMENT_ENABLED", True):
+            return self.get_response(request)
+
+        # Skip si anonyme
+        if not getattr(request.user, "is_authenticated", False):
+            return self.get_response(request)
+
+        # Skip si super admin SaaS
+        if getattr(request.user, "is_saas_admin", False):
+            return self.get_response(request)
+
+        # Skip si pas de tenant
+        tenant = getattr(request, "tenant", None)
+        if tenant is None:
+            return self.get_response(request)
+
+        # Skip si le path est exempté
+        path = request.path
+        for prefix in self.EXEMPT_PREFIXES:
+            if path.startswith(prefix):
+                return self.get_response(request)
+
+        # Vérifier l'abonnement
+        from apps.tenants.models import Subscription
+
+        sub = tenant.current_subscription
+        is_valid = False
+        if sub is not None:
+            if sub.status == Subscription.Status.ACTIVE:
+                is_valid = True
+            elif (
+                sub.status == Subscription.Status.TRIAL
+                and not sub.is_trial_expired
+            ):
+                is_valid = True
+
+        if not is_valid:
+            from django.shortcuts import redirect
+
+            return redirect("subscription_expired")
+
+        return self.get_response(request)

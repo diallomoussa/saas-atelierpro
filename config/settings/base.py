@@ -91,6 +91,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.core.middleware.TenantMiddleware",
+    "apps.core.middleware.SubscriptionMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.ContentSecurityPolicyMiddleware",
@@ -202,3 +203,27 @@ AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
+
+# ------------------------------------------------------------------
+# Abonnement — enforcement
+# ------------------------------------------------------------------
+# Active/désactive le blocage des ateliers dont l'essai a expiré
+# ou dont l'abonnement n'est plus valide.
+# En dev, cette option est désactivée dans dev.py pour ne pas bloquer
+# le développement et les tests automatisés.
+SUBSCRIPTION_ENFORCEMENT_ENABLED = env.bool(
+    "SUBSCRIPTION_ENFORCEMENT_ENABLED", default=True
+)
+
+# ------------------------------------------------------------------
+# Support éditeur — coordonnées affichées sur la page "abonnement expiré"
+# ------------------------------------------------------------------
+ATELIERPRO_SUPPORT_PHONE = env(
+    "ATELIERPRO_SUPPORT_PHONE", default="+223 74 50 87 73"
+)
+ATELIERPRO_SUPPORT_WHATSAPP = env(
+    "ATELIERPRO_SUPPORT_WHATSAPP", default="+223 74 50 87 73"
+)
+ATELIERPRO_SUPPORT_EMAIL = env(
+    "ATELIERPRO_SUPPORT_EMAIL", default="support@atelierpro.app"
+)
