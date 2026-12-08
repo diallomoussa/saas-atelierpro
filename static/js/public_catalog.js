@@ -67,10 +67,17 @@
             priceHtml = '<div class="ap-quick-price"><span class="ap-quick-price-new">' + data.price_display + '</span></div>';
         }
 
+        // Actions regroupées dans un conteneur flex
         var whatsappBtn = data.whatsapp_url
-            ? '<a href="' + data.whatsapp_url + '" target="_blank" rel="noopener" class="btn-ap-primary w-100 mb-2" style="text-align:center;padding:10px;">' +
+            ? '<a href="' + data.whatsapp_url + '" target="_blank" rel="noopener" class="btn-ap-primary">' +
               '<i class="bi bi-whatsapp me-2"></i> Commander sur WhatsApp</a>'
             : "";
+
+        var actionsHtml =
+            '<div class="ap-quick-actions">' +
+            whatsappBtn +
+            '<a href="' + data.detail_url + '" class="btn-ap-outline">Voir la fiche complète</a>' +
+            '</div>';
 
         quickContent.innerHTML =
             '<div class="modal-header border-0">' +
@@ -92,9 +99,7 @@
             (data.description
                 ? '<p class="ap-quick-description">' + escapeHtml(data.description).substring(0, 200) + (data.description.length > 200 ? "…" : "") + "</p>"
                 : "") +
-            whatsappBtn +
-            '<a href="' + data.detail_url + '" class="btn-ap-outline w-100" style="text-align:center;padding:10px;">' +
-            "Voir la fiche complète</a>" +
+            actionsHtml +
             "</div>" +
             "</div>" +
             "</div>";
