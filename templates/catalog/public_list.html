@@ -1,14 +1,13 @@
 {% extends "base_public.html" %}
 {% load static %}
 {% load whatsapp_tags %}
+
 {% block title %}Boutique — {{ tenant.name }}{% endblock %}
 
 {% block content %}
 <section class="ap-vitrine-hero">
     <h1>{{ tenant.name }}</h1>
     <p>Découvrez notre collection de vêtements prêts-à-porter, confectionnés avec passion et savoir-faire.</p>
-
-    {# ✅ Partage & contact — ajouté après la description #}
     <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
         <a href="{% wa_share 'Découvrez la boutique ' %}{{ tenant.name }} : {{ request.scheme }}://{{ request.get_host }}{% url 'catalog:public_list' tenant.slug %}"
            target="_blank" rel="noopener" class="btn-ap-primary" style="padding: 10px 20px;">
@@ -23,59 +22,226 @@
     </div>
 </section>
 
-<section style="max-width: 1200px; margin: 0 auto; padding: 0 24px 48px;">
-    {% if items %}
-    <div class="ap-catalog-grid">
-        {% for item in items %}
-        <a href="{% url 'catalog:public_detail' tenant.slug item.pk %}" class="ap-catalog-card" style="text-decoration: none; color: inherit;">
-            <div class="ap-catalog-card-image">
-                {% if item.primary_image %}
-                    <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" loading="lazy">
-                {% else %}
-                    <div class="ap-catalog-card-image-placeholder"><i class="bi bi-image"></i></div>
-                {% endif %}
-                {% if item.is_featured %}
-                <span class="ap-catalog-card-featured"><i class="bi bi-star-fill"></i> À la une</span>
-                {% endif %}
-                {% if item.is_on_promotion %}
-                <span class="ap-catalog-card-featured" style="background: var(--ap-danger); left: auto; right: 10px;">-{{ item.has_discount }}%</span>
-                {% endif %}
-            </div>
-            <div class="ap-catalog-card-body">
-                <div class="ap-catalog-card-category">{{ item.get_category_display }}</div>
-                <h3 class="ap-catalog-card-title">{{ item.name }}</h3>
-                <div class="ap-catalog-card-price">
-                    {% if item.is_on_promotion %}
-                    <span style="text-decoration: line-through; color: var(--ap-text-muted); font-size: 0.8rem; font-weight: 400; margin-right: 6px;">
-                        {{ item.price|floatformat:0 }}
-                    </span>
-                    <span style="color: var(--ap-success);">{{ item.promotional_price|floatformat:0 }}</span>
-                    <small>FCFA</small>
-                    {% else %}
-                    {{ item.price|floatformat:0 }} <small>FCFA</small>
-                    {% endif %}
-                </div>
+{# ============================================================ #}
+{# BARRE DE FILTRES MOBILE (sticky)                              #}
+{# ============================================================ #}
+<div class="ap-vitrine-toolbar-mobile">
+    <button type="button" class="btn-ap-outline" data-bs-toggle="offcanvas" data-bs-target="#filtersOffcanvas">
+        <i class="bi bi-funnel me-1"></i> Filtrer
+    </button>
+    <span class="ap-text-muted small">{{ total_results }} produit{{ total_results|pluralize }}</span>
+</div>
 
-                {# ✅ Disponibilité — ajouté après le prix #}
-                <div style="font-size: 0.78rem; color: var(--ap-text-muted); margin-top: 4px;">
-                    {% if item.is_purchasable %}
-                    <i class="bi bi-check-circle-fill me-1" style="color: var(--ap-success);"></i>
-                    <span style="color: var(--ap-success); font-weight: 600;">En stock</span>
-                    {% else %}
-                    <i class="bi bi-x-circle-fill me-1" style="color: var(--ap-warning);"></i>
-                    <span style="color: var(--ap-warning); font-weight: 600;">Épuisé</span>
-                    {% endif %}
+{# ============================================================ #}
+{# LAYOUT : SIDEBAR + GRILLE                                     #}
+{# ============================================================ #}
+<section class="ap-vitrine-layout">
+    {# -------- SIDEBAR FILTRES (desktop) -------- #}
+    <aside class="ap-vitrine-sidebar">
+        <form method="get" id="filterForm">
+            {# Barre de recherche #}
+            <div class="ap-filter-group">
+                <label class="ap-filter-label">{{ filter_form.q.label }}</label>
+                {{ filter_form.q }}
+            </div>
+
+            {# Tri (mobile) — sur desktop, on le mettra en haut de la grille #}
+            <div class="ap-filter-group">
+                <label class="ap-filter-label">{{ filter_form.sort.label }}</label>
+                {{ filter_form.sort }}
+            </div>
+
+            {# Catégorie #}
+            <div class="ap-filter-group">
+                <label class="ap-filter-label">{{ filter_form.category.label }}</label>
+                {{ filter_form.category }}
+            </div>
+
+            {# Sous-catégorie #}
+            <div class="ap-filter-group">
+                <label class="ap-filter-label">{{ filter_form.subcategory.label }}</label>
+                {{ filter_form.subcategory }}
+            </div>
+
+            {# Marque #}
+            <div class="ap-filter-group">
+                <label class="ap-filter-label">{{ filter_form.brand.label }}</label>
+                {{ filter_form.brand }}
+            </div>
+
+            {# Prix min/max #}
+            <div class="ap-filter-group">
+                <label class="ap-filter-label">Prix (FCFA)</label>
+                <div class="ap-price-range">
+                    {{ filter_form.price_min }}
+                    <span>—</span>
+                    {{ filter_form.price_max }}
                 </div>
             </div>
-        </a>
-        {% endfor %}
+
+            {# Disponibilité #}
+            <div class="ap-filter-group">
+                <label class="ap-filter-label">{{ filter_form.availability.label }}</label>
+                {{ filter_form.availability }}
+            </div>
+
+            {# Promotion #}
+            <div class="ap-filter-group">
+                <label class="ap-filter-label">{{ filter_form.promo.label }}</label>
+                {{ filter_form.promo }}
+            </div>
+
+            <button type="submit" class="btn-ap-primary w-100 mt-3">
+                <i class="bi bi-funnel me-1"></i> Appliquer les filtres
+            </button>
+            {% if has_active_filters %}
+            <a href="{% url 'catalog:public_list' tenant.slug %}" class="btn btn-link w-100 text-muted mt-2" style="font-size: 0.85rem;">
+                Réinitialiser les filtres
+            </a>
+            {% endif %}
+        </form>
+    </aside>
+
+    {# -------- GRILLE PRODUITS -------- #}
+    <div class="ap-vitrine-grid-col">
+        {# Barre de tri desktop #}
+        <div class="ap-vitrine-toolbar-desktop">
+            <span class="ap-text-muted small">{{ total_results }} produit{{ total_results|pluralize }}</span>
+            <form method="get" style="display: inline-flex; gap: 8px; align-items: center;">
+                {# Conserver les filtres actifs #}
+                {% for key, value in request.GET.items %}
+                    {% if key != "sort" %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+                {% endfor %}
+                <label class="ap-text-muted small" for="id_sort">Trier par :</label>
+                {{ filter_form.sort }}
+            </form>
+        </div>
+
+        {% if items %}
+        <div class="ap-catalog-grid">
+            {% for item in items %}
+            <a href="{% url 'catalog:public_detail' tenant.slug item.pk %}" class="ap-catalog-card" style="text-decoration: none; color: inherit;">
+                <div class="ap-catalog-card-image">
+                    {% if item.primary_image %}
+                        <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" loading="lazy">
+                    {% else %}
+                        <div class="ap-catalog-card-image-placeholder"><i class="bi bi-image"></i></div>
+                    {% endif %}
+                    {% if item.is_featured %}
+                    <span class="ap-catalog-card-featured"><i class="bi bi-star-fill"></i> À la une</span>
+                    {% endif %}
+                    {% if item.is_on_promotion %}
+                    <span class="ap-catalog-card-featured" style="background: var(--ap-danger); left: auto; right: 10px;">-{{ item.has_discount }}%</span>
+                    {% endif %}
+                </div>
+                <div class="ap-catalog-card-body">
+                    <div class="ap-catalog-card-category">{{ item.get_category_display }}</div>
+                    <h3 class="ap-catalog-card-title">{{ item.name }}</h3>
+                    <div class="ap-catalog-card-price">
+                        {% if item.is_on_promotion %}
+                        <span style="text-decoration: line-through; color: var(--ap-text-muted); font-size: 0.8rem; font-weight: 400; margin-right: 6px;">
+                            {{ item.price|floatformat:0 }}
+                        </span>
+                        <span style="color: var(--ap-success);">{{ item.promotional_price|floatformat:0 }}</span>
+                        <small>FCFA</small>
+                        {% else %}
+                        {{ item.price|floatformat:0 }} <small>FCFA</small>
+                        {% endif %}
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--ap-text-muted); margin-top: 4px;">
+                        {% if item.is_purchasable %}
+                        <i class="bi bi-check-circle-fill me-1" style="color: var(--ap-success);"></i>
+                        <span style="color: var(--ap-success); font-weight: 600;">En stock</span>
+                        {% else %}
+                        <i class="bi bi-x-circle-fill me-1" style="color: var(--ap-warning);"></i>
+                        <span style="color: var(--ap-warning); font-weight: 600;">Épuisé</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {# Pagination préservant les filtres #}
+        {% if is_paginated %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+                        &laquo;
+                    </a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+                        &raquo;
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="ap-catalog-empty" style="max-width: 480px; margin: 40px auto;">
+            <i class="bi bi-search"></i>
+            <h3>{% if has_active_filters %}Aucun résultat{% else %}Boutique en préparation{% endif %}</h3>
+            {% if has_active_filters %}
+            <p>Aucun produit ne correspond à vos filtres.</p>
+            <a href="{% url 'catalog:public_list' tenant.slug %}" class="btn-ap-primary mt-3">Voir tous les produits</a>
+            {% else %}
+            <p>Revenez bientôt pour découvrir notre collection.</p>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
-    {% else %}
-    <div class="ap-catalog-empty" style="max-width: 480px; margin: 40px auto;">
-        <i class="bi bi-shop"></i>
-        <h3>Boutique en préparation</h3>
-        <p>Revenez bientôt pour découvrir notre collection.</p>
-    </div>
-    {% endif %}
 </section>
+
+{# ============================================================ #}
+{# OFFCANVAS FILTRES (mobile)                                    #}
+{# ============================================================ #}
+<div class="offcanvas offcanvas-start" tabindex="-1" id="filtersOffcanvas" style="width: 320px;">
+    <div class="offcanvas-header" style="border-bottom: 1px solid var(--ap-border);">
+        <h5 class="offcanvas-title" style="font-weight: 600;">
+            <i class="bi bi-funnel me-1"></i> Filtres
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+    </div>
+    <div class="offcanvas-body">
+        <p class="ap-text-muted small mb-3">
+            Appliquez vos filtres en bas du panneau.
+        </p>
+        <p class="ap-text-muted small">
+            <i class="bi bi-info-circle me-1"></i>
+            Sur mobile, les filtres sont accessibles via le bouton <strong>Filtrer</strong> en haut de la page.
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    "use strict";
+
+    // Synchroniser le tri : quand on change le select dans le header desktop,
+    // le select dans le sidebar (mobile) doit refléter la même valeur.
+    // Ceci est un confort visuel — les deux selects ont le même `name="sort"`
+    // et le dernier soumis gagne.
+    var selects = document.querySelectorAll("select[name='sort']");
+    if (selects.length > 1) {
+        var first = selects[0];
+        first.addEventListener("change", function () {
+            for (var i = 1; i < selects.length; i++) {
+                selects[i].value = first.value;
+            }
+        });
+    }
+})();
+</script>
 {% endblock %}

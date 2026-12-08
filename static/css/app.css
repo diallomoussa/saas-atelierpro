@@ -5136,3 +5136,114 @@ a.ap-catalog-card {
     background: rgba(255, 255, 255, 0.05);
     padding: 3px;
 }
+/* ==================================================================
+   40. VITRINE PUBLIQUE — layout filtres + grille
+   ================================================================== */
+.ap-vitrine-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    align-items: start;
+}
+@media (max-width: 991px) {
+    .ap-vitrine-layout {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+}
+
+/* Sidebar filtres (desktop uniquement) */
+.ap-vitrine-sidebar {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: 20px;
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    box-shadow: var(--ap-shadow-xs);
+}
+@media (max-width: 991px) {
+    .ap-vitrine-sidebar { display: none; }
+}
+
+.ap-filter-group {
+    margin-bottom: 16px;
+}
+.ap-filter-group .ap-filter-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ap-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+}
+.ap-filter-group .form-control,
+.ap-filter-group .form-select {
+    font-size: 0.88rem;
+    padding: 8px 10px;
+}
+
+.ap-price-range {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ap-price-range .form-control {
+    flex: 1;
+    min-width: 0;
+}
+.ap-price-range span {
+    color: var(--ap-text-muted);
+    font-size: 0.85rem;
+}
+
+/* Grille (colonne droite) */
+.ap-vitrine-grid-col {
+    min-width: 0;
+}
+
+/* Toolbar mobile (bouton Filtrer + compteur) */
+.ap-vitrine-toolbar-mobile {
+    display: none;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ap-surface);
+    border-bottom: 1px solid var(--ap-border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+@media (max-width: 991px) {
+    .ap-vitrine-toolbar-mobile { display: flex; }
+}
+
+/* Toolbar desktop (tri + compteur) */
+.ap-vitrine-toolbar-desktop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ap-border);
+    flex-wrap: wrap;
+    gap: 12px;
+}
+@media (max-width: 991px) {
+    .ap-vitrine-toolbar-desktop { display: none; }
+}
+.ap-vitrine-toolbar-desktop select {
+    width: auto;
+    min-width: 160px;
+    font-size: 0.85rem;
+    padding: 6px 10px;
+}

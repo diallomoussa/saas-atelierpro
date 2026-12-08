@@ -9,7 +9,7 @@ from django.urls import reverse, reverse_lazy
 from django.views.generic import DetailView, ListView, TemplateView, View
 from django.views.generic.edit import CreateView, UpdateView
 
-from apps.catalog.forms import ReadyToWearImageFormSet, ReadyToWearItemForm
+from apps.catalog.forms import PublicCatalogFilterForm, ReadyToWearImageFormSet, ReadyToWearItemForm
 from apps.catalog.models import ReadyToWearImage, ReadyToWearItem, ReadyToWearSale
 from apps.catalog.services import record_sale
 from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
@@ -146,7 +146,7 @@ class ItemDeleteView(TenantSoftDeleteView):
         return reverse("catalog:item_list")
 
 class PublicCatalogView(ListView):
-    """Catalogue public, visible par les visiteurs (non authentifiés)."""
+    """Catalogue public avec filtres et tri."""
 
     model = ReadyToWearItem
     template_name = "catalog/public_list.html"
@@ -158,16 +158,104 @@ class PublicCatalogView(ListView):
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
-        return ReadyToWearItem.all_objects.filter(
+        from django.db.models import Case, DecimalField, F, Q, When
+
+        # Base : produits du tenant, actifs, non supprimés
+        qs = ReadyToWearItem.all_objects.filter(
             tenant=self.tenant, is_active=True, is_deleted=False
-        ).select_related().order_by("-is_featured", "-created_at")
+        )
+
+        # Expression du prix effectif (promo si présente, sinon prix normal)
+        sort_price_expr = Case(
+            When(
+                promotional_price__isnull=False,
+                promotional_price__lt=F("price"),
+                then=F("promotional_price"),
+            ),
+            default=F("price"),
+            output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
+
+        # Appliquer les filtres
+        form = PublicCatalogFilterForm(self.request.GET or None, tenant=self.tenant)
+        if form.is_valid():
+            q = form.cleaned_data.get("q")
+            category = form.cleaned_data.get("category")
+            subcategory = form.cleaned_data.get("subcategory")
+            brand = form.cleaned_data.get("brand")
+            price_min = form.cleaned_data.get("price_min")
+            price_max = form.cleaned_data.get("price_max")
+            availability = form.cleaned_data.get("availability")
+            promo = form.cleaned_data.get("promo")
+
+            if q:
+                qs = qs.filter(
+                    Q(name__icontains=q)
+                    | Q(description__icontains=q)
+                    | Q(brand__icontains=q)
+                    | Q(tags__icontains=q)
+                )
+            if category:
+                qs = qs.filter(category=category)
+            if subcategory:
+                qs = qs.filter(subcategory_id=subcategory)
+            if brand:
+                qs = qs.filter(brand=brand)
+            if availability == "in_stock":
+                qs = qs.filter(stock_quantity__gt=0, is_available=True)
+            elif availability == "out_of_stock":
+                qs = qs.filter(Q(stock_quantity__lte=0) | Q(is_available=False))
+            if promo == "yes":
+                qs = qs.filter(
+                    promotional_price__isnull=False,
+                    promotional_price__lt=F("price"),
+                )
+            elif promo == "no":
+                qs = qs.filter(
+                    Q(promotional_price__isnull=True)
+                    | Q(promotional_price__gte=F("price"))
+                )
+
+            # Prix : filtrer sur l'annotation sort_price
+            if price_min is not None or price_max is not None:
+                qs = qs.annotate(sort_price=sort_price_expr)
+                if price_min is not None:
+                    qs = qs.filter(sort_price__gte=price_min)
+                if price_max is not None:
+                    qs = qs.filter(sort_price__lte=price_max)
+
+        # Tri
+        sort = self.request.GET.get("sort", "new")
+        if sort == "price_asc":
+            qs = qs.annotate(sort_price=sort_price_expr).order_by("sort_price", "name")
+        elif sort == "price_desc":
+            qs = qs.annotate(sort_price=sort_price_expr).order_by("-sort_price", "name")
+        elif sort == "popular":
+            qs = qs.order_by("-views_count", "-created_at")
+        else:  # new (défaut)
+            qs = qs.order_by("-is_featured", "-created_at")
+
+        return qs
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["tenant"] = self.tenant
-        ctx["page_title"] = f"Catalogue — {self.tenant.name}"
-        return ctx
+        ctx["page_title"] = f"Boutique — {self.tenant.name}"
 
+        # Form avec données GET pour préserver l'état
+        ctx["filter_form"] = PublicCatalogFilterForm(
+            self.request.GET or None, tenant=self.tenant
+        )
+
+        # Compteur total (après filtres, avant pagination)
+        ctx["total_results"] = self.get_queryset().count()
+        ctx["has_active_filters"] = any(
+            self.request.GET.get(k)
+            for k in ("q", "category", "subcategory", "brand",
+                      "price_min", "price_max", "availability", "promo")
+        )
+
+        return ctx
 
 class PublicItemDetailView(DetailView):
     """Fiche produit publique avec galerie."""

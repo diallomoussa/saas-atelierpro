@@ -164,3 +164,120 @@ class StockAdjustForm(forms.Form):
             }
         ),
     )
+
+class PublicCatalogFilterForm(forms.Form):
+    """Filtres et tri pour la vitrine publique.
+
+    Tous les champs sont optionnels. Les filtres sont combinables.
+    Utilise GET (query string partageable).
+    """
+
+    q = forms.CharField(
+        label="Recherche",
+        required=False,
+        widget=forms.TextInput(attrs={
+            "placeholder": "Rechercher un produit…",
+            "class": "form-control",
+        }),
+    )
+    category = forms.ChoiceField(
+        label="Catégorie",
+        required=False,
+        choices=[("", "Toutes")],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    subcategory = forms.ModelChoiceField(
+        label="Sous-catégorie",
+        required=False,
+        queryset=Subcategory.objects.none(),
+        empty_label="Toutes",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    brand = forms.ChoiceField(
+        label="Marque",
+        required=False,
+        choices=[("", "Toutes")],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    price_min = forms.DecimalField(
+        label="Prix min (FCFA)",
+        required=False,
+        min_value=0,
+        widget=forms.NumberInput(attrs={"placeholder": "0", "class": "form-control", "min": 0}),
+    )
+    price_max = forms.DecimalField(
+        label="Prix max (FCFA)",
+        required=False,
+        min_value=0,
+        widget=forms.NumberInput(attrs={"placeholder": "200000", "class": "form-control", "min": 0}),
+    )
+    availability = forms.ChoiceField(
+        label="Disponibilité",
+        required=False,
+        choices=[
+            ("", "Toutes"),
+            ("in_stock", "En stock"),
+            ("out_of_stock", "Épuisé"),
+        ],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    promo = forms.ChoiceField(
+        label="Promotion",
+        required=False,
+        choices=[
+            ("", "Toutes"),
+            ("yes", "En promo"),
+            ("no", "Sans promo"),
+        ],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    sort = forms.ChoiceField(
+        label="Tri",
+        required=False,
+        initial="new",
+        choices=[
+            ("new", "Nouveautés"),
+            ("price_asc", "Prix croissant"),
+            ("price_desc", "Prix décroissant"),
+            ("popular", "Populaires"),
+        ],
+        widget=forms.Select(attrs={"class": "form-select", "onchange": "this.form.submit();"}),
+    )
+
+    def __init__(self, *args, tenant=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if tenant is None:
+            return
+
+        # Catégories disponibles dans le tenant (uniquement celles qui ont des produits)
+        existing_categories = (
+            ReadyToWearItem.all_objects.filter(
+                tenant=tenant, is_active=True, is_deleted=False
+            )
+            .values_list("category", flat=True)
+            .distinct()
+        )
+        cat_labels = dict(ReadyToWearItem.Category.choices)
+        self.fields["category"].choices = [("", "Toutes")] + [
+            (c, cat_labels.get(c, c)) for c in sorted(set(existing_categories))
+        ]
+
+        # Sous-catégories du tenant
+        self.fields["subcategory"].queryset = (
+            Subcategory.all_objects.filter(tenant=tenant)
+            .order_by("category", "order", "name")
+        )
+
+        # Marques disponibles (non vides, distinctes)
+        existing_brands = (
+            ReadyToWearItem.all_objects.filter(
+                tenant=tenant, is_active=True, is_deleted=False
+            )
+            .exclude(brand="")
+            .values_list("brand", flat=True)
+            .distinct()
+            .order_by("brand")
+        )
+        self.fields["brand"].choices = [("", "Toutes")] + [
+            (b, b) for b in sorted(set(existing_brands))
+        ]
