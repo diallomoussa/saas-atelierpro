@@ -5,6 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b1428">
+
+    {# SEO — meta dynamiques #}
+    {% block seo_meta %}{% endblock %}
+
+    {# Open Graph (Facebook, WhatsApp, LinkedIn) #}
+    <meta property="og:site_name" content="{% if tenant %}{{ tenant.name }}{% else %}AtelierPro{% endif %}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{% if tenant %}{{ tenant.name }}{% else %}AtelierPro{% endif %}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Découvrez notre collection de vêtements prêts-à-porter.{% endblock %}">
+    {% block og_image %}{% endblock %}
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+
+    {# Twitter Card #}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{% if tenant %}{{ tenant.name }}{% else %}AtelierPro{% endif %}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Découvrez notre collection de vêtements prêts-à-porter.{% endblock %}">
+
     <title>{% block title %}{% if tenant %}{{ tenant.name }}{% else %}AtelierPro{% endif %}{% endblock %}</title>
     {% if tenant and tenant.tenant_settings.logo %}
     <link rel="icon" type="image/png" href="{{ tenant.tenant_settings.logo.url }}">
@@ -17,8 +34,13 @@
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     {% block extra_head %}{% endblock %}
+
+    {# JSON-LD (schema.org) #}
+    {% block json_ld %}{% endblock %}
 </head>
 <body>
+    <a href="#main-content" class="skip-to-main">Aller au contenu principal</a>
+
     <div class="public-shell">
         <nav class="public-nav">
             <a href="/" class="nav-brand">
@@ -45,7 +67,7 @@
             </div>
         </nav>
 
-        <main style="flex: 1;">
+        <main id="main-content" style="flex: 1;">
             {% block content %}{% endblock %}
         </main>
 

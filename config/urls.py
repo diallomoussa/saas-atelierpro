@@ -1,5 +1,8 @@
 """URLs racine du projet AtelierPro."""
+from django.contrib.sitemaps.views import sitemap
 
+from apps.catalog.sitemaps import CollectionSitemap, ProductSitemap, TenantHomeSitemap
+from apps.tenants.views import robots_txt
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -21,7 +24,11 @@ if settings.DEBUG:
         ]
     except ImportError:
         pass
-
+SITEMAPS = {
+    "products": ProductSitemap,
+    "collections": CollectionSitemap,
+    "tenants": TenantHomeSitemap,
+}
 # ------------------------------------------------------------------
 # 2. URLS DE L'APPLICATION
 # ------------------------------------------------------------------
@@ -47,6 +54,10 @@ urlpatterns += [
         SubscriptionExpiredView.as_view(),
         name="subscription_expired",
     ),
+
+    # Sitemap XML
+    path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
+    path("robots.txt", robots_txt, name="robots_txt"),
 
     path("", dashboard_views.root_view, name="home"),
 ]

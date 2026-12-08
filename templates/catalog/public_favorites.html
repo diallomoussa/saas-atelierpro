@@ -1,8 +1,12 @@
 {% extends "base_public.html" %}
 {% load static %}
 {% load whatsapp_tags %}
+{% load seo_tags %}
 
-{% block title %}{{ page_title }}{% endblock %}
+{% block title %}Mes favoris — {{ tenant.name }}{% endblock %}
+{% block seo_meta %}
+<meta name="robots" content="noindex, nofollow">
+{% endblock %}
 
 {% block content %}
 <section class="ap-vitrine-hero" style="padding-bottom: 24px;">

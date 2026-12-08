@@ -1,8 +1,13 @@
 {% extends "base_public.html" %}
 {% load static %}
 {% load whatsapp_tags %}
+{% load seo_tags %}
 
-{% block title %}Boutique — {{ tenant.name }}{% endblock %}
+{% block title %}Tous les produits — {{ tenant.name }}{% endblock %}
+{% block seo_meta %}
+<meta name="description" content="Parcourez tous les produits de {{ tenant.name }} : robes, chemises, pantalons, accessoires.">
+{% endblock %}
+{% block og_title %}Tous les produits — {{ tenant.name }}{% endblock %}
 
 {% block content %}
 {# ============ HERO ============ #}

@@ -5835,3 +5835,47 @@ a.ap-catalog-card {
         padding: 16px !important;
     }
 }
+/* ==================================================================
+   47. ACCESSIBILITÉ — focus visible renforcé
+   ================================================================== */
+*:focus-visible {
+    outline: 3px solid var(--ap-indigo-600);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Sur les liens qui contiennent des cartes produits */
+.ap-catalog-card:focus-within {
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.4);
+}
+
+/* Sur les boutons de la vitrine */
+.ap-catalog-card-fav:focus-visible,
+.ap-catalog-card-quick:focus-visible {
+    outline: 3px solid var(--ap-indigo-600);
+    outline-offset: 2px;
+}
+
+/* Sur les liens de navigation */
+.ap-vitrine-section-link:focus-visible {
+    outline: 3px solid var(--ap-indigo-600);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+/* Skip to main content (lien d'évitement pour les lecteurs d'écran) */
+.skip-to-main {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--ap-indigo-600);
+    color: white;
+    padding: 12px 24px;
+    z-index: 9999;
+    font-weight: 600;
+    text-decoration: none;
+}
+.skip-to-main:focus {
+    left: 8px;
+    top: 8px;
+}

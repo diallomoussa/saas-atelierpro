@@ -1,8 +1,29 @@
 {% extends "base_public.html" %}
 {% load static %}
 {% load whatsapp_tags %}
+{% load seo_tags %}
 
-{% block title %}{{ item.name }} — {{ tenant.name }}{% endblock %}
+{% block title %}{{ item.meta_title|default:item.name }} — {{ tenant.name }}{% endblock %}
+
+{% block seo_meta %}
+<meta name="description" content="{% meta_description item.meta_description item.description %}">
+{% endblock %}
+
+{% block og_type %}product{% endblock %}
+{% block og_title %}{% og_title item.meta_title item.name %}{% endblock %}
+{% block og_description %}{% meta_description item.meta_description item.description %}{% endblock %}
+{% block og_image %}
+{% if item.primary_image %}
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ item.primary_image.url }}">
+{% endif %}
+{% endblock %}
+
+{% block twitter_title %}{% og_title item.meta_title item.name %}{% endblock %}
+{% block twitter_description %}{% meta_description item.meta_description item.description %}{% endblock %}
+
+{% block json_ld %}
+<script type="application/ld+json">{% json_ld_product item tenant %}</script>
+{% endblock %}
 
 {% block content %}
 <div style="max-width: 1200px; margin: 0 auto; padding: 32px 16px 48px;">
@@ -30,7 +51,8 @@
                 <button type="button"
                         class="ap-vitrine-thumb {% if forloop.first %}is-active{% endif %}"
                         data-src="{{ img.image.url }}"
-                        title="Voir cette image">
+                        title="Voir cette image"
+                        aria-label="Voir l'image {{ forloop.counter }}">
                     <img src="{{ img.image.url }}" alt="">
                 </button>
                 {% endfor %}

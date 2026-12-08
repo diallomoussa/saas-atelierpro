@@ -113,3 +113,39 @@ class SubscriptionView(TemplateView):
         ctx["support_whatsapp"] = getattr(django_settings, "ATELIERPRO_SUPPORT_WHATSAPP", "")
         ctx["support_email"] = getattr(django_settings, "ATELIERPRO_SUPPORT_EMAIL", "")
         return ctx
+
+# =====================================================================
+# robots.txt
+# =====================================================================
+from django.http import HttpResponse
+from django.views.decorators.http import require_GET
+
+
+@require_GET
+def robots_txt(request):
+    """Retourne un robots.txt propre autorisant l'indexation des pages publiques."""
+    from django.conf import settings
+
+    base_url = request.build_absolute_uri("/").rstrip("/")
+
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "",
+        "# Pages privées (interdites)",
+        "Disallow: /accounts/",
+        "Disallow: /dashboard/",
+        "Disallow: /clients/",
+        "Disallow: /orders/",
+        "Disallow: /payments/",
+        "Disallow: /production/",
+        "Disallow: /inventory/",
+        "Disallow: /employees/",
+        "Disallow: /notifications/",
+        "Disallow: /settings/",
+        "Disallow: /saas-admin/",
+        "Disallow: /admin/",
+        "",
+        f"Sitemap: {base_url}/sitemap.xml",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain")

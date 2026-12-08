@@ -1,8 +1,14 @@
 {% extends "base_public.html" %}
 {% load static %}
 {% load whatsapp_tags %}
+{% load seo_tags %}
 
-{% block title %}Boutique — {{ tenant.name }}{% endblock %}
+{% block title %}{{ tenant.name }} — Boutique en ligne{% endblock %}
+{% block seo_meta %}
+<meta name="description" content="Découvrez la collection de vêtements prêts-à-porter de {{ tenant.name }}. Livraison au Mali, Sénégal et Côte d'Ivoire.">
+{% endblock %}
+{% block og_title %}{{ tenant.name }} — Boutique en ligne{% endblock %}
+{% block og_description %}Découvrez la collection de vêtements prêts-à-porter de {{ tenant.name }}.{% endblock %}
 
 {% block content %}
 {# ============ HERO ============ #}

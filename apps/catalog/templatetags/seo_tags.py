@@ -33,39 +33,37 @@ def og_image(image_field, fallback_url: str = "") -> str:
         return image_field.url
     return fallback_url
 
-
 @register.simple_tag
 def json_ld_product(item, tenant) -> str:
     """JSON-LD Product Schema pour la fiche produit.
 
-    Éligible Google Rich Results : affiche prix, stock, marque.
+    Retourne du JSON brut (mark_safe) avec échappement XSS des caractères
+    `<`, `>` et `&` pour éviter toute injection dans le <script>.
     """
     if not item:
         return ""
 
     from django.urls import reverse
+    from django.utils.safestring import mark_safe
 
-    # URL absolue de la fiche
     detail_path = reverse("catalog:public_detail", args=[tenant.slug, item.pk])
 
-    # Image principale
     image_url = ""
     if item.primary_image:
         image_url = item.primary_image.url
 
-    # Marque
     brand = {"@type": "Brand", "name": item.brand or tenant.name}
 
-    # Prix et disponibilité
     if item.is_on_promotion:
-        price = str(item.promotional_price)
+        price = f"{item.promotional_price:.0f}"
     else:
-        price = str(item.price)
+        price = f"{item.price:.0f}"
 
-    if item.is_purchasable:
-        availability = "https://schema.org/InStock"
-    else:
-        availability = "https://schema.org/OutOfStock"
+    availability = (
+        "https://schema.org/InStock"
+        if item.is_purchasable
+        else "https://schema.org/OutOfStock"
+    )
 
     data = {
         "@context": "https://schema.org",
@@ -86,4 +84,11 @@ def json_ld_product(item, tenant) -> str:
         },
     }
 
-    return json.dumps(data, ensure_ascii=False, indent=None)
+    json_str = json.dumps(data, ensure_ascii=False, indent=None)
+    # Échapper les caractères dangereux dans <script> (sécurité XSS)
+    json_str = (
+        json_str.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
+    return mark_safe(json_str)
