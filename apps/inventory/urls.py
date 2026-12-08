@@ -20,4 +20,5 @@ urlpatterns = [
     path("fournisseurs/nouveau/", views.SupplierCreateView.as_view(), name="supplier_create"),
     path("fournisseurs/<int:pk>/modifier/", views.SupplierUpdateView.as_view(), name="supplier_update"),
     path("fournisseurs/<int:pk>/supprimer/", views.SupplierDeleteView.as_view(), name="supplier_delete"),
+    path("export/", views.StockItemExportCSVView.as_view(), name="export_csv"),
 ]

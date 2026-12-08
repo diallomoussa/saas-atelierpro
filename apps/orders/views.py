@@ -8,6 +8,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
+from django.views import View
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView
 
@@ -204,3 +205,40 @@ class OrderPDFView(TenantRequiredMixin, ListView):
         filename = f"commande-{order.reference}.pdf"
         response["Content-Disposition"] = f'inline; filename="{filename}"'
         return response
+
+# =====================================================================
+# Export CSV
+# =====================================================================
+from apps.core.csv_export import csv_response
+
+
+class OrderExportCSVView(TenantRequiredMixin, View):
+    """Export CSV de toutes les commandes de l'atelier."""
+
+    def get(self, request, *args, **kwargs):
+        orders = (
+            Order.objects.select_related("client").all().order_by("-order_date")
+        )
+        rows = [
+            [
+                o.reference,
+                o.client.get_full_name(),
+                o.get_status_display(),
+                o.get_priority_display(),
+                o.order_date,
+                o.delivery_date,
+                o.total_amount,
+                o.advance_amount,
+                o.balance_due,
+            ]
+            for o in orders
+        ]
+        return csv_response(
+            filename_base="commandes",
+            headers=[
+                "Référence", "Client", "Statut", "Priorité",
+                "Date commande", "Date livraison",
+                "Total (FCFA)", "Payé (FCFA)", "Solde (FCFA)",
+            ],
+            rows=rows,
+        )

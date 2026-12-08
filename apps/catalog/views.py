@@ -402,3 +402,44 @@ class StockAdjustView(TenantRequiredMixin, View):
         else:
             messages.error(request, "Formulaire invalide.")
         return redirect("catalog:item_detail", pk=item.pk)
+
+# =====================================================================
+# Export CSV des ventes
+# =====================================================================
+from apps.core.csv_export import csv_response
+
+
+class SaleExportCSVView(TenantRequiredMixin, View):
+    """Export CSV de toutes les ventes prêt-à-porter."""
+
+    def get(self, request, *args, **kwargs):
+        sales = (
+            ReadyToWearSale.objects.select_related("client", "sold_by")
+            .prefetch_related("lines__item")
+            .all()
+            .order_by("-sale_date")
+        )
+        rows = []
+        for s in sales:
+            articles = ", ".join(
+                f"{line.item.name} ×{line.quantity}"
+                for line in s.get_lines()
+            )
+            rows.append([
+                s.reference,
+                s.sale_date,
+                s.client_display,
+                s.get_payment_method_display(),
+                s.items_count,
+                articles,
+                s.total_price,
+                s.sold_by.full_name if s.sold_by else "",
+            ])
+        return csv_response(
+            filename_base="ventes",
+            headers=[
+                "Référence", "Date", "Client", "Mode de paiement",
+                "Nb articles", "Détail", "Total (FCFA)", "Vendu par",
+            ],
+            rows=rows,
+        )

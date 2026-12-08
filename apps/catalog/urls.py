@@ -21,6 +21,7 @@ urlpatterns = [
     # Ventes prêt-à-porter
     path("ventes/", views.SaleListView.as_view(), name="sale_list"),
     path("ventes/nouvelle/", views.SaleCreateView.as_view(), name="sale_create"),
+    path("ventes/export/", views.SaleExportCSVView.as_view(), name="sale_export"),
     path("ventes/<int:pk>/", views.SaleDetailView.as_view(), name="sale_detail"),
     path("ventes/<int:pk>/recu/", views.SaleReceiptPDFView.as_view(), name="sale_receipt"),
     path("<int:pk>/stock/ajuster/", views.StockAdjustView.as_view(), name="stock_adjust"),

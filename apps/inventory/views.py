@@ -215,3 +215,37 @@ class SupplierDeleteView(TenantSoftDeleteView):
     def get_success_url(self):
         messages.success(self.request, "Fournisseur archivé.")
         return reverse_lazy("inventory:supplier_list")
+
+# =====================================================================
+# Export CSV
+# =====================================================================
+from apps.core.csv_export import csv_response
+
+
+class StockItemExportCSVView(TenantRequiredMixin, View):
+    """Export CSV de tous les articles en stock."""
+
+    def get(self, request, *args, **kwargs):
+        items = StockItem.objects.select_related("supplier").all().order_by("name")
+        rows = [
+            [
+                item.name,
+                item.get_category_display(),
+                item.get_unit_display(),
+                item.quantity,
+                item.threshold_alert,
+                item.purchase_price,
+                item.supplier.name if item.supplier else "",
+                "Oui" if item.is_low_stock else "Non",
+            ]
+            for item in items
+        ]
+        return csv_response(
+            filename_base="stocks",
+            headers=[
+                "Article", "Catégorie", "Unité",
+                "Quantité", "Seuil d'alerte", "Prix d'achat",
+                "Fournisseur", "En alerte",
+            ],
+            rows=rows,
+        )

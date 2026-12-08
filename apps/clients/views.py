@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from django.db.models import Q
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import (
     CreateView,
     DetailView,
@@ -125,3 +126,36 @@ class ClientDeleteView(TenantSoftDeleteView):
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = "Supprimer le client"
         return ctx
+
+# =====================================================================
+# Export CSV
+# =====================================================================
+from apps.core.csv_export import csv_response
+
+
+class ClientExportCSVView(TenantRequiredMixin, View):
+    """Export CSV de tous les clients de l'atelier."""
+
+    def get(self, request, *args, **kwargs):
+        clients = Client.objects.all().order_by("nom", "prenom")
+        rows = [
+            [
+                c.get_full_name(),
+                c.telephone,
+                c.whatsapp,
+                c.email,
+                c.ville,
+                c.get_genre_display(),
+                c.adresse.replace("\n", " "),
+                c.created_at.date() if c.created_at else None,
+            ]
+            for c in clients
+        ]
+        return csv_response(
+            filename_base="clients",
+            headers=[
+                "Nom complet", "Téléphone", "WhatsApp", "Email",
+                "Ville", "Genre", "Adresse", "Date d'ajout",
+            ],
+            rows=rows,
+        )

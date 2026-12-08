@@ -12,6 +12,9 @@
             <p class="page-subtitle">{{ total_count }} client{{ total_count|pluralize }} enregistré{{ total_count|pluralize }}</p>
         </div>
         <div class="page-actions">
+            <a href="{% url 'clients:export_csv' %}" class="btn-ap-outline">
+                <i class="bi bi-download me-1"></i> Exporter CSV
+            </a>
             <a href="{% url 'clients:create' %}" class="btn-ap-primary">
                 <i class="bi bi-plus-lg me-1"></i> Nouveau client
             </a>
