@@ -514,3 +514,106 @@ class ReadyToWearSaleLine(TenantAwareModel):
     @property
     def line_total(self) -> Decimal:
         return self.quantity * self.unit_price
+
+class Collection(TenantAwareModel):
+    """Collection thématique (Nouveautés, Promotions, Été, Mariage…).
+
+    Deux modes :
+      - `auto_rule = NEW` / `PROMO` / `FEATURED` : produits calculés dynamiquement.
+      - `auto_rule = NONE` : produits choisis manuellement via M2M.
+    """
+
+    class AutoRule(models.TextChoices):
+        NONE = "none", "Manuelle (sélection libre)"
+        NEW = "new", "Nouveautés (30 derniers jours)"
+        PROMO = "promo", "En promotion"
+        FEATURED = "featured", "À la une"
+
+    name = models.CharField("nom", max_length=100)
+    slug = models.SlugField("slug", max_length=120, blank=True, db_index=True)
+    description = models.TextField("description", blank=True)
+    cover_image = models.ImageField(
+        "image de couverture",
+        upload_to="catalog/collections/",
+        blank=True,
+        null=True,
+    )
+    auto_rule = models.CharField(
+        "règle automatique",
+        max_length=20,
+        choices=AutoRule.choices,
+        default=AutoRule.NONE,
+    )
+    products = models.ManyToManyField(
+        ReadyToWearItem,
+        blank=True,
+        related_name="collections",
+        verbose_name="produits (si manuelle)",
+    )
+    order = models.PositiveIntegerField("ordre d'affichage", default=0)
+    is_active = models.BooleanField("active", default=True, db_index=True)
+
+    class Meta:
+        verbose_name = "collection"
+        verbose_name_plural = "collections"
+        ordering = ["order", "name"]
+        unique_together = [("tenant", "slug")]
+        indexes = [
+            models.Index(fields=["tenant", "is_active", "order"]),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            from django.utils.text import slugify
+
+            base = slugify(self.name)[:120] or "collection"
+            slug = base
+            counter = 1
+            while Collection.all_objects.filter(
+                tenant=self.tenant, slug=slug
+            ).exclude(pk=self.pk).exists():
+                counter += 1
+                slug = f"{base}-{counter}"
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    def get_products(self):
+        """Retourne les produits de la collection selon la règle."""
+        from datetime import timedelta
+
+        from django.db.models import F, Q
+        from django.utils import timezone
+
+        today = timezone.localdate()
+        base = ReadyToWearItem.all_objects.filter(
+            tenant=self.tenant, is_active=True, is_deleted=False
+        )
+
+        if self.auto_rule == self.AutoRule.NEW:
+            return base.filter(
+                Q(is_new_until__gte=today)
+                | Q(created_at__date__gte=today - timedelta(days=30))
+            ).order_by("-created_at")
+
+        if self.auto_rule == self.AutoRule.PROMO:
+            return base.filter(
+                promotional_price__isnull=False,
+                promotional_price__lt=F("price"),
+            ).order_by("-created_at")
+
+        if self.auto_rule == self.AutoRule.FEATURED:
+            return base.filter(is_featured=True).order_by("-created_at")
+
+        # Manuelle : produits M2M
+        # On passe par all_objects car self.products (related manager) utilise
+        # TenantManager qui renvoie qs.none() hors contexte tenant (tests, tâches).
+        return ReadyToWearItem.all_objects.filter(
+            collections=self, is_active=True, is_deleted=False
+        ).order_by("-created_at")
+
+    @property
+    def products_count(self) -> int:
+        return self.get_products().count()

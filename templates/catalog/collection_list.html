@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Collections — AtelierPro{% endblock %}
+{% block page_title %}Collections{% endblock %}
+
+{% block content %}
+<div class="ap-page-header">
+    <div class="header-row">
+        <div>
+            <div class="page-eyebrow">Catalogue</div>
+            <h1>Collections</h1>
+            <p class="page-subtitle">Regroupez vos produits par thème</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'catalog:collection_create' %}" class="btn-ap-primary">
+                <i class="bi bi-plus-lg me-1"></i> Nouvelle collection
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if collections %}
+<div class="ap-table-card">
+    <table class="ap-table">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Type</th>
+                <th>Produits</th>
+                <th>Statut</th>
+                <th class="cell-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in collections %}
+            <tr>
+                <td class="cell-primary">{{ c.name }}</td>
+                <td>
+                    <span class="ap-badge ap-badge-neutral">{{ c.get_auto_rule_display }}</span>
+                </td>
+                <td class="mono">{{ c.products_count_computed }}</td>
+                <td>
+                    {% if c.is_active %}
+                    <span class="ap-badge ap-badge-success">Active</span>
+                    {% else %}
+                    <span class="ap-badge ap-badge-neutral">Inactive</span>
+                    {% endif %}
+                </td>
+                <td class="cell-actions">
+                    <a href="{% url 'catalog:public_collection_detail' request.tenant.slug c.slug %}" target="_blank" class="btn-icon" title="Voir publique">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                    <a href="{% url 'catalog:collection_update' c.pk %}" class="btn-icon" title="Modifier">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'catalog:collection_delete' c.pk %}" class="btn-icon btn-icon-danger" title="Archiver">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="ap-card">
+    <div class="ap-placeholder">
+        <i class="bi bi-collection"></i>
+        <h3>Aucune collection</h3>
+        <p>Les collections automatiques (Nouveautés, Promotions, À la une) sont créées à la première visite.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

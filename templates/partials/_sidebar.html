@@ -64,6 +64,10 @@
                 <i class="bi bi-tags"></i>
                 <span>Prêt-à-porter</span>
             </a>
+            <a href="{% url 'catalog:collection_list' %}" class="sidebar-link {% if 'collection' in request.resolver_match.url_name|default:'' %}active{% endif %}">
+                <i class="bi bi-collection"></i>
+                <span>Collections</span>
+            </a>
             <a href="{% url 'catalog:sale_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'sale_list' or request.resolver_match.url_name == 'sale_detail' or request.resolver_match.url_name == 'sale_create' %}active{% endif %}">
                 <i class="bi bi-cart-check"></i>
                 <span>Ventes</span>

@@ -1,0 +1,49 @@
+{% extends "base_public.html" %}
+{% load static %}
+
+{% block title %}Collections — {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<section class="ap-vitrine-hero">
+    <h1>Nos collections</h1>
+    <p>Explorez nos sélections thématiques.</p>
+    <div class="hero-cta-row">
+        <a href="{% url 'catalog:public_home' tenant.slug %}" class="btn-ap-outline" style="padding: 10px 24px;">
+            <i class="bi bi-arrow-left me-2"></i> Retour à la boutique
+        </a>
+    </div>
+</section>
+
+<section class="ap-vitrine-section">
+    {% if collections %}
+    <div class="ap-collections-grid">
+        {% for c in collections %}
+        <a href="{% url 'catalog:public_collection_detail' tenant.slug c.slug %}" class="ap-collection-card">
+            <div class="ap-collection-card-cover">
+                {% if c.cover_image %}
+                <img src="{{ c.cover_image.url }}" alt="{{ c.name }}" loading="lazy">
+                {% else %}
+                <div class="ap-collection-card-placeholder">
+                    <i class="bi bi-collection"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="ap-collection-card-body">
+                <h3>{{ c.name }}</h3>
+                <p>{{ c.products_count_computed }} produit{{ c.products_count_computed|pluralize }}</p>
+                {% if c.description %}
+                <p class="ap-collection-card-desc">{{ c.description|truncatechars:80 }}</p>
+                {% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="ap-catalog-empty" style="max-width: 480px; margin: 40px auto;">
+        <i class="bi bi-collection"></i>
+        <h3>Aucune collection</h3>
+        <p>Revenez bientôt.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

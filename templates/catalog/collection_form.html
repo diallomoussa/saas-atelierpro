@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'catalog:collection_list' %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour aux collections</span>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <div class="ap-form-card">
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-collection"></i> Informations</h3>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
+                            {{ form.name }}{{ form.name.errors }}
+                        </div>
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                            {{ form.description }}{{ form.description.errors }}
+                        </div>
+                    </div>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.cover_image.id_for_label }}">{{ form.cover_image.label }}</label>
+                            {{ form.cover_image }}{{ form.cover_image.errors }}
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.order.id_for_label }}">{{ form.order.label }}</label>
+                            {{ form.order }}{{ form.order.errors }}
+                        </div>
+                    </div>
+                    <div class="form-check mt-3">
+                        {{ form.is_active }}
+                        <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                            <strong>Collection active</strong> — visible sur la vitrine publique.
+                        </label>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-gear"></i> Type de collection</h3>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.auto_rule.id_for_label }}">{{ form.auto_rule.label }}</label>
+                            {{ form.auto_rule }}{{ form.auto_rule.errors }}
+                            <div class="ap-text-muted small mt-1">
+                                Choisir « Manuelle » pour sélectionner vous-même les produits.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.products.id_for_label }}">{{ form.products.label }}</label>
+                            {{ form.products }}{{ form.products.errors }}
+                            <div class="ap-text-muted small mt-1">
+                                Uniquement utilisé si la règle est « Manuelle ». Maintenir Ctrl/Cmd pour sélectionner plusieurs.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
+                    <a href="{% url 'catalog:collection_list' %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">{{ submit_label }}</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

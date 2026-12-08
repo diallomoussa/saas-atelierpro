@@ -1,11 +1,12 @@
 """Formulaires du catalogue prêt-à-porter."""
 
 from __future__ import annotations
+from collections.abc import Collection
 
 from django import forms
 from django.core.exceptions import ValidationError
 from django.forms.models import inlineformset_factory
-
+from apps.catalog import models as catalog_models
 from apps.catalog.models import ReadyToWearImage, ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine, Subcategory
 from apps.core.forms import BootstrapFormMixin
 
@@ -281,3 +282,30 @@ class PublicCatalogFilterForm(forms.Form):
         self.fields["brand"].choices = [("", "Toutes")] + [
             (b, b) for b in sorted(set(existing_brands))
         ]
+
+class CollectionForm(forms.ModelForm):
+    """Création / édition d'une collection."""
+
+    class Meta:
+        model = catalog_models.Collection
+        fields = (
+            "name",
+            "description",
+            "cover_image",
+            "auto_rule",
+            "products",
+            "order",
+            "is_active",
+        )
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "products": forms.SelectMultiple(attrs={"size": 10}),
+            "order": forms.NumberInput(attrs={"min": 0}),
+        }
+
+    def __init__(self, *args, tenant=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if tenant is not None:
+            self.fields["products"].queryset = ReadyToWearItem.objects.filter(
+                is_active=True
+            ).order_by("name")

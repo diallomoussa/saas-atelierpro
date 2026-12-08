@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.contrib import admin
 from django.utils.html import format_html
 
-from apps.catalog.models import ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine, Subcategory
+from apps.catalog.models import Collection, ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine, Subcategory
 
 
 @admin.register(ReadyToWearItem)
@@ -81,3 +81,13 @@ class SubcategoryAdmin(admin.ModelAdmin):
     readonly_fields = ("slug", "created_at", "updated_at")
     raw_id_fields = ("tenant",)
     ordering = ("category", "order", "name")
+
+@admin.register(Collection)
+class CollectionAdmin(admin.ModelAdmin):
+    list_display = ("name", "auto_rule", "order", "is_active", "tenant")
+    list_filter = ("auto_rule", "is_active", "tenant")
+    search_fields = ("name", "slug")
+    readonly_fields = ("slug", "created_at", "updated_at")
+    raw_id_fields = ("tenant",)
+    filter_horizontal = ("products",)
+    ordering = ("order", "name")

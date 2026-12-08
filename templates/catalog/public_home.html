@@ -76,6 +76,35 @@
     </section>
     {% endif %}
 
+        {# ============ COLLECTIONS ============ #}
+    {% if collections %}
+    <section class="ap-vitrine-section">
+        <div class="ap-vitrine-section-header">
+            <h2><i class="bi bi-collection" style="color: var(--ap-indigo-600);"></i> Nos collections</h2>
+            <a href="{% url 'catalog:public_collection_list' tenant.slug %}" class="ap-vitrine-section-link">
+                Voir tout <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="ap-collections-grid">
+            {% for c in collections %}
+            <a href="{% url 'catalog:public_collection_detail' tenant.slug c.slug %}" class="ap-collection-card">
+                <div class="ap-collection-card-cover">
+                    {% if c.cover_image %}
+                    <img src="{{ c.cover_image.url }}" alt="{{ c.name }}" loading="lazy">
+                    {% else %}
+                    <div class="ap-collection-card-placeholder"><i class="bi bi-collection"></i></div>
+                    {% endif %}
+                </div>
+                <div class="ap-collection-card-body">
+                    <h3>{{ c.name }}</h3>
+                    <p>{{ c.products_count_computed }} produit{{ c.products_count_computed|pluralize }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
     {# ============ CATÉGORIES ============ #}
     {% if categories %}
     <section class="ap-vitrine-section">

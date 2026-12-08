@@ -8,7 +8,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
-from apps.catalog.models import ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine
+from apps.catalog.models import Collection, ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine
 
 logger = logging.getLogger(__name__)
 
@@ -156,3 +156,26 @@ def adjust_stock(
         getattr(adjusted_by, "pk", None),
     )
     return locked
+
+DEFAULT_COLLECTIONS = [
+    {"name": "Nouveautés", "auto_rule": "new", "order": 1},
+    {"name": "Promotions", "auto_rule": "promo", "order": 2},
+    {"name": "À la une", "auto_rule": "featured", "order": 3},
+]
+
+
+def ensure_default_collections(tenant) -> None:
+    """Crée les 3 collections automatiques par défaut (idempotent)."""
+    from django.utils.text import slugify
+
+    for data in DEFAULT_COLLECTIONS:
+        slug = slugify(data["name"])
+        Collection.all_objects.get_or_create(
+            tenant=tenant,
+            slug=slug,
+            defaults={
+                "name": data["name"],
+                "auto_rule": data["auto_rule"],
+                "order": data["order"],
+            },
+        )

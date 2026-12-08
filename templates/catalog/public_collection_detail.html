@@ -1,0 +1,39 @@
+{% extends "base_public.html" %}
+{% load static %}
+
+{% block title %}{{ collection.name }} — {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<section class="ap-vitrine-hero" style="padding-bottom: 24px;">
+    <h1>{{ collection.name }}</h1>
+    {% if collection.description %}
+    <p>{{ collection.description }}</p>
+    {% endif %}
+    <div class="hero-cta-row">
+        <a href="{% url 'catalog:public_collection_list' tenant.slug %}" class="btn-ap-outline" style="padding: 10px 24px;">
+            <i class="bi bi-arrow-left me-2"></i> Toutes les collections
+        </a>
+    </div>
+</section>
+
+<section style="max-width: 1400px; margin: 0 auto; padding: 24px;">
+    {% if items %}
+    {% include "catalog/partials/_product_grid.html" with items=items %}
+    {% else %}
+    <div class="ap-catalog-empty" style="max-width: 480px; margin: 40px auto;">
+        <i class="bi bi-box-seam"></i>
+        <h3>Collection vide</h3>
+        <p>Aucun produit dans cette collection pour le moment.</p>
+        <a href="{% url 'catalog:public_home' tenant.slug %}" class="btn-ap-primary mt-3">
+            Découvrir la boutique
+        </a>
+    </div>
+    {% endif %}
+</section>
+
+{% include "catalog/partials/_quick_view_modal.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/public_catalog.js' %}"></script>
+{% endblock %}

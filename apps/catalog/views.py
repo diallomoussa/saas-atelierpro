@@ -339,6 +339,15 @@ class PublicHomeView(TemplateView):
             for c in categories_data
         ]
 
+        # Collections actives (pour la section « Nos collections »)
+        collections = list(
+            Collection.all_objects.filter(
+                tenant=tenant, is_active=True, is_deleted=False
+            ).order_by("order", "name")[:6]
+        )
+        for c in collections:
+            c.products_count_computed = c.products_count
+
         ctx.update({
             "tenant": tenant,
             "page_title": f"Boutique — {tenant.name}",
@@ -349,6 +358,7 @@ class PublicHomeView(TemplateView):
             "popular_items": popular_items,
             "categories": categories,
             "has_products": base_qs.exists(),
+            "collections": collections,
         })
         return ctx
 
@@ -764,5 +774,156 @@ class PublicFavoriteListView(TemplateView):
             "items": favorite_items,
             "favorites_count": len(favorite_items),
             "favorite_ids": favorite_ids,
+        })
+        return ctx
+
+# =====================================================================
+# Collections — Dashboard (CRUD)
+# =====================================================================
+from apps.catalog.forms import CollectionForm
+from apps.catalog.models import Collection
+from apps.catalog.services import ensure_default_collections
+
+
+class CollectionListView(TenantRequiredMixin, ListView):
+    """Liste des collections de l'atelier."""
+
+    model = Collection
+    template_name = "catalog/collection_list.html"
+    context_object_name = "collections"
+    paginate_by = 30
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.tenant is not None:
+            ensure_default_collections(request.tenant)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return Collection.objects.all().order_by("order", "name")
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Collections"
+        # Ajouter le compteur de produits à chaque collection
+        for c in ctx["collections"]:
+            c.products_count_computed = c.products_count
+        return ctx
+
+
+class CollectionCreateView(TenantFormMixin, CreateView):
+    model = Collection
+    form_class = CollectionForm
+    template_name = "catalog/collection_form.html"
+    success_url = reverse_lazy("catalog:collection_list")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["tenant"] = self.request.tenant
+        return kwargs
+
+    def form_valid(self, form):
+        messages.success(self.request, "Collection créée.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = "Nouvelle collection"
+        ctx["submit_label"] = "Créer"
+        return ctx
+
+
+class CollectionUpdateView(TenantFormMixin, UpdateView):
+    model = Collection
+    form_class = CollectionForm
+    template_name = "catalog/collection_form.html"
+    success_url = reverse_lazy("catalog:collection_list")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["tenant"] = self.request.tenant
+        return kwargs
+
+    def form_valid(self, form):
+        messages.success(self.request, "Collection mise à jour.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["page_title"] = f"Modifier « {self.object.name} »"
+        ctx["submit_label"] = "Enregistrer"
+        return ctx
+
+
+class CollectionDeleteView(TenantSoftDeleteView):
+    model = Collection
+    template_name = "catalog/collection_confirm_delete.html"
+
+    def get_success_url(self):
+        messages.success(self.request, "Collection archivée.")
+        return reverse_lazy("catalog:collection_list")
+
+
+# =====================================================================
+# Collections — Public
+# =====================================================================
+class PublicCollectionListView(TemplateView):
+    """Liste des collections publiques."""
+
+    template_name = "catalog/public_collection_list.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.tenant = get_object_or_404(Tenant, slug=kwargs["tenant_slug"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        tenant = self.tenant
+        ensure_default_collections(tenant)
+        collections = Collection.all_objects.filter(
+            tenant=tenant, is_active=True, is_deleted=False
+        ).order_by("order", "name")
+
+        # Annoter avec le compte de produits
+        collections_list = []
+        for c in collections:
+            c.products_count_computed = c.products_count
+            collections_list.append(c)
+
+        ctx.update({
+            "tenant": tenant,
+            "page_title": f"Collections — {tenant.name}",
+            "collections": collections_list,
+        })
+        return ctx
+
+
+class PublicCollectionDetailView(TemplateView):
+    """Page publique d'une collection."""
+
+    template_name = "catalog/public_collection_detail.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.tenant = get_object_or_404(Tenant, slug=kwargs["tenant_slug"])
+        self.collection = get_object_or_404(
+            Collection.all_objects.filter(
+                tenant=self.tenant, is_active=True, is_deleted=False
+            ),
+            slug=kwargs["collection_slug"],
+        )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        tenant = self.tenant
+        collection = self.collection
+
+        items = list(collection.get_products())
+
+        ctx.update({
+            "tenant": tenant,
+            "collection": collection,
+            "items": items,
+            "page_title": f"{collection.name} — {tenant.name}",
+            "favorite_ids": _get_favorites(self.request.session, tenant),
         })
         return ctx
