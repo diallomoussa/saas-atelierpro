@@ -51,17 +51,41 @@
             </h1>
             <p style="color: var(--ap-text-muted); font-size: 0.95rem; margin: 0 0 24px;">
                 {{ item.get_category_display }}
+                {% if item.subcategory %}· {{ item.subcategory.name }}{% endif %}
+                {% if item.brand %}· <span style="color: var(--ap-brass-600); font-weight: 600;">{{ item.brand }}</span>{% endif %}
             </p>
 
-            <div style="background: linear-gradient(135deg, var(--ap-indigo-50), #f0f4ff); border-radius: var(--ap-radius-lg); padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: baseline; gap: 6px;">
-                <span style="font-family: var(--ap-font-mono); font-size: 2rem; font-weight: 700; color: var(--ap-indigo-700); letter-spacing: -0.02em;">
-                    {{ item.price|floatformat:0 }}
-                </span>
-                <span style="font-size: 0.9rem; color: var(--ap-text-muted); font-weight: 500;">FCFA</span>
-                {% if item.is_purchasable %}
-                <span class="ap-badge ap-badge-success ms-auto">En stock</span>
+            <div style="background: linear-gradient(135deg, var(--ap-indigo-50), #f0f4ff); border-radius: var(--ap-radius-lg); padding: 20px 24px; margin-bottom: 24px;">
+                {% if item.is_on_promotion %}
+                <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                    <span style="text-decoration: line-through; color: var(--ap-text-muted); font-family: var(--ap-font-mono); font-size: 1rem;">
+                        {{ item.price|floatformat:0 }} F
+                    </span>
+                    <span class="ap-badge ap-badge-danger">-{{ item.has_discount }}%</span>
+                </div>
+                <div style="display: flex; align-items: baseline; gap: 6px;">
+                    <span style="font-family: var(--ap-font-mono); font-size: 2rem; font-weight: 700; color: var(--ap-success); letter-spacing: -0.02em;">
+                        {{ item.promotional_price|floatformat:0 }}
+                    </span>
+                    <span style="font-size: 0.9rem; color: var(--ap-text-muted); font-weight: 500;">FCFA</span>
+                    {% if item.is_purchasable %}
+                    <span class="ap-badge ap-badge-success ms-auto">En stock</span>
+                    {% else %}
+                    <span class="ap-badge ap-badge-warning ms-auto">Épuisé</span>
+                    {% endif %}
+                </div>
                 {% else %}
-                <span class="ap-badge ap-badge-warning ms-auto">Épuisé</span>
+                <div style="display: flex; align-items: baseline; gap: 6px;">
+                    <span style="font-family: var(--ap-font-mono); font-size: 2rem; font-weight: 700; color: var(--ap-indigo-700); letter-spacing: -0.02em;">
+                        {{ item.price|floatformat:0 }}
+                    </span>
+                    <span style="font-size: 0.9rem; color: var(--ap-text-muted); font-weight: 500;">FCFA</span>
+                    {% if item.is_purchasable %}
+                    <span class="ap-badge ap-badge-success ms-auto">En stock</span>
+                    {% else %}
+                    <span class="ap-badge ap-badge-warning ms-auto">Épuisé</span>
+                    {% endif %}
+                </div>
                 {% endif %}
             </div>
 

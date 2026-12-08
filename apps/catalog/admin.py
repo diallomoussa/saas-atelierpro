@@ -5,34 +5,21 @@ from __future__ import annotations
 from django.contrib import admin
 from django.utils.html import format_html
 
-from apps.catalog.models import ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine
+from apps.catalog.models import ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine, Subcategory
 
 
 @admin.register(ReadyToWearItem)
 class ReadyToWearItemAdmin(admin.ModelAdmin):
     list_display = (
-        "thumbnail",
-        "name",
-        "tenant",
-        "category",
-        "price",
-        "stock_quantity",
-        "stock_alert_threshold",
-        "price_display",
-        "is_available",
-        "is_active",
-        "is_featured",
-        "created_at",
-        "tenant",
+        "name", "category", "subcategory", "brand",
+        "price", "promotional_price", "stock_quantity",
+        "is_available", "is_active", "is_featured", "tenant",
     )
     list_filter = (
-        "category",
-        "is_available",
-        "is_active",
-        "is_featured",
-        "tenant",
+        "category", "subcategory", "brand",
+        "is_available", "is_active", "is_featured", "tenant",
     )
-    search_fields = ("name", "description", "tags", "tenant__name")
+    search_fields = ("name", "description", "tags", "brand")
     readonly_fields = ("slug", "created_at", "updated_at", "preview_image")
     raw_id_fields = ("tenant",)
     list_editable = ("is_active", "is_featured")
@@ -85,3 +72,12 @@ class ReadyToWearSaleAdmin(admin.ModelAdmin):
     raw_id_fields = ("tenant", "client", "sold_by")
     date_hierarchy = "sale_date"
     inlines = [ReadyToWearSaleLineInline]
+
+@admin.register(Subcategory)
+class SubcategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "category", "order", "tenant")
+    list_filter = ("category", "tenant")
+    search_fields = ("name", "slug")
+    readonly_fields = ("slug", "created_at", "updated_at")
+    raw_id_fields = ("tenant",)
+    ordering = ("category", "order", "name")

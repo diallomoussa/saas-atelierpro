@@ -26,17 +26,14 @@
             {% if images_formset.non_form_errors %}
             <div class="ap-alert ap-alert-error mb-3">
                 <i class="bi bi-x-circle-fill"></i>
-                <div>
-                    <strong>Erreurs galerie :</strong><br>
-                    {% for e in images_formset.non_form_errors %}{{ e }}<br>{% endfor %}
-                </div>
+                <div>{% for e in images_formset.non_form_errors %}{{ e }}<br>{% endfor %}</div>
             </div>
             {% endif %}
 
             <div class="ap-form-card">
-                {# --- Section : Informations générales --- #}
+                {# --- Section : Identité --- #}
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-tag"></i> Informations générales</h3>
+                    <h3><i class="bi bi-tag"></i> Identité</h3>
                     <div class="ap-form-row">
                         <div style="grid-column: span 2;">
                             <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
@@ -46,22 +43,20 @@
                     </div>
                     <div class="ap-form-row">
                         <div>
-                            <label class="form-label" for="{{ form.price.id_for_label }}">{{ form.price.label }} (FCFA) *</label>
-                            {{ form.price }}
-                            {{ form.price.errors }}
-                        </div>
-                        <div>
                             <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
                             {{ form.category }}
                             {{ form.category.errors }}
                         </div>
-                    </div>
-                    <div class="ap-form-row full">
                         <div>
-                            <label class="form-label" for="{{ form.image.id_for_label }}">{{ form.image.label }} *</label>
-                            {{ form.image }}
-                            {{ form.image.errors }}
-                            <div class="ap-text-muted small mt-1">Image de couverture. Recommandé : 1200×1200 px, JPG ou PNG, max 5 Mo.</div>
+                            <label class="form-label" for="{{ form.subcategory.id_for_label }}">{{ form.subcategory.label }}</label>
+                            {{ form.subcategory }}
+                            {{ form.subcategory.errors }}
+                            <div class="ap-text-muted small mt-1">Créer des sous-catégories dans l'admin si besoin.</div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.brand.id_for_label }}">{{ form.brand.label }}</label>
+                            {{ form.brand }}
+                            {{ form.brand.errors }}
                         </div>
                     </div>
                     <div class="ap-form-row full">
@@ -76,32 +71,115 @@
                             <label class="form-label" for="{{ form.tags.id_for_label }}">{{ form.tags.label }}</label>
                             {{ form.tags }}
                             {{ form.tags.errors }}
-                            <div class="ap-text-muted small mt-1">Mots-clés séparés par des virgules (ex. wax, brodé, cérémonie).</div>
+                            <div class="ap-text-muted small mt-1">Mots-clés séparés par des virgules.</div>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- Section : Prix --- #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-cash-coin"></i> Prix</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.price.id_for_label }}">{{ form.price.label }} *</label>
+                            {{ form.price }}
+                            {{ form.price.errors }}
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.promotional_price.id_for_label }}">{{ form.promotional_price.label }}</label>
+                            {{ form.promotional_price }}
+                            {{ form.promotional_price.errors }}
+                            <div class="ap-text-muted small mt-1">Doit être inférieur au prix normal.</div>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- Section : Image principale --- #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-image"></i> Image principale</h3>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.image.id_for_label }}">{{ form.image.label }} *</label>
+                            {{ form.image }}
+                            {{ form.image.errors }}
                         </div>
                     </div>
                 </div>
 
                 {# --- Section : Visibilité --- #}
                 <div class="ap-form-section">
-                    <h3><i class="bi bi-eye"></i> Visibilité et disponibilité</h3>
+                    <h3><i class="bi bi-eye"></i> Visibilité</h3>
                     <div class="d-flex flex-column gap-3">
                         <div class="form-check">
                             {{ form.is_active }}
                             <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
-                                <strong>Visible sur la vitrine publique</strong> — décocher pour masquer totalement l'article.
+                                <strong>Visible sur la vitrine publique</strong>
                             </label>
                         </div>
                         <div class="form-check">
                             {{ form.is_available }}
                             <label class="form-check-label" for="{{ form.is_available.id_for_label }}">
-                                <strong>Disponible en stock</strong> — décocher si épuisé (restera visible mais grisé).
+                                <strong>Disponible en stock</strong>
                             </label>
                         </div>
                         <div class="form-check">
                             {{ form.is_featured }}
                             <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">
-                                <strong>Mettre à la une</strong> — apparaîtra en premier sur la vitrine.
+                                <strong>Mettre à la une</strong>
                             </label>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- Section : Nouveauté --- #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-stars"></i> Nouveauté</h3>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.is_new_until.id_for_label }}">{{ form.is_new_until.label }}</label>
+                            {{ form.is_new_until }}
+                            {{ form.is_new_until.errors }}
+                            <div class="ap-text-muted small mt-1">Vide = détection auto (7 jours après création).</div>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- Section : Préparation déclinaisons (P.9) --- #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-layers"></i> Options avancées</h3>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="form-check">
+                            {{ form.has_sizes }}
+                            <label class="form-check-label" for="{{ form.has_sizes.id_for_label }}">
+                                <strong>Proposer des tailles</strong> — active les déclinaisons par taille (XS, S, M, L, XL…)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            {{ form.has_colors }}
+                            <label class="form-check-label" for="{{ form.has_colors.id_for_label }}">
+                                <strong>Proposer des couleurs</strong> — active les déclinaisons par couleur
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- Section : SEO --- #}
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-google"></i> Référencement (SEO)</h3>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.meta_title.id_for_label }}">{{ form.meta_title.label }}</label>
+                            {{ form.meta_title }}
+                            {{ form.meta_title.errors }}
+                            <div class="ap-text-muted small mt-1">60 caractères max. Vide = nom du produit.</div>
+                        </div>
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.meta_description.id_for_label }}">{{ form.meta_description.label }}</label>
+                            {{ form.meta_description }}
+                            {{ form.meta_description.errors }}
+                            <div class="ap-text-muted small mt-1">160 caractères max. Affiché dans Google.</div>
                         </div>
                     </div>
                 </div>
@@ -110,7 +188,7 @@
                 <div class="ap-form-section">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h3 class="mb-0"><i class="bi bi-images"></i> Galerie d'images</h3>
-                        <button type="button" class="btn-ap-outline btn-sm" id="addImageBtn" style="padding:6px 14px; font-size:0.82rem;">
+                        <button type="button" class="btn-ap-outline btn-sm" id="addImageBtn">
                             <i class="bi bi-plus-lg me-1"></i> Ajouter une image
                         </button>
                     </div>
@@ -140,7 +218,7 @@
                                 </div>
                                 <div class="col-12 col-md-3 text-end">
                                     {% if images_formset.can_delete %}{{ f.DELETE }}{% endif %}
-                                    <button type="button" class="btn-icon btn-icon-danger remove-image" title="Supprimer cette image">
+                                    <button type="button" class="btn-icon btn-icon-danger remove-image" title="Supprimer">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>

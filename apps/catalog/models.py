@@ -9,6 +9,57 @@ from django.utils.text import slugify
 
 from apps.core.models import TenantAwareModel
 
+class Subcategory(TenantAwareModel):
+    """Sous-catégorie d'article prêt-à-porter (ex. Robe → Robe de soirée).
+
+    Chaque sous-catégorie appartient à une catégorie principale
+    (`ReadyToWearItem.Category`) et à un tenant.
+    """
+
+    category = models.CharField(
+        "catégorie principale",
+        max_length=20,
+        choices=[
+            ("boubou", "Boubou"),
+            ("robe", "Robe"),
+            ("chemise", "Chemise"),
+            ("pantalon", "Pantalon"),
+            ("ensemble", "Ensemble"),
+            ("accessoire", "Accessoire"),
+            ("autre", "Autre"),
+        ],
+        db_index=True,
+    )
+    name = models.CharField("nom", max_length=80)
+    slug = models.SlugField("slug", max_length=100, blank=True, db_index=True)
+    order = models.PositiveIntegerField("ordre", default=0)
+
+    class Meta:
+        verbose_name = "sous-catégorie"
+        verbose_name_plural = "sous-catégories"
+        ordering = ["category", "order", "name"]
+        unique_together = [("tenant", "category", "slug")]
+        indexes = [
+            models.Index(fields=["tenant", "category"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_category_display()} — {self.name}"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            from django.utils.text import slugify
+
+            base = slugify(self.name)[:100] or "sous-categorie"
+            slug = base
+            counter = 1
+            while Subcategory.all_objects.filter(
+                tenant=self.tenant, category=self.category, slug=slug
+            ).exclude(pk=self.pk).exists():
+                counter += 1
+                slug = f"{base}-{counter}"
+            self.slug = slug
+        super().save(*args, **kwargs)
 
 class ReadyToWearItem(TenantAwareModel):
     """Article prêt-à-porter exposé sur la vitrine publique d'un atelier.
@@ -78,6 +129,63 @@ class ReadyToWearItem(TenantAwareModel):
         max_length=200,
         blank=True,
         help_text="Mots-clés séparés par des virgules (ex. wax, brodé, cérémonie).",
+    )
+    subcategory = models.ForeignKey(
+        Subcategory,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="items",
+        verbose_name="sous-catégorie",
+    )
+    brand = models.CharField(
+        "marque",
+        max_length=80,
+        blank=True,
+        help_text="Nom de la marque (optionnel — laisser vide si c'est votre propre création).",
+    )
+    promotional_price = models.DecimalField(
+        "prix promotionnel (FCFA)",
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Prix réduit. Laisser vide si pas de promotion en cours.",
+    )
+    meta_title = models.CharField(
+        "titre SEO",
+        max_length=60,
+        blank=True,
+        help_text="Titre affiché dans Google (60 caractères max). Vide = nom du produit.",
+    )
+    meta_description = models.CharField(
+        "description SEO",
+        max_length=160,
+        blank=True,
+        help_text="Description affichée dans Google (160 caractères max).",
+    )
+    views_count = models.PositiveIntegerField(
+        "nombre de vues",
+        default=0,
+        db_index=True,
+        editable=False,
+        help_text="Incrémenté automatiquement à chaque visite de la fiche publique.",
+    )
+    is_new_until = models.DateField(
+        "nouveau jusqu'au",
+        null=True,
+        blank=True,
+        help_text="Badge « Nouveau » actif jusqu'à cette date. Vide = détection auto (7 jours).",
+    )
+    has_sizes = models.BooleanField(
+        "proposer des tailles",
+        default=False,
+        help_text="Activer pour proposer des tailles (XS, S, M, L, XL…).",
+    )
+    has_colors = models.BooleanField(
+        "proposer des couleurs",
+        default=False,
+        help_text="Activer pour proposer des couleurs (rouge, bleu…).",
     )
     stock_quantity = models.IntegerField(
         "quantité en stock",
@@ -164,11 +272,40 @@ class ReadyToWearItem(TenantAwareModel):
 
     @property
     def is_new(self) -> bool:
-        """Marque les articles ajoutés dans les 7 derniers jours."""
+        """Vrai si le produit est nouveau.
+
+        Priorité :
+          1. Si `is_new_until` est défini et >= aujourd'hui → vrai.
+          2. Sinon, fallback sur la détection auto (< 7 jours depuis création).
+        """
+        today = timezone.localdate()
+        if self.is_new_until:
+            return self.is_new_until >= today
         if not self.created_at:
             return False
         delta = timezone.now() - self.created_at
         return delta.days < 7
+
+    @property
+    def effective_price(self):
+        """Prix affiché : promo si définie, sinon prix normal."""
+        return self.promotional_price if self.is_on_promotion else self.price
+
+    @property
+    def is_on_promotion(self) -> bool:
+        """Vrai si un prix promotionnel valide est défini."""
+        return (
+            self.promotional_price is not None
+            and self.promotional_price < self.price
+        )
+
+    @property
+    def has_discount(self) -> bool:
+        """Pourcentage de réduction (arrondi à l'entier)."""
+        if not self.is_on_promotion or not self.price:
+            return 0
+        discount = (1 - (self.promotional_price / self.price)) * 100
+        return round(discount)
     @property
     def is_low_stock(self) -> bool:
         """True si le stock est sous le seuil d'alerte (>0)."""

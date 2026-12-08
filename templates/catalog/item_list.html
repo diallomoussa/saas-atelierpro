@@ -97,12 +97,29 @@
                 {% if item.is_new %}
                 <span class="ap-badge ap-badge-info">Nouveau</span>
                 {% endif %}
+
+                {# ✅ Badge promotion — ajouté après les badges existants #}
+                {% if item.is_on_promotion %}
+                <span class="ap-badge ap-badge-danger">-{{ item.has_discount }}%</span>
+                {% endif %}
             </div>
         </div>
         <div class="ap-catalog-card-body">
             <div class="ap-catalog-card-category">{{ item.get_category_display }}</div>
             <h3 class="ap-catalog-card-title">{{ item.name }}</h3>
-            <div class="ap-catalog-card-price">{{ item.price|floatformat:0 }} <small>FCFA</small></div>
+
+            {# ✅ Prix avec promotion #}
+            <div class="ap-catalog-card-price">
+                {% if item.is_on_promotion %}
+                <span style="text-decoration: line-through; color: var(--ap-text-muted); font-size: 0.8rem; font-weight: 400; margin-right: 6px;">
+                    {{ item.price|floatformat:0 }}
+                </span>
+                <span style="color: var(--ap-success);">{{ item.promotional_price|floatformat:0 }}</span>
+                <small>FCFA</small>
+                {% else %}
+                {{ item.price|floatformat:0 }} <small>FCFA</small>
+                {% endif %}
+            </div>
 
             {# ✅ Stock — ajouté après le prix #}
             <div class="ap-catalog-card-stock" style="font-size: 0.78rem; color: var(--ap-text-muted); margin-top: 4px;">

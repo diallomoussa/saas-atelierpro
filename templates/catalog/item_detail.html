@@ -18,6 +18,12 @@
             <h2>{{ item.name }}</h2>
             <div class="detail-meta">
                 <span class="ap-badge ap-badge-neutral">{{ item.get_category_display }}</span>
+                {% if item.subcategory %}
+                <span class="ap-badge ap-badge-neutral ms-1">{{ item.subcategory.name }}</span>
+                {% endif %}
+                {% if item.brand %}
+                <span class="ap-badge ap-badge-brass ms-1">{{ item.brand }}</span>
+                {% endif %}
                 {% if item.is_featured %}
                 <span class="ap-badge ap-badge-brass ms-1"><i class="bi bi-star-fill"></i> À la une</span>
                 {% endif %}
@@ -49,9 +55,21 @@
     <div class="detail-info-grid">
         <div class="detail-info-item">
             <div class="detail-info-label">Prix</div>
+            {% if item.is_on_promotion %}
+            <div class="detail-info-value">
+                <span style="text-decoration: line-through; color: var(--ap-text-muted); font-size: 0.9rem; font-family: var(--ap-font-mono);">
+                    {{ item.price|floatformat:0 }} F
+                </span>
+                <span class="mono" style="font-size: 1.3rem; font-weight: 700; color: var(--ap-success); margin-left: 8px;">
+                    {{ item.promotional_price|floatformat:0 }} F
+                </span>
+                <span class="ap-badge ap-badge-danger" style="margin-left: 8px;">-{{ item.has_discount }}%</span>
+            </div>
+            {% else %}
             <div class="detail-info-value mono" style="font-size: 1.3rem; font-weight: 700; color: var(--ap-indigo-700);">
                 {{ item.price|floatformat:0 }} FCFA
             </div>
+            {% endif %}
         </div>
         <div class="detail-info-item">
             <div class="detail-info-label">Disponibilité</div>

@@ -6,7 +6,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.forms.models import inlineformset_factory
 
-from apps.catalog.models import ReadyToWearImage, ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine
+from apps.catalog.models import ReadyToWearImage, ReadyToWearItem, ReadyToWearSale, ReadyToWearSaleLine, Subcategory
 from apps.core.forms import BootstrapFormMixin
 
 
@@ -16,40 +16,68 @@ class ReadyToWearItemForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = ReadyToWearItem
         fields = (
+            # Identité
             "name",
             "category",
-            "price",
-            "image",
+            "subcategory",
+            "brand",
             "description",
             "tags",
+            # Prix
+            "price",
+            "promotional_price",
+            # Image principale
+            "image",
+            # Visibilité
             "is_active",
             "is_available",
             "is_featured",
+            # SEO
+            "meta_title",
+            "meta_description",
+            # Nouveauté
+            "is_new_until",
+            # Préparation P.9
+            "has_sizes",
+            "has_colors",
         )
-        labels = {
-            "price": "Prix (FCFA)",
-            "is_active": "Visible sur la vitrine",
-            "is_available": "Disponible (en stock)",
-            "is_featured": "Mettre à la une",
-        }
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 4}),
-            "tags": forms.TextInput(attrs={"placeholder": "wax, brodé, cérémonie"}),
-            "price": forms.NumberInput(attrs={"min": 0, "step": "100"}),
-        }
-        help_texts = {
-            "price": "Prix de vente en FCFA.",
-            "tags": "Séparez les mots-clés par des virgules.",
-            "is_active": "Décochez pour masquer complètement l'article de la vitrine.",
-            "is_available": "Décochez si l'article est épuisé (il restera visible mais grisé).",
-            "is_featured": "Les articles à la une apparaissent en premier sur la vitrine.",
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "meta_description": forms.Textarea(attrs={"rows": 2}),
+            "is_new_until": forms.DateInput(attrs={"type": "date"}),
         }
 
-    def clean_image(self):
-        image = self.cleaned_data.get("image")
-        if image and image.size > 5 * 1024 * 1024:
-            raise ValidationError("L'image ne doit pas dépasser 5 Mo.")
-        return image
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Filtre des sous-catégories par catégorie si possible
+        category = None
+        if self.is_bound:
+            category = self.data.get("category")
+        elif self.instance.pk:
+            category = self.instance.category
+
+        if category:
+            self.fields["subcategory"].queryset = Subcategory.objects.filter(
+                category=category
+            ).order_by("order", "name")
+        else:
+            self.fields["subcategory"].queryset = Subcategory.objects.none()
+
+    def clean_promotional_price(self):
+        """Vérifie que le prix promo est bien inférieur au prix normal."""
+        promo = self.cleaned_data.get("promotional_price")
+        price = self.cleaned_data.get("price")
+        if promo is not None and price is not None:
+            if promo >= price:
+                raise forms.ValidationError(
+                    "Le prix promotionnel doit être inférieur au prix normal."
+                )
+            if promo < 0:
+                raise forms.ValidationError(
+                    "Le prix promotionnel ne peut pas être négatif."
+                )
+        return promo
 
 class ReadyToWearImageForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
