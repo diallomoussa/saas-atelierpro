@@ -104,6 +104,15 @@
 
     {# -------- GRILLE PRODUITS -------- #}
     <div class="ap-vitrine-grid-col">
+
+        {# ✅ Lien retour — ajouté avant la barre de tri #}
+        <div style="margin-bottom: 16px;">
+            <a href="{% url 'catalog:public_list' tenant.slug %}" class="btn-icon" title="Retour à la boutique">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <span class="ms-2 ap-text-muted small">Retour à la boutique</span>
+        </div>
+
         {# Barre de tri desktop #}
         <div class="ap-vitrine-toolbar-desktop">
             <span class="ap-text-muted small">{{ total_results }} produit{{ total_results|pluralize }}</span>
@@ -118,49 +127,8 @@
         </div>
 
         {% if items %}
-        <div class="ap-catalog-grid">
-            {% for item in items %}
-            <a href="{% url 'catalog:public_detail' tenant.slug item.pk %}" class="ap-catalog-card" style="text-decoration: none; color: inherit;">
-                <div class="ap-catalog-card-image">
-                    {% if item.primary_image %}
-                        <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" loading="lazy">
-                    {% else %}
-                        <div class="ap-catalog-card-image-placeholder"><i class="bi bi-image"></i></div>
-                    {% endif %}
-                    {% if item.is_featured %}
-                    <span class="ap-catalog-card-featured"><i class="bi bi-star-fill"></i> À la une</span>
-                    {% endif %}
-                    {% if item.is_on_promotion %}
-                    <span class="ap-catalog-card-featured" style="background: var(--ap-danger); left: auto; right: 10px;">-{{ item.has_discount }}%</span>
-                    {% endif %}
-                </div>
-                <div class="ap-catalog-card-body">
-                    <div class="ap-catalog-card-category">{{ item.get_category_display }}</div>
-                    <h3 class="ap-catalog-card-title">{{ item.name }}</h3>
-                    <div class="ap-catalog-card-price">
-                        {% if item.is_on_promotion %}
-                        <span style="text-decoration: line-through; color: var(--ap-text-muted); font-size: 0.8rem; font-weight: 400; margin-right: 6px;">
-                            {{ item.price|floatformat:0 }}
-                        </span>
-                        <span style="color: var(--ap-success);">{{ item.promotional_price|floatformat:0 }}</span>
-                        <small>FCFA</small>
-                        {% else %}
-                        {{ item.price|floatformat:0 }} <small>FCFA</small>
-                        {% endif %}
-                    </div>
-                    <div style="font-size: 0.78rem; color: var(--ap-text-muted); margin-top: 4px;">
-                        {% if item.is_purchasable %}
-                        <i class="bi bi-check-circle-fill me-1" style="color: var(--ap-success);"></i>
-                        <span style="color: var(--ap-success); font-weight: 600;">En stock</span>
-                        {% else %}
-                        <i class="bi bi-x-circle-fill me-1" style="color: var(--ap-warning);"></i>
-                        <span style="color: var(--ap-warning); font-weight: 600;">Épuisé</span>
-                        {% endif %}
-                    </div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
+        {# ✅ Grille externalisée dans un partial #}
+        {% include "catalog/partials/_product_grid.html" with items=items %}
 
         {# Pagination préservant les filtres #}
         {% if is_paginated %}
@@ -231,8 +199,6 @@
 
     // Synchroniser le tri : quand on change le select dans le header desktop,
     // le select dans le sidebar (mobile) doit refléter la même valeur.
-    // Ceci est un confort visuel — les deux selects ont le même `name="sort"`
-    // et le dernier soumis gagne.
     var selects = document.querySelectorAll("select[name='sort']");
     if (selects.length > 1) {
         var first = selects[0];
@@ -244,4 +210,4 @@
     }
 })();
 </script>
-{% endblock %}
+{% endblock %}  

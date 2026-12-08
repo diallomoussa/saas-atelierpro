@@ -257,6 +257,92 @@ class PublicCatalogView(ListView):
 
         return ctx
 
+class PublicHomeView(TemplateView):
+    """Page d'accueil enrichie de la vitrine publique.
+
+    Présente plusieurs sections commerciales :
+      - À la une
+      - Nouveautés
+      - Promotions
+      - Populaires
+      - Catégories
+      - Contact
+    """
+
+    template_name = "catalog/public_home.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.tenant = get_object_or_404(Tenant, slug=kwargs["tenant_slug"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        from datetime import timedelta
+
+        from django.db.models import Count, F, Q
+        from django.utils import timezone
+
+        ctx = super().get_context_data(**kwargs)
+        tenant = self.tenant
+        today = timezone.localdate()
+
+        base_qs = ReadyToWearItem.all_objects.filter(
+            tenant=tenant, is_active=True, is_deleted=False
+        )
+
+        # À la une
+        featured_items = list(
+            base_qs.filter(is_featured=True).order_by("-created_at")[:6]
+        )
+
+        # Nouveautés (is_new_until futur OU créés < 30j)
+        new_items = list(
+            base_qs.filter(
+                Q(is_new_until__gte=today)
+                | Q(created_at__date__gte=today - timedelta(days=30))
+            ).order_by("-created_at")[:6]
+        )
+
+        # Promotions
+        promotions = list(
+            base_qs.filter(
+                promotional_price__isnull=False,
+                promotional_price__lt=F("price"),
+            ).order_by("-created_at")[:6]
+        )
+
+        # Populaires
+        popular_items = list(
+            base_qs.order_by("-views_count", "-created_at")[:6]
+        )
+
+        # Catégories avec compteurs
+        categories_data = (
+            base_qs.values("category")
+            .annotate(total=Count("id"))
+            .order_by("-total")
+        )
+        cat_labels = dict(ReadyToWearItem.Category.choices)
+        categories = [
+            {
+                "key": c["category"],
+                "label": cat_labels.get(c["category"], c["category"]),
+                "count": c["total"],
+            }
+            for c in categories_data
+        ]
+
+        ctx.update({
+            "tenant": tenant,
+            "page_title": f"Boutique — {tenant.name}",
+            "featured_items": featured_items,
+            "new_items": new_items,
+            "promotions": promotions,
+            "popular_items": popular_items,
+            "categories": categories,
+            "has_products": base_qs.exists(),
+        })
+        return ctx
+
 class PublicItemDetailView(DetailView):
     """Fiche produit publique avec galerie."""
 

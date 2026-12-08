@@ -14,7 +14,8 @@ urlpatterns = [
     path("<int:pk>/modifier/", views.ItemUpdateView.as_view(), name="item_update"),
     path("<int:pk>/supprimer/", views.ItemDeleteView.as_view(), name="item_delete"),
     # Routes publiques (visiteurs)
-    path("boutique/<slug:tenant_slug>/", views.PublicCatalogView.as_view(), name="public_list"),
+    path("boutique/<slug:tenant_slug>/", views.PublicHomeView.as_view(), name="public_home"),
+    path("boutique/<slug:tenant_slug>/tous/", views.PublicCatalogView.as_view(), name="public_list"),
     path("boutique/<slug:tenant_slug>/<int:item_pk>/", views.PublicItemDetailView.as_view(), name="public_detail"),
     path("<int:pk>/", views.ItemDetailView.as_view(), name="item_detail"),
 

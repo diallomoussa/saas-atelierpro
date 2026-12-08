@@ -1,0 +1,37 @@
+{# Partial réutilisable : grille de cartes produits #}
+{% if items %}
+<div class="ap-catalog-grid">
+    {% for item in items %}
+    <a href="{% url 'catalog:public_detail' tenant.slug item.pk %}" class="ap-catalog-card" style="text-decoration: none; color: inherit;">
+        <div class="ap-catalog-card-image">
+            {% if item.primary_image %}
+                <img src="{{ item.primary_image.url }}" alt="{{ item.name }}" loading="lazy">
+            {% else %}
+                <div class="ap-catalog-card-image-placeholder"><i class="bi bi-image"></i></div>
+            {% endif %}
+            {% if item.is_featured %}
+            <span class="ap-catalog-card-featured"><i class="bi bi-star-fill"></i> À la une</span>
+            {% endif %}
+            {% if item.is_on_promotion %}
+            <span class="ap-catalog-card-featured" style="background: var(--ap-danger); left: auto; right: 10px;">-{{ item.has_discount }}%</span>
+            {% endif %}
+        </div>
+        <div class="ap-catalog-card-body">
+            <div class="ap-catalog-card-category">{{ item.get_category_display }}</div>
+            <h3 class="ap-catalog-card-title">{{ item.name }}</h3>
+            <div class="ap-catalog-card-price">
+                {% if item.is_on_promotion %}
+                <span style="text-decoration: line-through; color: var(--ap-text-muted); font-size: 0.8rem; font-weight: 400; margin-right: 6px;">
+                    {{ item.price|floatformat:0 }}
+                </span>
+                <span style="color: var(--ap-success);">{{ item.promotional_price|floatformat:0 }}</span>
+                <small>FCFA</small>
+                {% else %}
+                {{ item.price|floatformat:0 }} <small>FCFA</small>
+                {% endif %}
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}

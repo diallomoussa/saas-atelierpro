@@ -5247,3 +5247,182 @@ a.ap-catalog-card {
     font-size: 0.85rem;
     padding: 6px 10px;
 }
+/* ==================================================================
+   41. VITRINE — page d'accueil enrichie (sections)
+   ================================================================== */
+.ap-vitrine-hero .hero-cta-row {
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.ap-vitrine-section {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    border-bottom: 1px solid var(--ap-border);
+}
+.ap-vitrine-section:last-of-type {
+    border-bottom: none;
+}
+
+.ap-vitrine-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.ap-vitrine-section-header h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ap-ink-900);
+    letter-spacing: -0.02em;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.ap-vitrine-section-header h2 i {
+    font-size: 1.2rem;
+}
+.ap-vitrine-section-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ap-indigo-600);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: gap var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-vitrine-section-link:hover {
+    color: var(--ap-indigo-700);
+    text-decoration: none;
+    gap: 8px;
+}
+
+/* Grille catégories */
+.ap-vitrine-categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+}
+.ap-vitrine-category-card {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+    transition: all var(--ap-dur-base) var(--ap-ease);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100px;
+}
+.ap-vitrine-category-card:hover {
+    border-color: var(--ap-indigo-600);
+    box-shadow: var(--ap-shadow-md);
+    transform: translateY(-2px);
+    text-decoration: none;
+    color: inherit;
+}
+.ap-vitrine-category-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ap-ink-900);
+    margin-bottom: 4px;
+}
+.ap-vitrine-category-count {
+    font-size: 0.78rem;
+    color: var(--ap-text-muted);
+}
+
+/* Bloc contact */
+.ap-vitrine-contact-block {
+    background: linear-gradient(135deg, var(--ap-ink-900), var(--ap-indigo-700));
+    color: white;
+    padding: 48px 24px;
+    text-align: center;
+    border-radius: var(--ap-radius-lg);
+    max-width: 1200px;
+    margin: 40px auto;
+    position: relative;
+    overflow: hidden;
+}
+.ap-vitrine-contact-block::after {
+    content: "";
+    position: absolute;
+    right: -80px;
+    top: -80px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,97,0.18), transparent 65%);
+    pointer-events: none;
+}
+.ap-vitrine-contact-block h2 {
+    color: white;
+    font-size: 1.75rem;
+    margin: 0 0 12px;
+    position: relative;
+    z-index: 1;
+}
+.ap-vitrine-contact-block p {
+    color: rgba(255,255,255,0.85);
+    font-size: 1rem;
+    max-width: 600px;
+    margin: 0 auto 24px;
+    position: relative;
+    z-index: 1;
+}
+.ap-vitrine-contact-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+}
+.ap-vitrine-contact-btn {
+    padding: 12px 24px;
+    border-radius: var(--ap-radius);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-vitrine-contact-btn-outline {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.4);
+}
+.ap-vitrine-contact-btn-outline:hover {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    text-decoration: none;
+}
+.ap-vitrine-contact-btn-wa {
+    background: #25d366;
+    color: white;
+    border: 1px solid #25d366;
+}
+.ap-vitrine-contact-btn-wa:hover {
+    background: #20b858;
+    color: white;
+    text-decoration: none;
+}
+.ap-vitrine-contact-address {
+    margin-top: 20px;
+    color: rgba(255,255,255,0.8);
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 1;
+}

@@ -1,0 +1,130 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% load whatsapp_tags %}
+
+{% block title %}Boutique — {{ tenant.name }}{% endblock %}
+
+{% block content %}
+{# ============ HERO ============ #}
+<section class="ap-vitrine-hero">
+    <h1>{{ tenant.name }}</h1>
+    <p>Découvrez notre collection de vêtements prêts-à-porter, confectionnés avec passion et savoir-faire.</p>
+    <div class="hero-cta-row">
+        <a href="{% url 'catalog:public_list' tenant.slug %}" class="btn-ap-primary" style="padding: 12px 28px; font-size: 0.95rem;">
+            <i class="bi bi-grid me-2"></i> Voir tous les produits
+        </a>
+        {% if tenant.tenant_settings.phone %}
+        <a href="{{ tenant.tenant_settings.phone|wa_link:'Bonjour, je souhaite des informations sur vos articles.' }}"
+           target="_blank" rel="noopener" class="btn-ap-outline" style="padding: 12px 28px; font-size: 0.95rem;">
+            <i class="bi bi-whatsapp me-2"></i> Contacter
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+{% if has_products %}
+
+    {# ============ À LA UNE ============ #}
+    {% if featured_items %}
+    <section class="ap-vitrine-section">
+        <div class="ap-vitrine-section-header">
+            <h2><i class="bi bi-star-fill" style="color: var(--ap-brass-500);"></i> À la une</h2>
+            <a href="{% url 'catalog:public_list' tenant.slug %}" class="ap-vitrine-section-link">
+                Voir tout <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% include "catalog/partials/_product_grid.html" with items=featured_items %}
+    </section>
+    {% endif %}
+
+    {# ============ NOUVEAUTÉS ============ #}
+    {% if new_items %}
+    <section class="ap-vitrine-section">
+        <div class="ap-vitrine-section-header">
+            <h2><i class="bi bi-stars" style="color: var(--ap-indigo-600);"></i> Nouveautés</h2>
+            <a href="{% url 'catalog:public_list' tenant.slug %}" class="ap-vitrine-section-link">
+                Voir tout <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% include "catalog/partials/_product_grid.html" with items=new_items %}
+    </section>
+    {% endif %}
+
+    {# ============ PROMOTIONS ============ #}
+    {% if promotions %}
+    <section class="ap-vitrine-section">
+        <div class="ap-vitrine-section-header">
+            <h2><i class="bi bi-tag-fill" style="color: var(--ap-danger);"></i> Promotions</h2>
+            <a href="{% url 'catalog:public_list' tenant.slug %}?promo=yes" class="ap-vitrine-section-link">
+                Voir tout <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% include "catalog/partials/_product_grid.html" with items=promotions %}
+    </section>
+    {% endif %}
+
+    {# ============ POPULAIRES ============ #}
+    {% if popular_items %}
+    <section class="ap-vitrine-section">
+        <div class="ap-vitrine-section-header">
+            <h2><i class="bi bi-fire" style="color: var(--ap-warning);"></i> Les plus populaires</h2>
+            <a href="{% url 'catalog:public_list' tenant.slug %}?sort=popular" class="ap-vitrine-section-link">
+                Voir tout <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% include "catalog/partials/_product_grid.html" with items=popular_items %}
+    </section>
+    {% endif %}
+
+    {# ============ CATÉGORIES ============ #}
+    {% if categories %}
+    <section class="ap-vitrine-section">
+        <div class="ap-vitrine-section-header">
+            <h2><i class="bi bi-grid" style="color: var(--ap-indigo-600);"></i> Nos catégories</h2>
+        </div>
+        <div class="ap-vitrine-categories-grid">
+            {% for cat in categories %}
+            <a href="{% url 'catalog:public_list' tenant.slug %}?category={{ cat.key }}" class="ap-vitrine-category-card">
+                <div class="ap-vitrine-category-name">{{ cat.label }}</div>
+                <div class="ap-vitrine-category-count">{{ cat.count }} produit{{ cat.count|pluralize }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+{% else %}
+
+    {# ============ ÉTAT VIDE ============ #}
+    <section class="ap-vitrine-section">
+        <div class="ap-catalog-empty" style="max-width: 480px; margin: 40px auto;">
+            <i class="bi bi-shop"></i>
+            <h3>Boutique en préparation</h3>
+            <p>Revenez bientôt pour découvrir notre collection.</p>
+        </div>
+    </section>
+
+{% endif %}
+
+{# ============ CONTACT ============ #}
+<section class="ap-vitrine-contact-block">
+    <h2>Une question ?</h2>
+    <p>Notre équipe est disponible pour vous conseiller, prendre vos mesures ou répondre à vos demandes.</p>
+    <div class="ap-vitrine-contact-actions">
+        {% if tenant.tenant_settings.phone %}
+        <a href="tel:{{ tenant.tenant_settings.phone }}" class="ap-vitrine-contact-btn ap-vitrine-contact-btn-outline">
+            <i class="bi bi-telephone"></i> {{ tenant.tenant_settings.phone }}
+        </a>
+        <a href="{{ tenant.tenant_settings.phone|wa_link:'Bonjour, je souhaite des informations.' }}"
+           target="_blank" rel="noopener" class="ap-vitrine-contact-btn ap-vitrine-contact-btn-wa">
+            <i class="bi bi-whatsapp"></i> WhatsApp
+        </a>
+        {% endif %}
+    </div>
+    {% if tenant.tenant_settings.address %}
+    <p class="ap-vitrine-contact-address">
+        <i class="bi bi-geo-alt"></i> {{ tenant.tenant_settings.address }}
+    </p>
+    {% endif %}
+</section>
+{% endblock %}
