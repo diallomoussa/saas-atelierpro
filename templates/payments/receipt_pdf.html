@@ -153,7 +153,13 @@ body {
 
 <div class="header">
     <div class="brand">
-        <h1>{{ tenant.name }}</h1>
+        <div style="display: flex; align-items: center; gap: 8pt; margin-bottom: 3pt;">
+            {% if tenant.tenant_settings.logo %}
+            <img src="{{ tenant.tenant_settings.logo.url }}" alt="{{ tenant.name }}"
+                 style="max-width: 32pt; max-height: 32pt; object-fit: contain;">
+            {% endif %}
+            <h1>{{ tenant.name }}</h1>
+        </div>
         {% if tenant.tenant_settings.address %}
         <div class="sub">{{ tenant.tenant_settings.address|truncatechars:60 }}</div>
         {% endif %}

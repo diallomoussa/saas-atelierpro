@@ -186,7 +186,13 @@ h2 .version {
 
 <div class="header">
     <div class="brand">
-        <h1>{{ tenant.name }}</h1>
+        <div style="display: flex; align-items: center; gap: 10pt; margin-bottom: 4pt;">
+            {% if tenant.tenant_settings.logo %}
+            <img src="{{ tenant.tenant_settings.logo.url }}" alt="{{ tenant.name }}"
+                 style="max-width: 45pt; max-height: 45pt; object-fit: contain;">
+            {% endif %}
+            <h1>{{ tenant.name }}</h1>
+        </div>
         {% if tenant.tenant_settings.address %}
         <div class="sub">{{ tenant.tenant_settings.address|truncatechars:80 }}</div>
         {% endif %}

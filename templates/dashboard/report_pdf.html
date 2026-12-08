@@ -16,15 +16,48 @@
         }
         body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.5; }
 
-        .header-table { width: 100%; border-bottom: 2px solid #1f3a5f; margin-bottom: 20pt; padding-bottom: 10pt; }
-        .header-table td { vertical-align: middle; }
-        .header-logo-cell { width: 90pt; }
-        .logo { max-width: 80pt; max-height: 80pt; width: auto; height: auto; display: block; }
-        .logo-fallback { width: 50pt; height: 50pt; background: #1f3a5f; color: white; font-weight: bold; font-size: 18pt; text-align: center; line-height: 50pt; border-radius: 8pt; }
-        .header-info-cell h1 { margin: 0; font-size: 16pt; color: #1f3a5f; font-weight: bold; }
-        .header-info-cell p { margin: 2pt 0 0 0; font-size: 9pt; color: #6b7280; }
-        .header-meta-cell { text-align: right; font-size: 9pt; color: #6b7280; }
-        .header-meta-cell strong { color: #1f3a5f; font-size: 10pt; }
+        /* ✅ Nouveau header en flex */
+        .header {
+            display: block;
+            border-bottom: 2px solid #1f3a5f;
+            padding-bottom: 10pt;
+            margin-bottom: 20pt;
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 12pt;
+            margin-bottom: 6pt;
+        }
+        .header-top img {
+            max-width: 45pt;
+            max-height: 45pt;
+            object-fit: contain;
+        }
+        .header-top h1 {
+            margin: 0;
+            font-size: 16pt;
+            color: #1f3a5f;
+            font-weight: bold;
+        }
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            font-size: 9pt;
+            color: #6b7280;
+            margin-top: 4pt;
+        }
+        .header-info .contact {
+            line-height: 1.4;
+        }
+        .header-info .meta {
+            text-align: right;
+        }
+        .header-info .meta strong {
+            color: #1f3a5f;
+            font-size: 10pt;
+        }
 
         .doc-title { text-align: center; margin-bottom: 20pt; }
         .doc-title h2 { font-size: 14pt; color: #1f2937; margin: 0; text-transform: uppercase; letter-spacing: 1pt; }
@@ -51,27 +84,29 @@
     </style>
 </head>
 <body>
-    <table class="header-table">
-        <tr>
-            <td class="header-logo-cell">
-                {% if tenant.tenant_settings.logo %}
-                    <img src="{{ request.scheme }}://{{ request.get_host }}{{ tenant.tenant_settings.logo.url }}" class="logo" alt="Logo">
-                {% else %}
-                    <div class="logo-fallback">AP</div>
-                {% endif %}
-            </td>
-            <td class="header-info-cell">
-                <h1>{{ tenant.name }}</h1>
-                {% if tenant.tenant_settings.phone %}<p>Tél : {{ tenant.tenant_settings.phone }}</p>{% endif %}
-                {% if tenant.tenant_settings.address %}<p>{{ tenant.tenant_settings.address|linebreaksbr }}</p>{% endif %}
-            </td>
-            <td class="header-meta-cell">
+
+    {# ✅ Header en flex (remplace la table) #}
+    <div class="header">
+        <div class="header-top">
+            {% if tenant.tenant_settings.logo %}
+            <img src="{{ tenant.tenant_settings.logo.url }}" alt="{{ tenant.name }}">
+            {% else %}
+            <div style="width: 45pt; height: 45pt; background: #1f3a5f; color: white; font-weight: bold; font-size: 16pt; text-align: center; line-height: 45pt; border-radius: 6pt;">AP</div>
+            {% endif %}
+            <h1>{{ tenant.name }} — Rapport d'activité</h1>
+        </div>
+        <div class="header-info">
+            <div class="contact">
+                {% if tenant.tenant_settings.phone %}<div>Tél : {{ tenant.tenant_settings.phone }}</div>{% endif %}
+                {% if tenant.tenant_settings.address %}<div>{{ tenant.tenant_settings.address|linebreaksbr }}</div>{% endif %}
+            </div>
+            <div class="meta">
                 <strong>Rapport d'activité</strong><br>
                 Du {{ data.start_date|date:"d/m/Y" }}<br>
                 au {{ data.end_date|date:"d/m/Y" }}
-            </td>
-        </tr>
-    </table>
+            </div>
+        </div>
+    </div>
 
     <div class="doc-title"><h2>Rapport d'activité</h2></div>
 

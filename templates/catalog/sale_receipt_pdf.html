@@ -37,7 +37,13 @@ body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: #1c1917
 
 <div class="header">
     <div>
-        <h1>{{ tenant.name }}</h1>
+        <div style="display: flex; align-items: center; gap: 8pt; margin-bottom: 3pt;">
+            {% if tenant.tenant_settings.logo %}
+            <img src="{{ tenant.tenant_settings.logo.url }}" alt="{{ tenant.name }}"
+                 style="max-width: 32pt; max-height: 32pt; object-fit: contain;">
+            {% endif %}
+            <h1>{{ tenant.name }}</h1>
+        </div>
         {% if tenant.tenant_settings.address %}<div class="sub">{{ tenant.tenant_settings.address|truncatechars:60 }}</div>{% endif %}
         {% if tenant.tenant_settings.phone %}<div class="sub">Tél. {{ tenant.tenant_settings.phone }}</div>{% endif %}
     </div>
