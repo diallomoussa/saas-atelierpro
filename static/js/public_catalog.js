@@ -67,17 +67,28 @@
             priceHtml = '<div class="ap-quick-price"><span class="ap-quick-price-new">' + data.price_display + '</span></div>';
         }
 
-        // Actions regroupées dans un conteneur flex
-        var whatsappBtn = data.whatsapp_url
-            ? '<a href="' + data.whatsapp_url + '" target="_blank" rel="noopener" class="btn-ap-primary">' +
-              '<i class="bi bi-whatsapp me-2"></i> Commander sur WhatsApp</a>'
-            : "";
+        // ------------------------------------------------------------------
+        // Boutons d'action — styles INLINE (indépendants du CSS)
+        // ------------------------------------------------------------------
+        var actionsHtml = '<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">';
 
-        var actionsHtml =
-            '<div class="ap-quick-actions">' +
-            whatsappBtn +
-            '<a href="' + data.detail_url + '" class="btn-ap-outline">Voir la fiche complète</a>' +
-            '</div>';
+        if (data.whatsapp_url) {
+            actionsHtml +=
+                '<a href="' + data.whatsapp_url + '" target="_blank" rel="noopener" ' +
+                'style="display: block; width: 100%; box-sizing: border-box; text-align: center; ' +
+                'padding: 12px 16px; background: #3b5bdb; border: 1px solid #3b5bdb; color: #ffffff; ' +
+                'border-radius: 8px; font-weight: 500; text-decoration: none; font-size: 0.92rem; line-height: 1.4;">' +
+                '<i class="bi bi-whatsapp" style="margin-right: 8px;"></i>Commander sur WhatsApp</a>';
+        }
+
+        actionsHtml +=
+            '<a href="' + data.detail_url + '" ' +
+            'style="display: block; width: 100%; box-sizing: border-box; text-align: center; ' +
+            'padding: 12px 16px; background: transparent; border: 1px solid #d1d5db; color: #1c1917; ' +
+            'border-radius: 8px; font-weight: 500; text-decoration: none; font-size: 0.92rem; line-height: 1.4;">' +
+            'Voir la fiche complète</a>';
+
+        actionsHtml += '</div>';
 
         quickContent.innerHTML =
             '<div class="modal-header border-0">' +
