@@ -12,7 +12,7 @@ from decimal import Decimal
 from django.db import transaction
 
 from apps.inventory.models import StockItem, StockMovement
-
+from apps.payments.models import Expense
 
 @transaction.atomic
 def record_movement(
@@ -68,3 +68,62 @@ def low_stock_items(tenant) -> list[StockItem]:
             tenant=tenant, is_deleted=False, quantity__lte=F("threshold_alert")
         ).order_by("name")
     )
+
+@transaction.atomic
+def record_stock_entry_with_expense(
+    *,
+    stock_item: StockItem,
+    quantity: Decimal,
+    unit_purchase_price: Decimal | None,
+    create_expense: bool = True,
+    expense_category: str = Expense.Category.FABRIC,
+    reason: str = "",
+    created_by=None,
+) -> StockMovement:
+    """Enregistre une entrée de stock, avec option de créer une dépense.
+
+    Si `create_expense=True`, une `Expense` est créée dans le module comptable
+    et liée au mouvement. Le montant total est calculé automatiquement
+    (quantity × unit_purchase_price).
+
+    Tout est exécuté dans une transaction atomique : si l'un des enregistrements
+    échoue, rien n'est persisté.
+    """
+    if quantity <= 0:
+        raise ValueError("La quantité doit être strictement positive.")
+
+    if create_expense and (unit_purchase_price is None or unit_purchase_price < 0):
+        raise ValueError(
+            "Un prix d'achat unitaire est requis pour créer une dépense."
+        )
+
+    # 1) Créer la dépense si demandé
+    expense = None
+    if create_expense:
+        total_amount = quantity * unit_purchase_price
+        description = reason or f"Achat {stock_item.name} ({quantity} {stock_item.get_unit_display()})"
+        expense = Expense.all_objects.create(
+            tenant=stock_item.tenant,
+            category=expense_category,
+            amount=total_amount,
+            description=description[:255],
+        )
+
+    # 2) Créer le mouvement de stock
+    movement = StockMovement.all_objects.create(
+        tenant=stock_item.tenant,
+        stock_item=stock_item,
+        movement_type=StockMovement.Type.IN,
+        quantity=quantity,
+        unit_purchase_price=unit_purchase_price,
+        expense=expense,
+        reason=reason,
+        created_by=created_by,
+    )
+
+    # 3) Mettre à jour la quantité en stock (verrou pessimiste)
+    locked = StockItem.all_objects.select_for_update().get(pk=stock_item.pk)
+    locked.quantity += quantity
+    locked.save(update_fields=["quantity", "updated_at"])
+
+    return movement

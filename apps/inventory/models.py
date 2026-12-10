@@ -157,6 +157,23 @@ class StockMovement(TenantAwareModel):
         related_name="stock_movements",
         verbose_name="enregistré par",
     )
+    unit_purchase_price = models.DecimalField(
+        "prix d'achat unitaire (FCFA)",
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Prix d'achat au moment du mouvement (pour les entrées).",
+    )
+    expense = models.ForeignKey(
+        "payments.Expense",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="stock_movements",
+        verbose_name="dépense liée",
+        help_text="Dépense comptable générée automatiquement à l'achat.",
+    )
 
     @property
     def total_price(self):

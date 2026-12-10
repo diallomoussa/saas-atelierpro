@@ -41,6 +41,8 @@ def get_cash_journal(tenant, start_date, end_date) -> list[dict]:
             "source": "payment",
         })
     for e in expenses:
+        linked_movement = e.stock_movements.first()
+        linked_item = linked_movement.stock_item if linked_movement else None
         entries.append({
             "date": e.expense_date,
             "label": f"{e.get_category_display()} — {e.description}",
@@ -48,6 +50,7 @@ def get_cash_journal(tenant, start_date, end_date) -> list[dict]:
             "amount": e.amount,
             "id": e.pk,
             "source": "expense",
+            "linked_stock_item": linked_item,
         })
     for s in sales:
         article_count = s.lines.count()

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — AtelierPro{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'inventory:item_detail' stock_item.pk %}" class="btn-icon" title="Retour">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <span class="ms-2 ap-text-muted small">Retour à l'article</span>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+
+        {# Récap article #}
+        <div class="ap-card mb-3">
+            <h3 class="ap-card-title"><i class="bi bi-box-seam"></i> {{ stock_item.name }}</h3>
+            <p class="ap-text-muted small mb-1">
+                {{ stock_item.get_category_display }} · {{ stock_item.get_unit_display }}
+            </p>
+            <p class="mb-0">
+                Stock actuel :
+                <strong class="mono">{{ stock_item.quantity|floatformat:2 }}</strong>
+                {{ stock_item.get_unit_display }}
+            </p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="ap-alert ap-alert-error mb-3">
+                <i class="bi bi-x-circle-fill"></i>
+                <div>{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+            </div>
+            {% endif %}
+
+            <div class="ap-form-card">
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-arrow-down-circle"></i> Entrée de stock</h3>
+                    <div class="ap-form-row">
+                        <div>
+                            <label class="form-label" for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }} *</label>
+                            {{ form.quantity }}{{ form.quantity.errors }}
+                        </div>
+                        <div>
+                            <label class="form-label" for="{{ form.unit_purchase_price.id_for_label }}">{{ form.unit_purchase_price.label }} *</label>
+                            {{ form.unit_purchase_price }}{{ form.unit_purchase_price.errors }}
+                        </div>
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>
+                            {{ form.reason }}{{ form.reason.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-section">
+                    <h3><i class="bi bi-cash-coin"></i> Comptabilité</h3>
+                    <div class="form-check mb-2">
+                        {{ form.create_expense }}
+                        <label class="form-check-label" for="{{ form.create_expense.id_for_label }}">
+                            <strong>{{ form.create_expense.label }}</strong>
+                        </label>
+                        <div class="ap-text-muted small mt-1">{{ form.create_expense.help_text }}</div>
+                    </div>
+                    <div class="ap-form-row full">
+                        <div>
+                            <label class="form-label" for="{{ form.expense_category.id_for_label }}">{{ form.expense_category.label }}</label>
+                            {{ form.expense_category }}{{ form.expense_category.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                {# Total calculé en live #}
+                <div class="ap-total-block mb-3">
+                    <div>
+                        <div class="total-label">Total d'achat (calculé)</div>
+                        <div class="total-value" id="liveTotal">—</div>
+                    </div>
+                    <div class="text-end" style="font-size: 0.8rem; color: rgba(255,255,255,0.6);">
+                        Quantité × Prix unitaire
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
+                    <a href="{% url 'inventory:item_detail' stock_item.pk %}" class="btn-ap-outline">Annuler</a>
+                    <button type="submit" class="btn-ap-primary">Enregistrer l'entrée</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+    var q = document.getElementById("{{ form.quantity.id_for_label }}");
+    var p = document.getElementById("{{ form.unit_purchase_price.id_for_label }}");
+    var total = document.getElementById("liveTotal");
+    if (!q || !p || !total) return;
+
+    function recalc() {
+        var amount = (parseFloat(q.value) || 0) * (parseFloat(p.value) || 0);
+        total.textContent = amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " FCFA";
+    }
+    q.addEventListener("input", recalc);
+    p.addEventListener("input", recalc);
+    recalc();
+})();
+</script>
+{% endblock %}

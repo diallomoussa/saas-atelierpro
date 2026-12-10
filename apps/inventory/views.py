@@ -8,12 +8,12 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import DetailView, ListView, View
 from django.views.generic.edit import CreateView, UpdateView
-
+from apps.payments.models import Expense
 from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
 from apps.inventory.forms import StockItemForm, StockMovementForm, SupplierForm
 from apps.inventory.models import StockItem, Supplier
 from apps.inventory.services import low_stock_items, record_movement
-
+from django.shortcuts import render, get_object_or_404, redirect
 
 # =====================================================================
 # Articles
@@ -248,4 +248,70 @@ class StockItemExportCSVView(TenantRequiredMixin, View):
                 "Fournisseur", "En alerte",
             ],
             rows=rows,
+        )
+
+# =====================================================================
+# Entrée de stock avec achat
+# =====================================================================
+from apps.inventory.forms import StockEntryForm
+from apps.inventory.services import record_stock_entry_with_expense
+
+
+class StockEntryCreateView(TenantRequiredMixin, View):
+    """Enregistre une entrée de stock avec option de dépense."""
+
+    template_name = "inventory/stock_entry_form.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.stock_item = get_object_or_404(
+            StockItem.objects.all(), pk=kwargs["pk"]
+        )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, *args, **kwargs):
+        form = StockEntryForm(stock_item=self.stock_item)
+        return self._render(form)
+
+    def post(self, request, *args, **kwargs):
+        form = StockEntryForm(request.POST, stock_item=self.stock_item)
+        if form.is_valid():
+            try:
+                movement = record_stock_entry_with_expense(
+                    stock_item=self.stock_item,
+                    quantity=form.cleaned_data["quantity"],
+                    unit_purchase_price=form.cleaned_data["unit_purchase_price"],
+                    create_expense=form.cleaned_data["create_expense"],
+                    expense_category=form.cleaned_data.get(
+                        "expense_category", Expense.Category.FABRIC
+                    ),
+                    reason=form.cleaned_data.get("reason", ""),
+                    created_by=request.user,
+                )
+                if movement.expense:
+                    messages.success(
+                        request,
+                        f"Entrée enregistrée : +{movement.quantity} "
+                        f"{self.stock_item.get_unit_display()}. "
+                        f"Dépense de {movement.expense.amount} FCFA créée.",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f"Entrée enregistrée : +{movement.quantity} "
+                        f"{self.stock_item.get_unit_display()}.",
+                    )
+                return redirect("inventory:item_detail", pk=self.stock_item.pk)
+            except ValueError as exc:
+                form.add_error(None, str(exc))
+        return self._render(form)
+
+    def _render(self, form):
+        return render(
+            self.request,
+            self.template_name,
+            {
+                "page_title": f"Entrée de stock — {self.stock_item.name}",
+                "stock_item": self.stock_item,
+                "form": form,
+            },
         )

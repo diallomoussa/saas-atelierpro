@@ -77,7 +77,14 @@
             {% for e in entries %}
             <tr class="{% if e.type == 'in' %}journal-row-in{% else %}journal-row-out{% endif %}">
                 <td class="cell-muted">{{ e.date|date:"d/m/Y" }}</td>
-                <td>{{ e.label }}</td>
+                <td>
+                    {{ e.label }}
+                    {% if e.source == 'expense' and e.linked_stock_item %}
+                    <a href="{% url 'inventory:item_detail' e.linked_stock_item.pk %}" class="ap-badge ap-badge-info ms-1" title="Voir l'article en stock">
+                        <i class="bi bi-box-seam me-1"></i>Stock
+                    </a>
+                    {% endif %}
+                </td>
                 <td style="text-align: right;" class="journal-amount-in">
                     {% if e.type == 'in' %}+{{ e.amount|floatformat:0 }}{% endif %}
                 </td>
