@@ -63,3 +63,114 @@ def test_report_data(ctx):
     assert r["revenue"] == Decimal("3000")
     assert r["expenses"] == Decimal("1000")
     assert r["profit"] == Decimal("2000")
+
+# ----------------------------------------------------------------------
+# Décomposition des dépenses (P.9b)
+# ----------------------------------------------------------------------
+@pytest.fixture
+def fresh_tenant(db):
+    """Tenant isolé sans données préexistantes (pour les tests de décomposition)."""
+    from apps.tenants.models import Tenant
+    return Tenant.objects.create(name="Tenant Frais")
+
+
+@pytest.mark.django_db
+def test_kpis_decompose_expenses(fresh_tenant):
+    """Les KPI décomposent les dépenses en tissus + autres."""
+    from decimal import Decimal
+
+    from apps.dashboard.services import get_dashboard_kpis
+    from apps.payments.models import Expense
+    from django.utils import timezone
+
+    tenant = fresh_tenant
+    today = timezone.localdate()
+
+    Expense.all_objects.create(
+        tenant=tenant, category=Expense.Category.FABRIC,
+        amount=Decimal("25000"), description="Bazin",
+        expense_date=today,
+    )
+    Expense.all_objects.create(
+        tenant=tenant, category=Expense.Category.RENT,
+        amount=Decimal("50000"), description="Loyer",
+        expense_date=today,
+    )
+
+    kpis = get_dashboard_kpis(tenant)
+    assert kpis["expenses_month"] == Decimal("75000")
+    assert kpis["expenses_fabric_month"] == Decimal("25000")
+    assert kpis["expenses_other_month"] == Decimal("50000")
+
+
+@pytest.mark.django_db
+def test_report_decompose_expenses(fresh_tenant):
+    """get_report_data décompose les dépenses."""
+    from datetime import timedelta
+    from decimal import Decimal
+
+    from apps.dashboard.services import get_report_data
+    from apps.payments.models import Expense
+    from django.utils import timezone
+
+    tenant = fresh_tenant
+    today = timezone.localdate()
+
+    Expense.all_objects.create(
+        tenant=tenant, category=Expense.Category.FABRIC,
+        amount=Decimal("30000"), description="Tissu",
+        expense_date=today,
+    )
+    Expense.all_objects.create(
+        tenant=tenant, category=Expense.Category.SALARY,
+        amount=Decimal("40000"), description="Salaire",
+        expense_date=today,
+    )
+
+    data = get_report_data(tenant, today - timedelta(days=1), today + timedelta(days=1))
+    assert data["expenses"] == Decimal("70000")
+    assert data["expenses_fabric"] == Decimal("30000")
+    assert data["expenses_other"] == Decimal("40000")
+
+
+@pytest.mark.django_db
+def test_kpis_profit_unchanged(fresh_tenant):
+    """La marge brute reste CA − Dépenses totales."""
+    from decimal import Decimal
+
+    from apps.dashboard.services import get_dashboard_kpis
+    from apps.payments.models import Expense, Payment
+    from apps.clients.models import Client
+    from apps.orders.models import Order
+    from django.utils import timezone
+
+    tenant = fresh_tenant
+    today = timezone.localdate()
+    client = Client.all_objects.create(tenant=tenant, nom="X")
+    order = Order.all_objects.create(
+        tenant=tenant, client=client, reference="FRESH-CMD-1",
+        total_amount=Decimal("100000"), status=Order.Status.DELIVERED,
+    )
+    Payment.all_objects.create(order=order, amount=Decimal("80000"))
+    Expense.all_objects.create(
+        tenant=tenant, category=Expense.Category.FABRIC,
+        amount=Decimal("30000"), description="Tissus", expense_date=today,
+    )
+
+    kpis = get_dashboard_kpis(tenant)
+    assert kpis["revenue_month"] == Decimal("80000")
+    assert kpis["expenses_month"] == Decimal("30000")
+    assert kpis["profit_month"] == Decimal("50000")  # 80 000 - 30 000
+
+
+@pytest.mark.django_db
+def test_kpis_no_expenses(fresh_tenant):
+    """Sans dépenses, les sous-totaux sont à 0."""
+    from decimal import Decimal
+
+    from apps.dashboard.services import get_dashboard_kpis
+
+    kpis = get_dashboard_kpis(fresh_tenant)
+    assert kpis["expenses_month"] == Decimal("0")
+    assert kpis["expenses_fabric_month"] == Decimal("0")
+    assert kpis["expenses_other_month"] == Decimal("0")

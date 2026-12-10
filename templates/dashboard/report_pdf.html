@@ -16,7 +16,7 @@
         }
         body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.5; }
 
-        /* ✅ Nouveau header en flex */
+        /* Header en flex */
         .header {
             display: block;
             border-bottom: 2px solid #1f3a5f;
@@ -71,6 +71,20 @@
         .kpi-value.danger { color: #dc2626; }
         .kpi-hint { font-size: 8pt; color: #9ca3af; margin-top: 2pt; }
 
+        /* ✅ Détails « dont tissus » dans la cellule Dépenses */
+        .kpi-detail {
+            font-size: 8pt;
+            color: #9ca3af;
+            margin-top: 6pt;
+            padding-top: 4pt;
+            border-top: 1px dashed #e5e7eb;
+            line-height: 1.4;
+        }
+        .kpi-detail strong {
+            color: #6b7280;
+            font-weight: 600;
+        }
+
         h2.section-title { font-size: 12pt; color: #1f3a5f; margin: 20pt 0 8pt; padding-bottom: 4pt; border-bottom: 1px solid #e5e7eb; }
 
         table.data { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 15pt; }
@@ -85,7 +99,6 @@
 </head>
 <body>
 
-    {# ✅ Header en flex (remplace la table) #}
     <div class="header">
         <div class="header-top">
             {% if tenant.tenant_settings.logo %}
@@ -118,11 +131,17 @@
                 <div class="kpi-value mono success">{{ data.revenue|floatformat:0 }} F</div>
             </td>
             <td>
-                <span class="kpi-label">Dépenses</span>
+                <span class="kpi-label">Dépenses totales</span>
                 <div class="kpi-value mono danger">{{ data.expenses|floatformat:0 }} F</div>
+
+                {# ✅ Détails des dépenses #}
+                <div class="kpi-detail">
+                    <div>dont tissus : <strong>{{ data.expenses_fabric|floatformat:0 }} F</strong></div>
+                    <div>dont autres : <strong>{{ data.expenses_other|floatformat:0 }} F</strong></div>
+                </div>
             </td>
             <td>
-                <span class="kpi-label">Bénéfice net</span>
+                <span class="kpi-label">Marge brute</span>
                 <div class="kpi-value mono {% if data.profit >= 0 %}success{% else %}danger{% endif %}">{{ data.profit|floatformat:0 }} F</div>
             </td>
         </tr>
@@ -160,6 +179,22 @@
             {% for row in data.expenses_by_category %}
             <tr><td>{{ row.label }}</td><td class="num-strong">{{ row.total|floatformat:0 }} FCFA</td></tr>
             {% endfor %}
+
+            {# ✅ Ligne Total #}
+            <tr style="border-top: 2px solid #1f3a5f; background: #f9fafb;">
+                <td style="font-weight: bold; color: #1f3a5f;">Total</td>
+                <td class="num-strong">{{ data.expenses|floatformat:0 }} FCFA</td>
+            </tr>
+
+            {# ✅ Détails tissus / autres #}
+            <tr>
+                <td style="padding-left: 24pt; font-size: 9pt; color: #78716c;">— dont achats de tissus</td>
+                <td class="num" style="font-size: 9pt; color: #78716c;">{{ data.expenses_fabric|floatformat:0 }} FCFA</td>
+            </tr>
+            <tr>
+                <td style="padding-left: 24pt; font-size: 9pt; color: #78716c;">— dont autres dépenses</td>
+                <td class="num" style="font-size: 9pt; color: #78716c;">{{ data.expenses_other|floatformat:0 }} FCFA</td>
+            </tr>
         </tbody>
     </table>
     {% else %}<p class="empty">Aucune dépense sur la période.</p>{% endif %}

@@ -119,7 +119,7 @@
                             <span class="ap-movement-type adj"><i class="bi bi-arrow-left-right"></i> Ajustement</span>
                             {% endif %}
                         </td>
-                        <td class="mono" style="text-align: right; font-weight: 600; color: {% if m.quantity >= 0 %}var(--ap-success){% else %}var(--ap-danger){% endif %};">
+                        <td class="mono stock-movement-amount {% if m.quantity >= 0 %}is-in{% else %}is-out{% endif %}">
                             {% if m.quantity >= 0 %}+{% endif %}{{ m.quantity|floatformat:2 }}
                         </td>
                         <td class="mono cell-muted" style="text-align: right;">

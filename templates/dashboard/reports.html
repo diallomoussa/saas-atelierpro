@@ -53,7 +53,7 @@
         <div class="ap-stat ap-stat--danger">
             <div class="stat-label"><i class="bi bi-arrow-up-circle"></i> Dépenses</div>
             <div class="stat-value">{{ data.expenses|floatformat:0 }}</div>
-            <div class="stat-hint">FCFA</div>
+            <div class="stat-hint">dont {{ data.expenses_fabric|floatformat:0 }} F tissus</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
@@ -97,7 +97,7 @@
         </div>
     </div>
 
-    {# Dépenses par catégorie #}
+    {# Dépenses par catégorie — enrichi avec récap #}
     <div class="col-12 col-lg-6">
         <div class="ap-card h-100">
             <h3 class="ap-card-title"><i class="bi bi-arrow-up-circle"></i> Dépenses par catégorie</h3>
@@ -112,6 +112,30 @@
                         </td>
                     </tr>
                     {% endfor %}
+
+                    {# Total général #}
+                    <tr style="border-top: 2px solid var(--ap-border);">
+                        <td class="fw-semibold" style="padding-left: 24px;">Total</td>
+                        <td class="mono fw-bold" style="text-align: right; padding-right: 24px; color: var(--ap-danger);">
+                            -{{ data.expenses|floatformat:0 }} F
+                        </td>
+                    </tr>
+
+                    {# Dont tissus #}
+                    <tr>
+                        <td class="ap-text-muted small" style="padding-left: 24px;">dont achats de tissus</td>
+                        <td class="mono ap-text-muted small" style="text-align: right; padding-right: 24px;">
+                            -{{ data.expenses_fabric|floatformat:0 }} F
+                        </td>
+                    </tr>
+
+                    {# Dont autres #}
+                    <tr>
+                        <td class="ap-text-muted small" style="padding-left: 24px;">dont autres dépenses</td>
+                        <td class="mono ap-text-muted small" style="text-align: right; padding-right: 24px;">
+                            -{{ data.expenses_other|floatformat:0 }} F
+                        </td>
+                    </tr>
                 </tbody>
             </table>
             {% else %}

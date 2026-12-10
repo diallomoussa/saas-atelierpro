@@ -68,15 +68,22 @@ def get_dashboard_kpis(tenant) -> dict:
         or Decimal("0")
     )
     revenue_month = revenue_orders + revenue_sales
+    # Dépenses du mois — total + décomposition
+    expenses_qs = Expense.all_objects.filter(
+        tenant=tenant,
+        is_deleted=False,
+        expense_date__gte=month_start,
+        expense_date__lte=today,
+    )
     expenses_month = (
-        Expense.all_objects.filter(
-            tenant=tenant,
-            is_deleted=False,
-            expense_date__gte=month_start,
-            expense_date__lte=today,
-        ).aggregate(s=Sum("amount"))["s"]
+        expenses_qs.aggregate(s=Sum("amount"))["s"] or Decimal("0")
+    )
+    expenses_fabric_month = (
+        expenses_qs.filter(category=Expense.Category.FABRIC)
+        .aggregate(s=Sum("amount"))["s"]
         or Decimal("0")
     )
+    expenses_other_month = expenses_month - expenses_fabric_month
     profit_month = revenue_month - expenses_month
 
     return {
@@ -88,6 +95,8 @@ def get_dashboard_kpis(tenant) -> dict:
         "revenue_month": revenue_month,
         "expenses_month": expenses_month,
         "profit_month": profit_month,
+        "expenses_fabric_month": expenses_fabric_month,
+        "expenses_other_month": expenses_other_month,
     }
 
 
@@ -195,7 +204,15 @@ def get_report_data(tenant, start_date: date, end_date: date) -> dict:
         expense_date__gte=start_date,
         expense_date__lte=end_date,
     )
-
+    expenses = (
+        expenses_qs.aggregate(s=Sum("amount"))["s"] or Decimal("0")
+    )
+    expenses_fabric = (
+        expenses_qs.filter(category=Expense.Category.FABRIC)
+        .aggregate(s=Sum("amount"))["s"]
+        or Decimal("0")
+    )
+    expenses_other = expenses - expenses_fabric
     revenue = payments_qs.aggregate(s=Sum("amount"))["s"] or Decimal("0")
     sales_qs = ReadyToWearSale.all_objects.filter(
         tenant=tenant,
@@ -272,6 +289,8 @@ def get_report_data(tenant, start_date: date, end_date: date) -> dict:
         "top_employees": top_employees,
         "payments": list(payments_qs.select_related("order__client").order_by("-payment_date")),
         "expenses_list": list(expenses_qs.order_by("-expense_date")),
+        "expenses_fabric": expenses_fabric,
+        "expenses_other": expenses_other,
     }
 
 def get_accounting_report(tenant, start_date, end_date) -> dict:

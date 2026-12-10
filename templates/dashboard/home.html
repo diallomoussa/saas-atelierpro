@@ -85,7 +85,9 @@
         <div class="ap-stat ap-stat--danger">
             <div class="stat-label"><i class="bi bi-arrow-up-circle"></i> Dépenses</div>
             <div class="stat-value">{{ kpis.expenses_month|floatformat:0 }}</div>
-            <div class="stat-hint">FCFA</div>
+            <div class="stat-hint">
+                dont {{ kpis.expenses_fabric_month|floatformat:0 }} F tissus
+            </div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
