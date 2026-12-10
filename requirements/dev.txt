@@ -1,12 +1,12 @@
 -r base.txt
 
 # Débogage
-django-debug-toolbar>=4.4,<5
+django-debug-toolbar>=8.0.0,<9
 
 # Tests
-pytest>=9.0,<10
-pytest-django>=4.9,<5
-pytest-cov>=5.0,<6
+pytest>=9.2.0,<10
+pytest-django>=4.14.0,<5
+pytest-cov>=7.1.0,<8
 factory-boy>=3.3,<4
 freezegun>=1.5,<2
 
