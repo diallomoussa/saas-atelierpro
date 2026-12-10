@@ -40,8 +40,16 @@ def get_cash_journal(tenant, start_date, end_date) -> list[dict]:
             "id": p.pk,
             "source": "payment",
         })
+    from apps.inventory.models import StockMovement
+
     for e in expenses:
-        linked_movement = e.stock_movements.first()
+        # all_objects obligatoire : StockMovement utilise TenantManager
+        # qui renvoie qs.none() hors middleware.
+        linked_movement = (
+            StockMovement.all_objects.filter(expense=e, is_deleted=False)
+            .select_related("stock_item")
+            .first()
+        )
         linked_item = linked_movement.stock_item if linked_movement else None
         entries.append({
             "date": e.expense_date,

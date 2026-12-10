@@ -101,7 +101,11 @@ def record_stock_entry_with_expense(
     expense = None
     if create_expense:
         total_amount = quantity * unit_purchase_price
-        description = reason or f"Achat {stock_item.name} ({quantity} {stock_item.get_unit_display()})"
+        # Toujours inclure le nom de l'article, même si un motif est fourni
+        if reason:
+            description = f"{reason} — {stock_item.name} ({quantity} {stock_item.get_unit_display()})"
+        else:
+            description = f"Achat {stock_item.name} ({quantity} {stock_item.get_unit_display()})"
         expense = Expense.all_objects.create(
             tenant=stock_item.tenant,
             category=expense_category,
