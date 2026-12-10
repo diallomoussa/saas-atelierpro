@@ -122,7 +122,7 @@
     <div class="row g-3">
         {% for plan in available_plans %}
         <div class="col-12 col-md-4">
-            <div style="border: 1px solid var(--ap-border); border-radius: var(--ap-radius-lg); padding: 20px; height: 100%; position: relative; {% if subscription and subscription.plan_id == plan.pk %}background: var(--ap-indigo-50); border-color: var(--ap-indigo-600);{% endif %}">
+            <div class="ap-plan-card {% if subscription and subscription.plan_id == plan.pk %}is-current{% endif %}">
                 {% if subscription and subscription.plan_id == plan.pk %}
                 <span class="ap-badge ap-badge-info" style="position: absolute; top: 12px; right: 12px;">Votre formule</span>
                 {% endif %}

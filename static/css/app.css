@@ -5880,3 +5880,20 @@ a.ap-catalog-card {
     left: 8px;
     top: 8px;
 }
+/* ==================================================================
+   48. ABONNEMENT — carte de formule tarifaire
+   ================================================================== */
+.ap-plan-card {
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    padding: 20px;
+    height: 100%;
+    position: relative;
+    background: var(--ap-surface);
+    transition: border-color var(--ap-dur-fast) var(--ap-ease),
+                background-color var(--ap-dur-fast) var(--ap-ease);
+}
+.ap-plan-card.is-current {
+    background: var(--ap-indigo-50);
+    border-color: var(--ap-indigo-600);
+}
