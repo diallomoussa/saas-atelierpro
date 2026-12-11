@@ -89,3 +89,18 @@ class TenantSoftDeleteView(TenantRequiredMixin, View):
         self.object = self.get_object()
         self.object.soft_delete()
         return redirect(self.get_success_url())
+
+class QuotaRequiredMixin:
+    """Bloque la création si le quota du plan est atteint."""
+    quota_resource: str = ""
+
+    def dispatch(self, request, *args, **kwargs):
+        if self.quota_resource and request.user.is_authenticated and request.user.tenant:
+            from apps.tenants.services import check_quota
+            allowed, message = check_quota(request.user.tenant, self.quota_resource)
+            if not allowed:
+                from django.contrib import messages
+                from django.shortcuts import redirect
+                messages.error(request, message)
+                return redirect("tenants:subscription")
+        return super().dispatch(request, *args, **kwargs)

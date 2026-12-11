@@ -215,3 +215,79 @@ def subscribe_tenant(
     )
 
     return subscription
+
+
+# ============================================================
+# Verification des quotas de plan (v1.3.0)
+# ============================================================
+
+from django.utils import timezone
+
+
+def check_quota(tenant, resource: str) -> tuple[bool, str]:
+    """Verifie si un tenant peut creer une ressource supplementaire.
+
+    resource in {"users", "orders", "clients"}.
+
+    Retourne (True, "") si autorise, (False, message) sinon.
+
+    Regles :
+    - Pas de subscription -> autorise (SubscriptionMiddleware gere l'acces).
+    - Subscription non active/trial -> autorise (middleware gere).
+    - Plan avec max_* = None ou 0 -> illimite.
+    - Compteur >= limite -> bloque.
+    """
+    if tenant is None:
+        return False, "Aucun atelier associe."
+
+    sub = getattr(tenant, "current_subscription", None)
+    if sub is None:
+        return True, ""
+
+    if sub.status not in ("active", "trial"):
+        return True, ""
+
+    plan = sub.plan
+    if plan is None:
+        return True, ""
+
+    if resource == "users":
+        from apps.accounts.models import User
+        current = User.objects.filter(tenant=tenant, is_active=True).count()
+        limit = plan.max_users
+        suffix = "utilisateurs"
+        label = "utilisateurs"
+
+    elif resource == "orders":
+        from apps.orders.models import Order
+        now = timezone.now()
+        current = Order.all_objects.filter(
+            tenant=tenant,
+            created_at__year=now.year,
+            created_at__month=now.month,
+            is_deleted=False,
+        ).count()
+        limit = plan.max_orders_per_month
+        suffix = "commandes/mois"
+        label = "commandes ce mois-ci"
+
+    elif resource == "clients":
+        from apps.clients.models import Client
+        current = Client.all_objects.filter(tenant=tenant, is_deleted=False).count()
+        limit = plan.max_clients
+        suffix = "clients"
+        label = "clients"
+
+    else:
+        return True, ""
+
+    if limit is None or limit == 0:
+        return True, ""
+
+    if current >= limit:
+        return False, (
+            f"Limite de {limit} {suffix} atteinte pour la formule {plan.name} "
+            f"({current}/{limit} {label}). Passez a une formule superieure pour continuer."
+        )
+
+    return True, ""

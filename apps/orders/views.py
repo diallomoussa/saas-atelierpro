@@ -13,7 +13,7 @@ from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView
 
 from apps.clients.models import Client
-from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView
+from apps.core.mixins import TenantFormMixin, TenantRequiredMixin, TenantSoftDeleteView, QuotaRequiredMixin
 from apps.measurements.models import Measurement
 from apps.orders.forms import OrderForm, OrderItemFormSet
 from apps.orders.models import Order
@@ -97,10 +97,11 @@ class OrderDetailView(TenantRequiredMixin, DetailView):
             ctx["employees_list"] = []
         return ctx
 
-class OrderCreateView(TenantFormMixin, CreateView):
+class OrderCreateView(QuotaRequiredMixin, TenantFormMixin, CreateView):
     model = Order
     form_class = OrderForm
     template_name = "orders/form.html"
+    quota_resource = "orders"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)

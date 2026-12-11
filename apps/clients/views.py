@@ -15,6 +15,7 @@ from django.views.generic import (
 from apps.clients.forms import ClientFilterForm, ClientForm
 from apps.clients.models import Client
 from apps.core.mixins import (
+    QuotaRequiredMixin,
     TenantFormMixin,
     TenantRequiredMixin,
     TenantSoftDeleteView,
@@ -79,12 +80,13 @@ class ClientDetailView(TenantRequiredMixin, DetailView):
         return ctx
 
 
-class ClientCreateView(TenantFormMixin, CreateView):
+class ClientCreateView(QuotaRequiredMixin, TenantFormMixin, CreateView):
     """Création d'un client."""
 
     model = Client
     form_class = ClientForm
     template_name = "clients/form.html"
+    quota_resource = "clients"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
