@@ -294,7 +294,7 @@ class UserCreateView(CreateView):
             _send_invitation_email(self.request, user)
             messages.success(
                 self.request,
-                f"Utilisateur {user.get_full_name()} cree. Invitation envoyee a {user.email}.",
+                f"Utilisateur {user.full_name} cree. Invitation envoyee a {user.email}.",
             )
         except Exception as exc:
             messages.warning(
@@ -346,5 +346,5 @@ class UserToggleActiveView(View):
         user.is_active = not user.is_active
         user.save(update_fields=["is_active"])
         state = "active" if user.is_active else "desactive"
-        messages.success(request, f"{user.get_full_name()} est maintenant {state}.")
+        messages.success(request, f"{user.full_name} est maintenant {state}.")
         return redirect("accounts:user_list")

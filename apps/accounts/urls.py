@@ -37,6 +37,6 @@ urlpatterns = [
     # Gestion des utilisateurs (v1.4.0)
     path("users/", views.UserListView.as_view(), name="user_list"),
     path("users/new/", views.UserCreateView.as_view(), name="user_create"),
-    path("users/<int:pk>/invite/", views.UserInviteView.as_view(), name="user_invite"),
-    path("users/<int:pk>/toggle/", views.UserToggleActiveView.as_view(), name="user_toggle"),
+    path("users/<uuid:pk>/invite/", views.UserInviteView.as_view(), name="user_invite"),
+    path("users/<uuid:pk>/toggle/", views.UserToggleActiveView.as_view(), name="user_toggle"),
 ]

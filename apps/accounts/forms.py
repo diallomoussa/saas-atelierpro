@@ -167,6 +167,10 @@ class UserCreateForm(BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, tenant=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.tenant = tenant
+        # Injecte le tenant dans l'instance AVANT que is_valid() ne lance
+        # User.clean(), sinon la validation modele echoue car tenant_id est None.
+        if tenant is not None:
+            self.instance.tenant = tenant
         choices = [
             (value, label)
             for value, label in User.Role.choices

@@ -143,12 +143,14 @@ def test_quota_users_blocks_creation(auth_client, owner, tenant, plan_essential)
     sub.plan = plan_essential
     sub.save()
 
-    # On a deja owner + manager + couturier = 3 users (limite Essentiel = 3)
-    User.objects.create_user(
-        email="filler-1@test.local", password="x",
-        first_name="F", last_name="1", role="readonly", tenant=tenant,
-    )
-    # On est a 4 users > 3
+    # On a deja owner (1). On ajoute 3 users pour depasser la limite de 3.
+    for i in range(3):
+        User.objects.create_user(
+            email=f"filler-{i}@test.local", password="x",
+            first_name="F", last_name=str(i), role="readonly", tenant=tenant,
+        )
+    # Total = 4 users > 3
+
     auth_client.force_login(owner)
     response = auth_client.get(reverse("accounts:user_create"))
     assert response.status_code == 302
