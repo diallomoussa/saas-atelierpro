@@ -13,7 +13,7 @@ freezegun>=1.5,<2
 # Qualité de code
 ruff>=0.6,<1
 black>=26.10,<27
-isort>=5.13,<6
+isort>=9.0.2,<10
 pre-commit>=3.8,<5
 
 # Shell interactif
