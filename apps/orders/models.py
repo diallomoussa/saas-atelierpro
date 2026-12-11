@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
+from uuid import uuid4
 
 from django.db import models
 from django.urls import reverse
@@ -43,6 +44,13 @@ class Order(TenantAwareModel):
     order_date = models.DateField("date de commande", default=timezone.localdate)
     delivery_date = models.DateField("date de livraison prévue", null=True, blank=True)
     notes = models.TextField("notes", blank=True)
+    public_token = models.UUIDField(
+        "token public",
+        default=uuid4,
+        editable=False,
+        unique=True,
+        help_text="Lien public de suivi client (sans authentification).",
+    )
     total_amount = models.DecimalField(
         "montant total", max_digits=12, decimal_places=2, default=Decimal("0")
     )
@@ -59,6 +67,10 @@ class Order(TenantAwareModel):
 
     def __str__(self) -> str:
         return f"{self.reference} — {self.client.get_full_name()}"
+
+    @property
+    def public_url(self) -> str:
+        return reverse("public_order_tracking", kwargs={"token": str(self.public_token)})
 
     def get_absolute_url(self) -> str:
         return reverse("orders:detail", kwargs={"pk": self.pk})

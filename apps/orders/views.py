@@ -242,3 +242,46 @@ class OrderExportCSVView(TenantRequiredMixin, View):
             ],
             rows=rows,
         )
+
+# ============================================================
+# Suivi public de commande (sans authentification)
+# ============================================================
+
+from apps.core.whatsapp import build_whatsapp_link  # noqa: E402
+
+
+def public_order_tracking(request, token):
+    """Suivi public d'une commande via son token UUID (sans authentification)."""
+    from django.http import Http404
+    from django.shortcuts import render
+
+    from apps.core.context import reset_current_tenant, set_current_tenant
+
+    order = (
+        Order.all_objects.filter(public_token=token, is_deleted=False)
+        .select_related("tenant", "client")
+        .first()
+    )
+    if order is None:
+        raise Http404("Commande introuvable")
+
+    ctx_token = set_current_tenant(order.tenant)
+    try:
+        tenant_settings = getattr(order.tenant, "tenant_settings", None)
+        phone = tenant_settings.phone if tenant_settings else None
+
+        whatsapp_url = ""
+        if phone:
+            message = f"Bonjour, je consulte ma commande {order.reference}"
+            whatsapp_url = build_whatsapp_link(phone, message, default_cc="223")
+
+        context = {
+            "order": order,
+            "tenant_settings": tenant_settings,
+            "total_paid": order.advance_amount,
+            "balance_due": order.balance_due,
+            "whatsapp_url": whatsapp_url,
+        }
+        return render(request, "orders/public_tracking.html", context)
+    finally:
+        reset_current_tenant(ctx_token)

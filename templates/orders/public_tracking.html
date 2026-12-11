@@ -1,0 +1,64 @@
+﻿{% extends "base_public.html" %}
+{% block title %}Suivi commande {{ order.reference }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 640px;">
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+      <p class="text-muted small mb-1">Suivi de commande</p>
+      <h1 class="h3 fw-bold mb-1">{{ order.reference }}</h1>
+      <p class="text-muted mb-4">{{ order.tenant.name }}</p>
+
+      <div class="mb-4">
+        <span class="badge bg-primary fs-6 px-3 py-2">{{ order.get_status_display }}</span>
+        {% if order.priority == "urgent" %}
+          <span class="badge bg-danger fs-6 px-3 py-2 ms-1">Urgent</span>
+        {% endif %}
+      </div>
+
+      <dl class="row small mb-4">
+        <dt class="col-6">Date de commande</dt>
+        <dd class="col-6 text-end">{{ order.order_date|date:"d/m/Y" }}</dd>
+
+        {% if order.delivery_date %}
+        <dt class="col-6">Livraison prévue</dt>
+        <dd class="col-6 text-end">{{ order.delivery_date|date:"d/m/Y" }}</dd>
+        {% endif %}
+
+        <dt class="col-6">Montant total</dt>
+        <dd class="col-6 text-end">{{ order.total_amount|floatformat:0 }} FCFA</dd>
+
+        <dt class="col-6">Déjà payé</dt>
+        <dd class="col-6 text-end">{{ total_paid|floatformat:0 }} FCFA</dd>
+
+        <dt class="col-6 fw-bold">Reste à payer</dt>
+        <dd class="col-6 text-end fw-bold {% if balance_due > 0 %}text-danger{% else %}text-success{% endif %}">
+          {{ balance_due|floatformat:0 }} FCFA
+        </dd>
+      </dl>
+
+      {% if order.notes %}
+      <div class="alert alert-light border small mb-4">
+        <strong>Notes :</strong> {{ order.notes }}
+      </div>
+      {% endif %}
+
+      {% if whatsapp_url %}
+      <a href="{{ whatsapp_url }}" target="_blank" rel="noopener"
+         class="btn btn-success w-100 mb-2">
+        <i class="bi bi-whatsapp"></i> Contacter l'atelier sur WhatsApp
+      </a>
+      {% endif %}
+
+      {% if tenant_settings.phone %}
+      <p class="text-center text-muted small mb-0">
+        Téléphone : {{ tenant_settings.phone }}
+      </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <p class="text-center text-muted small mt-3">
+    Propulsé par <strong>AtelierPro</strong>
+  </p>
+</div>
+{% endblock %}

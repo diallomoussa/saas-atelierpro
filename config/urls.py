@@ -9,6 +9,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.dashboard import views as dashboard_views
+from apps.orders.views import public_order_tracking
 from apps.tenants.views import SubscriptionExpiredView  # ✅ import propre
 
 # ------------------------------------------------------------------
@@ -58,6 +59,13 @@ urlpatterns += [
     # Sitemap XML
     path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
     path("robots.txt", robots_txt, name="robots_txt"),
+
+    # Suivi public de commande (sans authentification, token UUID)
+    path(
+        "suivi/<uuid:token>/",
+        public_order_tracking,
+        name="public_order_tracking",
+    ),
 
     path("", dashboard_views.root_view, name="home"),
 ]
