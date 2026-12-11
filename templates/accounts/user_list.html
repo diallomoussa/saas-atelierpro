@@ -1,0 +1,58 @@
+﻿{% extends "base.html" %}
+{% block title %}Utilisateurs{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Utilisateurs</h1>
+    <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">+ Nouvel utilisateur</a>
+  </div>
+  <div class="card shadow-sm border-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>R\u00f4le</th>
+          <th>Statut</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.get_full_name }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.get_role_display }}</td>
+          <td>
+            {% if user.is_active %}
+              <span class="badge bg-success">Actif</span>
+            {% else %}
+              <span class="badge bg-secondary">Inactif</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <form method="post" action="{% url 'accounts:user_invite' user.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-primary"
+                      {% if user == request.user %}disabled{% endif %}>
+                Renvoyer l'invitation
+              </button>
+            </form>
+            {% if user != request.user %}
+            <form method="post" action="{% url 'accounts:user_toggle' user.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-secondary">
+                {% if user.is_active %}D\u00e9sactiver{% else %}Activer{% endif %}
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Aucun utilisateur pour l'instant.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

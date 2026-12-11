@@ -1,0 +1,28 @@
+﻿{% extends "base.html" %}
+{% block title %}Nouvel utilisateur{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 640px;">
+  <h1 class="h3 fw-bold mb-3">Nouvel utilisateur</h1>
+  <p class="text-muted mb-4">
+    Un email d'invitation sera envoy\u00e9 pour que la personne d\u00e9finisse son mot de passe.
+  </p>
+  <form method="post" class="card shadow-sm border-0 p-4">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Cr\u00e9er et envoyer l'invitation</button>
+      <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

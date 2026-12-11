@@ -152,3 +152,36 @@ class ProfileEditForm(BootstrapFormMixin, forms.ModelForm):
         if qs.exists():
             raise forms.ValidationError("Un compte avec cet email existe déjà.")
         return email
+
+# ============================================================
+# Formulaires gestion utilisateurs (v1.4.0)
+# ============================================================
+
+class UserCreateForm(BootstrapFormMixin, forms.ModelForm):
+    """Creation d'un utilisateur par owner/manager (invitation email)."""
+
+    class Meta:
+        model = User
+        fields = ["email", "first_name", "last_name", "role"]
+
+    def __init__(self, *args, tenant=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.tenant = tenant
+        choices = [
+            (value, label)
+            for value, label in User.Role.choices
+            if value != User.Role.SAAS_ADMIN
+        ]
+        self.fields["role"].choices = choices
+        self.fields["role"].initial = User.Role.COUTURIER
+        self.fields["email"].help_text = "L'invitation sera envoyee a cette adresse."
+        self.fields["first_name"].required = True
+        self.fields["last_name"].required = True
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        if not email:
+            raise forms.ValidationError("Email obligatoire.")
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError("Cet email est deja utilise.")
+        return email
