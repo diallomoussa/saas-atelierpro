@@ -1,0 +1,20 @@
+﻿{# Boutons WhatsApp pr\u00e9-remplis \u2014 Feature 2 v1.2.0 #}
+{% if order.whatsapp_url_ready or order.whatsapp_url_balance or order.whatsapp_url_confirmed %}
+<div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Actions WhatsApp">
+  {% if order.whatsapp_url_ready %}
+  <a href="{{ order.whatsapp_url_ready }}" target="_blank" rel="noopener" class="btn btn-success btn-sm">
+    <i class="bi bi-whatsapp"></i> Pr\u00e9venir pr\u00eat
+  </a>
+  {% endif %}
+  {% if order.whatsapp_url_balance %}
+  <a href="{{ order.whatsapp_url_balance }}" target="_blank" rel="noopener" class="btn btn-warning btn-sm text-dark">
+    <i class="bi bi-whatsapp"></i> Rappel solde
+  </a>
+  {% endif %}
+  {% if order.whatsapp_url_confirmed %}
+  <a href="{{ order.whatsapp_url_confirmed }}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm">
+    <i class="bi bi-whatsapp"></i> Confirmer
+  </a>
+  {% endif %}
+</div>
+{% endif %}

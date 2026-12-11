@@ -23,6 +23,7 @@
             </div>
         </div>
         <div class="detail-actions">
+            {% include "orders/partials/_whatsapp_buttons.html" with order=order %}
             {% if order.client.telephone %}
             <a href="{{ order.client.telephone|wa_link:'Bonjour, voici des nouvelles de votre commande.' }}" target="_blank" rel="noopener" class="btn-ap-outline" title="Contacter par WhatsApp">
                 <i class="bi bi-whatsapp me-1"></i> WhatsApp

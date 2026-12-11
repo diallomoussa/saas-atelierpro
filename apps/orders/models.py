@@ -69,6 +69,24 @@ class Order(TenantAwareModel):
         return f"{self.reference} — {self.client.get_full_name()}"
 
     @property
+    def whatsapp_url_ready(self) -> str:
+        """URL wa.me pour le message « commande prête »."""
+        from apps.core.whatsapp import build_order_whatsapp_url
+        return build_order_whatsapp_url(self, "ready")
+
+    @property
+    def whatsapp_url_balance(self) -> str:
+        """URL wa.me pour le rappel de solde."""
+        from apps.core.whatsapp import build_order_whatsapp_url
+        return build_order_whatsapp_url(self, "balance")
+
+    @property
+    def whatsapp_url_confirmed(self) -> str:
+        """URL wa.me pour la confirmation de commande."""
+        from apps.core.whatsapp import build_order_whatsapp_url
+        return build_order_whatsapp_url(self, "confirmed")
+
+    @property
     def public_url(self) -> str:
         return reverse("public_order_tracking", kwargs={"token": str(self.public_token)})
 

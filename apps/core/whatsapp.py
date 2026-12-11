@@ -123,3 +123,71 @@ def build_share_link(message: str) -> str:
     if not message:
         return ""
     return f"https://wa.me/?text={quote(message)}"
+
+# ============================================================
+# Messages WhatsApp pré-remplis (Feature 2 - v1.2.0)
+# ============================================================
+
+DEFAULT_MESSAGE_ORDER_READY = (
+    "Bonjour {prenom}, votre commande {ref} est pr\u00eate. "
+    "Vous pouvez venir la retirer. \u2014 {boutique}"
+)
+DEFAULT_MESSAGE_BALANCE_REMINDER = (
+    "Bonjour {prenom}, il reste {solde} FCFA \u00e0 r\u00e9gler sur la commande {ref}. "
+    "Merci. \u2014 {boutique}"
+)
+DEFAULT_MESSAGE_ORDER_CONFIRMED = (
+    "Bonjour {prenom}, votre commande {ref} est confirm\u00e9e. "
+    "Acompte re\u00e7u : {acompte} FCFA. \u2014 {boutique}"
+)
+
+
+def render_template_message(template: str, context: dict) -> str:
+    """Remplace {cle} par context[cle] dans template. Ignore les cl\u00e9s absentes."""
+    result = template or ""
+    for key, value in context.items():
+        result = result.replace("{" + key + "}", str(value))
+    return result
+
+
+def _order_message_context(order) -> dict:
+    """Construit le dict de variables depuis une Order."""
+    client = order.client
+    prenom = getattr(client, "prenom", "") or ""
+    return {
+        "prenom": prenom,
+        "nom": getattr(client, "nom", "") or "",
+        "ref": order.reference,
+        "solde": f"{order.balance_due:.0f}",
+        "acompte": f"{order.advance_amount:.0f}",
+        "boutique": order.tenant.name if order.tenant else "AtelierPro",
+        "date_livraison": (
+            order.delivery_date.strftime("%d/%m/%Y")
+            if order.delivery_date else ""
+        ),
+    }
+
+
+def build_order_whatsapp_url(order, kind: str) -> str:
+    """Retourne l'URL wa.me pour un message pr\u00e9-rempli.
+
+    kind \u2208 {"ready", "balance", "confirmed"}.
+    """
+    if not order or not order.client or not order.client.whatsapp:
+        return ""
+
+    settings_obj = getattr(order.tenant, "tenant_settings", None)
+    phone = order.client.whatsapp
+
+    if kind == "ready":
+        template = (settings_obj.message_order_ready if settings_obj else "") or DEFAULT_MESSAGE_ORDER_READY
+    elif kind == "balance":
+        template = (settings_obj.message_balance_reminder if settings_obj else "") or DEFAULT_MESSAGE_BALANCE_REMINDER
+    elif kind == "confirmed":
+        template = (settings_obj.message_order_confirmed if settings_obj else "") or DEFAULT_MESSAGE_ORDER_CONFIRMED
+    else:
+        return ""
+
+    message = render_template_message(template, _order_message_context(order))
+    default_cc = get_default_country_code(order.tenant) if order.tenant else DEFAULT_COUNTRY_CODE
+    return build_whatsapp_link(phone, message, default_cc=default_cc)

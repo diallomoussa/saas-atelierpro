@@ -131,6 +131,33 @@ class TenantSettings(models.Model):
         blank=True,
         help_text="Mentions imprimées sur les devis, factures et reçus.",
     )
+
+    # Messages WhatsApp pré-remplis (Feature 2 - v1.2.0)
+    # Variables disponibles : {prenom}, {ref}, {solde}, {acompte}, {boutique}, {date_livraison}
+    message_order_ready = models.TextField(
+        "message WhatsApp — commande prête",
+        blank=True,
+        help_text=(
+            "Envoyé quand la commande est prête. "
+            "Variables : {prenom}, {ref}, {boutique}."
+        ),
+    )
+    message_balance_reminder = models.TextField(
+        "message WhatsApp — rappel solde",
+        blank=True,
+        help_text=(
+            "Envoyé pour rappeler le solde. "
+            "Variables : {prenom}, {ref}, {solde}, {boutique}."
+        ),
+    )
+    message_order_confirmed = models.TextField(
+        "message WhatsApp — confirmation",
+        blank=True,
+        help_text=(
+            "Envoyé à la confirmation. "
+            "Variables : {prenom}, {ref}, {acompte}, {boutique}."
+        ),
+    )
     created_at = models.DateTimeField("créé le", auto_now_add=True)
     updated_at = models.DateTimeField("modifié le", auto_now=True)
 
