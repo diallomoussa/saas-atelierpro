@@ -2,6 +2,7 @@ Django>=5.2,<5.3
 psycopg[binary]>=3.2,<3.3
 django-environ>=0.11,<0.12
 Pillow>=13.0,<14
+qrcode[pil]>=7.4,<9
 python-dateutil>=2.9,<3
 weasyprint>=70.0,<71
 # Excel exports (dashboard reports)

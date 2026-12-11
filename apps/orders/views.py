@@ -194,9 +194,15 @@ class OrderPDFView(TenantRequiredMixin, ListView):
             Order.objects.select_related("client").prefetch_related("items__measurement__garment_type"),
             pk=kwargs["pk"],
         )
+        from apps.core.qr import qr_data_uri
+        public_url = request.build_absolute_uri(order.public_url)
         html = render_to_string(
             "orders/pdf.html",
-            {"order": order, "tenant": request.tenant},
+            {
+                "order": order,
+                "tenant": request.tenant,
+                "qr_uri": qr_data_uri(public_url),
+            },
             request=request,
         )
         from weasyprint import HTML
