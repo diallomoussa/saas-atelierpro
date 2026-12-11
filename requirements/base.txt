@@ -1,6 +1,6 @@
-Django>=5.2,<5.3
-psycopg[binary]>=3.2,<3.3
-django-environ>=0.11,<0.12
+Django>=6.1.4,<6.2
+psycopg[binary]>=3.3.10,<3.4
+django-environ>=0.14.0,<0.15
 Pillow>=13.0,<14
 qrcode[pil]>=7.4,<9
 python-dateutil>=2.9,<3
